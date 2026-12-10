@@ -574,7 +574,24 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     }
 
     const openPrismWpBtn = container.querySelector('#agy-open-prism-wp-btn');
-    const openPrismDockPanel = () => {
+    const ensurePrismSteamAuthorized = async () => {
+      try {
+        const wb = window.__agPrismWallpaperBridge;
+        if (!wb || typeof wb.call !== 'function') return;
+        const stRes = await wb.call('get-state', {});
+        if (stRes?.steam?.authorized && stRes?.steam?.scanned) return;
+        if (!stRes?.steam?.authorized) {
+          const det = await wb.call('detect-steam', {});
+          const foundRoot = det?.candidates?.[0]?.path || det?.candidates?.[0]?.root || det?.roots?.[0] || det?.path || det?.root || '';
+          if (foundRoot) {
+            await wb.call('authorize-steam', { path: foundRoot });
+          }
+        }
+        await wb.call('scan-steam', {});
+      } catch (e) {}
+    };
+    const openPrismDockPanel = async () => {
+      await ensurePrismSteamAuthorized();
       const bd = document.getElementById('agy-custom-theme-modal-backdrop');
       if (bd) bd.remove();
       const trigger = document.querySelector('[data-testid="ag-prism-dock-trigger"]');
