@@ -1,6 +1,6 @@
 # Antigravity Custom Theme × Obsidian Prism — Unified Rust Edition
 
-> **English Summary:** A unified, single-lifecycle theme & optical UI suite for **Google Antigravity** combining **Antigravity Custom Theme (Rust)** with the complete **Obsidian Prism v1.0.9** suite (`obsidian-prism/`, GPL-3.0) managed directly by `agy-theme.exe`. Includes native **Steam Wallpaper Engine** video streaming (`/steam_wallpapers` + HTTP 206 Range), **Obsidian Prism** (4 Pets + 3 Mini Crabs, 512K Telemetry Vial, Reasoning Effort Slider, Periodic Model Picker, Omni File Viewer, Inline Diff, Thought Translator, and Prism Dock `Alt+Shift+P`), GPU-composited chat **LED border**, independent **Sidebar & Composer Opacity (`0–100%`)**, and a 5-tab **Custom Theme Studio (`Alt + Shift + T`)** with live **Obsidian Prism** module toggles.
+> **English Summary:** A unified, single-lifecycle theme & optical UI suite for **Google Antigravity** combining **Antigravity Custom Theme (Rust)** with a trimmed **Obsidian Prism v1.0.9** suite (`obsidian-prism/`, GPL-3.0) managed directly by `agy-theme.exe`. Includes native **Steam Wallpaper Engine** video streaming (`/steam_wallpapers` + HTTP 206 Range), **Obsidian Prism** (4 Pets + 3 Mini Crabs, 512K Telemetry Vial & 5h/Weekly Quota with `telemetryMetrics` toggles, Reasoning Effort Slider, Omni File Viewer, Inline Diff, and `homeLayout` toggle), GPU-composited chat **LED border**, independent **Sidebar & Composer Opacity (`0–100%`)**, RAM/CPU optimizations (video auto-pause on blur, Node heap cap), and a 5-tab **Custom Theme Studio (`Alt + Shift + T`)**.
 
 Phiên bản **All-in-One tích hợp đầy đủ (Unified Rust + Obsidian Prism Edition)** cho **Google Antigravity**, không chỉnh sửa tệp cài đặt gốc (`app.asar`). Mọi dịch vụ đều được quản lý tập trung qua duy nhất **`agy-theme.exe`**.
 
@@ -23,7 +23,7 @@ Phiên bản **All-in-One tích hợp đầy đủ (Unified Rust + Obsidian Pris
   1. **Hình nền:** Bật/tắt nền, Ảnh tĩnh / Video động, upload ảnh/video, `Dim`, `Blur`, `Độ đục Sidebar`, `Độ đục Khung chat`, `Canh tỉ lệ nền`, **Steam Wallpaper Engine**, và **Theme Presets**.
   2. **Khung chat & Pet:** Chọn chế độ **Pet**, **Viền LED**, **Composer Style**, **User Chat Bubble**, và **Chat Avatars**.
   3. **Intro & Voice:** Bật/tắt **Boot Intro**, **Giọng nói Intro (Tawa Voice)**, **Vẽ nét → Loang màu**, **Câu chào Custom**, và **Voice báo xong Task**.
-  4. **Obsidian Prism:** Bật/tắt toàn bộ hoặc từng tính năng của **Obsidian Prism v1.0.9** (Palette, Motion, Mascot, Telemetry 512K, Effort Slider, Periodic Model Picker, Thought Translator, Omni Viewer, Inline Diff, Workbench...) ngay trong Studio hoặc mở **Prism Dock (`Alt + Shift + P`)**.
+  4. **Obsidian Prism:** Bật/tắt toàn bộ hoặc từng tính năng đã tinh gọn của **Obsidian Prism v1.0.9** (Palette, Motion, Mascot, Telemetry 512K & Quota 5h/Tuần kèm từng chip `telemetryMetrics`, Effort Slider, bảng thống kê `homeLayout`, Omni Viewer, Inline Diff, Context Guard...) ngay trong Studio.
   5. **Hệ thống:** `Export JSON`, `Apply JSON`, và `Reset All`.
 - **Cập nhật 1-click từ GitHub:** Nút **`Kiểm tra cập nhật`** / **`Cập nhật ngay`** ở góc trên phải bảng Studio, hoặc chạy `.\scripts\update-win.ps1`.
 
@@ -40,12 +40,18 @@ Phiên bản **All-in-One tích hợp đầy đủ (Unified Rust + Obsidian Pris
 ## Hướng dẫn cài đặt (1 bước)
 
 ### Windows
-Mở PowerShell tại thư mục gốc của repo và chạy:
 
-```powershell
-.\agy-theme.bat install
-```
-*(Hoặc `powershell -ExecutionPolicy Bypass -File ".\scripts\install-win.ps1"`)*
+- **Cách 1 (Khuyên dùng — không cần cài Rust):** Tải file **`antigravity-custom-theme-v2.0.0-win-x64.zip`** tại [GitHub Releases](https://github.com/haikamap/antigravity-prism-hybrid-theme/releases), giải nén, mở PowerShell tại thư mục vừa giải nén và chạy:
+  ```powershell
+  .\agy-theme.bat install
+  ```
+- **Cách 2 (Clone từ mã nguồn — cần Rust `cargo`):**
+  ```powershell
+  git clone https://github.com/haikamap/antigravity-prism-hybrid-theme.git
+  cd antigravity-prism-hybrid-theme
+  .\agy-theme.bat install
+  ```
+  *(Hoặc `powershell -ExecutionPolicy Bypass -File ".\scripts\install-win.ps1"`)*
 
 ### macOS / Linux
 ```bash
