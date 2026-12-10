@@ -16,6 +16,12 @@ pub struct AppPaths {
     pub pid_file: PathBuf,
     pub log_file: PathBuf,
     pub legacy_vbs: PathBuf,
+    pub prism_dir: PathBuf,
+    pub prism_daemon_entry: PathBuf,
+    pub prism_remove_script: PathBuf,
+    pub prism_config_json: PathBuf,
+    pub prism_default_config_json: PathBuf,
+    pub prism_pid_file: PathBuf,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,6 +48,7 @@ impl AppPaths {
         let themes_assets_dir = themes_dir.join("assets");
         let user_media_dir = themes_dir.join("user_media");
         let dist_dir = root.join("dist");
+        let prism_dir = root.join("obsidian-prism");
         Self {
             themes_json: themes_dir.join("themes.json"),
             themes_dir,
@@ -54,6 +61,12 @@ impl AppPaths {
             pid_file: root.join("daemon.pid"),
             log_file: root.join("daemon.log"),
             legacy_vbs: root.join("silent-start.vbs"),
+            prism_daemon_entry: prism_dir.join("sidecars").join("daemon").join("main.mjs"),
+            prism_remove_script: prism_dir.join("remove.js"),
+            prism_config_json: prism_dir.join("config.json"),
+            prism_default_config_json: prism_dir.join("config.default.json"),
+            prism_pid_file: prism_dir.join(".daemon.pid"),
+            prism_dir,
             root,
         }
     }

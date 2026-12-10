@@ -483,6 +483,27 @@ pub fn run(opts: DaemonOptions) -> Result<()> {
         file_stamp(&engine_dir.join("reveal.js")),
     ];
     let mut last_scan = Instant::now() - Duration::from_secs(10);
+    let mut last_prism_check = Instant::now();
+
+    if crate::prism::is_prism_enabled(&paths) {
+        match crate::prism::start_prism_sidecar(&paths) {
+            Ok(Some(pid)) => append_log(
+                &paths.log_file,
+                &format!("Obsidian Prism sidecar started (PID {pid})."),
+                opts.echo_stdout,
+            ),
+            Ok(None) => append_log(
+                &paths.log_file,
+                "Obsidian Prism sidecar spawned (PID pending).",
+                opts.echo_stdout,
+            ),
+            Err(e) => append_log(
+                &paths.log_file,
+                &format!("Obsidian Prism sidecar warning: {e}"),
+                opts.echo_stdout,
+            ),
+        }
+    }
 
     trim_working_set();
 
@@ -589,11 +610,31 @@ pub fn run(opts: DaemonOptions) -> Result<()> {
             }
         }
 
+        if last_prism_check.elapsed() >= Duration::from_secs(15) {
+            last_prism_check = Instant::now();
+            if crate::prism::is_prism_enabled(&paths) && crate::prism::read_prism_pid(&paths).is_none() {
+                match crate::prism::start_prism_sidecar(&paths) {
+                    Ok(Some(pid)) => append_log(
+                        &paths.log_file,
+                        &format!("Obsidian Prism sidecar restarted (PID {pid})."),
+                        opts.echo_stdout,
+                    ),
+                    Ok(None) => {}
+                    Err(e) => append_log(
+                        &paths.log_file,
+                        &format!("Obsidian Prism sidecar restart warning: {e}"),
+                        opts.echo_stdout,
+                    ),
+                }
+            }
+        }
+
         let sleep_ms = if opts.watch_themes { 250 } else { 1000 };
         thread::sleep(Duration::from_millis(sleep_ms));
     }
 
     append_log(&paths.log_file, "Shutting down Rust daemon.", opts.echo_stdout);
+    let _ = crate::prism::stop_prism_sidecar(&paths, false);
     close_all_sessions(&sessions);
     media_srv.stop();
     Ok(())

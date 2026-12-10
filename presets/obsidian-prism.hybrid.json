@@ -6,7 +6,7 @@
   "performanceMode": "balanced",
   "telemetryModule": "auto",
   "effortSliderModule": "auto",
-  "periodicModelPicker": "keyboard3d",
+  "periodicModelPicker": "off",
   "homeLayout": "studio",
   "homeMode": "studio",
   "homeRipple": false,

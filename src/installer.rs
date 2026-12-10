@@ -45,6 +45,7 @@ pub fn stop_daemon(paths: &AppPaths) -> Result<Option<u32>> {
         None
     };
     let _ = fs::remove_file(&paths.pid_file);
+    let _ = crate::prism::stop_prism_sidecar(paths, false);
     Ok(stopped)
 }
 
@@ -201,6 +202,16 @@ pub fn print_status(paths: &AppPaths) {
         println!("Daemon:      STOPPED");
     }
 
+    if !crate::prism::is_prism_available(paths) {
+        println!("Prism:       NOT BUNDLED");
+    } else if !crate::prism::is_prism_enabled(paths) {
+        println!("Prism:       DISABLED");
+    } else if let Some(pid) = crate::prism::read_prism_pid(paths) {
+        println!("Prism:       RUNNING (PID {pid})");
+    } else {
+        println!("Prism:       STOPPED");
+    }
+
     match read_port_info() {
         Some(info) => {
             let pages = fetch_targets(info.port, Duration::from_millis(1200))
@@ -266,6 +277,7 @@ pub fn uninstall(paths: &AppPaths) -> Result<()> {
     } else {
         println!("[uninstall] No running daemon found.");
     }
+    let _ = crate::prism::stop_prism_sidecar(paths, true);
 
     match cleanup_open_pages() {
         Ok(n) if n > 0 => println!("[uninstall] Restored default UI on {n} open page(s)."),

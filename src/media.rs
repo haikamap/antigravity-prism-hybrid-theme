@@ -993,6 +993,20 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
         );
     }
 
+    if method == "GET" && pathname == "/steam_wallpapers" {
+        let val = match detect_steam_workshop_root(paths) {
+            Some(dir) => scan_steam_workshop_dir(&dir),
+            None => json!({
+                "ok": true,
+                "found": false,
+                "workshopDir": "",
+                "videos": [],
+                "sceneCount": 0
+            }),
+        };
+        return send_json(&mut stream, "200 OK", &val);
+    }
+
     if method == "GET" && pathname == "/update_check" {
         return handle_update_check(&mut stream, paths);
     }
@@ -1001,14 +1015,41 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
         return handle_update_apply(&mut stream, paths);
     }
 
+    if method == "GET" && pathname == "/prism_status" {
+        let mut val = crate::prism::prism_status_json(paths);
+        if let Some(obj) = val.as_object_mut() {
+            obj.insert("ok".into(), Value::Bool(true));
+        }
+        return send_json(&mut stream, "200 OK", &val);
+    }
+
+    if method == "POST" && pathname == "/prism_config" {
+        return handle_prism_config(&mut stream, leftover, content_length, is_chunked, paths);
+    }
+
+    if method == "POST" && pathname == "/prism_control" {
+        return handle_prism_control(&mut stream, leftover, content_length, is_chunked, paths);
+    }
+
     if method == "GET" || method == "HEAD" {
         let head_only = method == "HEAD";
         let resolved = if let Some(rel) = pathname.strip_prefix("/assets/") {
             resolve_safe_subpath(&paths.themes_assets_dir, rel)
         } else if let Some(rel) = pathname.strip_prefix("/user_media/") {
             resolve_safe_subpath(&paths.user_media_dir, rel)
+        } else if let Some(rel) = pathname.strip_prefix("/steam_media/") {
+            if let Some((id, file_rel)) = rel.split_once('/') {
+                if !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()) {
+                    detect_steam_workshop_root(paths)
+                        .and_then(|root| resolve_safe_subpath(&root.join(id), file_rel))
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
         } else if let Some(rel) = pathname.strip_prefix("/engine/") {
-            if matches!(rel, "studio.js" | "boot.js" | "reveal.js") {
+            if matches!(rel, "studio.js" | "boot.js" | "reveal.js" | "pets.js" | "prism-mascot-rig.js") {
                 resolve_safe_subpath(&paths.dist_dir, rel)
                     .or_else(|| resolve_safe_subpath(&paths.root.join("engine"), rel))
             } else {
@@ -1024,6 +1065,318 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
     }
 
     send_text(&mut stream, "404 Not Found", "Not found")
+}
+
+fn handle_prism_config(
+    stream: &mut TcpStream,
+    leftover: Vec<u8>,
+    content_length: Option<u64>,
+    is_chunked: bool,
+    paths: &AppPaths,
+) -> Result<()> {
+    let mut reader = BodyReader {
+        stream,
+        leftover,
+        pos: 0,
+    };
+    let body_bytes = match read_small_body(&mut reader, content_length, is_chunked, MAX_JSON_BODY) {
+        Ok(b) => b,
+        Err(msg) => return send_json(stream, "413 Payload Too Large", &json!({ "error": msg })),
+    };
+    let patch_map = match serde_json::from_slice::<Value>(&body_bytes) {
+        Ok(Value::Object(map)) => map,
+        _ => {
+            return send_json(
+                stream,
+                "400 Bad Request",
+                &json!({ "ok": false, "error": "Expected JSON object body" }),
+            );
+        }
+    };
+    match crate::prism::patch_prism_config(paths, &patch_map) {
+        Ok(cfg) => send_json(stream, "200 OK", &json!({ "ok": true, "config": cfg })),
+        Err(e) => send_json(
+            stream,
+            "500 Internal Server Error",
+            &json!({ "ok": false, "error": e.to_string() }),
+        ),
+    }
+}
+
+fn handle_prism_control(
+    stream: &mut TcpStream,
+    leftover: Vec<u8>,
+    content_length: Option<u64>,
+    is_chunked: bool,
+    paths: &AppPaths,
+) -> Result<()> {
+    let mut reader = BodyReader {
+        stream,
+        leftover,
+        pos: 0,
+    };
+    let body_bytes = match read_small_body(&mut reader, content_length, is_chunked, MAX_JSON_BODY) {
+        Ok(b) => b,
+        Err(msg) => return send_json(stream, "413 Payload Too Large", &json!({ "error": msg })),
+    };
+    let action = match serde_json::from_slice::<Value>(&body_bytes) {
+        Ok(Value::Object(map)) => map
+            .get("action")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase(),
+        _ => String::new(),
+    };
+
+    match action.as_str() {
+        "enable" => {
+            let mut m = Map::new();
+            m.insert("prismEnabled".into(), Value::Bool(true));
+            let _ = save_config_merge(&paths.config_json, &m);
+            if let Err(e) = crate::prism::start_prism_sidecar(paths) {
+                return send_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &json!({ "ok": false, "error": e.to_string() }),
+                );
+            }
+        }
+        "disable" => {
+            let mut m = Map::new();
+            m.insert("prismEnabled".into(), Value::Bool(false));
+            let _ = save_config_merge(&paths.config_json, &m);
+            if let Err(e) = crate::prism::stop_prism_sidecar(paths, true) {
+                return send_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &json!({ "ok": false, "error": e.to_string() }),
+                );
+            }
+        }
+        "restart" => {
+            let _ = crate::prism::stop_prism_sidecar(paths, true);
+            if let Err(e) = crate::prism::start_prism_sidecar(paths) {
+                return send_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &json!({ "ok": false, "error": e.to_string() }),
+                );
+            }
+        }
+        "reset" => {
+            if let Err(e) = crate::prism::reset_prism_config(paths) {
+                return send_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &json!({ "ok": false, "error": e.to_string() }),
+                );
+            }
+        }
+        _ => {
+            return send_json(
+                stream,
+                "400 Bad Request",
+                &json!({ "ok": false, "error": "Invalid action; expected enable, disable, restart, or reset" }),
+            );
+        }
+    }
+
+    let mut val = crate::prism::prism_status_json(paths);
+    if let Some(obj) = val.as_object_mut() {
+        obj.insert("ok".into(), Value::Bool(true));
+    }
+    send_json(stream, "200 OK", &val)
+}
+
+fn encode_rel_url_path(rel: &str) -> String {
+    rel.split(&['/', '\\'][..])
+        .filter(|seg| !seg.is_empty())
+        .map(percent_encode_component)
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+fn extract_vdf_path_value(line: &str) -> Option<String> {
+    let trimmed = line.trim();
+    if !trimmed.starts_with("\"path\"") {
+        return None;
+    }
+    let after_key = trimmed["\"path\"".len()..].trim();
+    let start = after_key.find('"')? + 1;
+    let rest = &after_key[start..];
+    let end = rest.find('"')?;
+    Some(rest[..end].replace("\\\\", "\\"))
+}
+
+fn detect_steam_workshop_root(paths: &AppPaths) -> Option<PathBuf> {
+    let cfg = read_config(&paths.config_json);
+    if let Some(custom_dir) = cfg.get("steamWorkshopDir").and_then(Value::as_str) {
+        let trimmed = custom_dir.trim();
+        if !trimmed.is_empty() {
+            let p = PathBuf::from(trimmed);
+            if p.is_dir() {
+                return Some(p);
+            }
+        }
+    }
+
+    let vdf_candidates = [
+        r"C:\Program Files (x86)\Steam\steamapps\libraryfolders.vdf",
+        r"C:\Program Files\Steam\steamapps\libraryfolders.vdf",
+    ];
+    for vdf_path in vdf_candidates {
+        if let Ok(content) = fs::read_to_string(vdf_path) {
+            for line in content.lines() {
+                if let Some(lib_root) = extract_vdf_path_value(line) {
+                    let ws = PathBuf::from(lib_root)
+                        .join("steamapps")
+                        .join("workshop")
+                        .join("content")
+                        .join("431960");
+                    if ws.is_dir() {
+                        return Some(ws);
+                    }
+                }
+            }
+        }
+    }
+
+    let fallbacks = [
+        r"C:\Program Files (x86)\Steam\steamapps\workshop\content\431960",
+        r"C:\Program Files\Steam\steamapps\workshop\content\431960",
+        r"D:\Steam\steamapps\workshop\content\431960",
+        r"D:\SteamLibrary\steamapps\workshop\content\431960",
+        r"E:\SteamLibrary\steamapps\workshop\content\431960",
+        r"F:\SteamLibrary\steamapps\workshop\content\431960",
+    ];
+    for fb in fallbacks {
+        let p = PathBuf::from(fb);
+        if p.is_dir() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+fn scan_steam_workshop_dir(workshop_dir: &Path) -> Value {
+    let mut videos: Vec<Value> = Vec::new();
+    let mut scene_count: usize = 0;
+
+    let Ok(entries) = fs::read_dir(workshop_dir) else {
+        return json!({
+            "ok": true,
+            "found": false,
+            "workshopDir": workshop_dir.to_string_lossy(),
+            "videos": videos,
+            "sceneCount": scene_count
+        });
+    };
+
+    for entry in entries.flatten() {
+        let Ok(ft) = entry.file_type() else { continue };
+        if !ft.is_dir() {
+            continue;
+        }
+        let id = entry.file_name().to_string_lossy().into_owned();
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let item_dir = entry.path();
+        let proj_path = item_dir.join("project.json");
+        let Ok(raw_proj) = fs::read_to_string(&proj_path) else {
+            continue;
+        };
+        let clean_proj = raw_proj.trim_start_matches('\u{feff}');
+        let Ok(proj) = serde_json::from_str::<Value>(clean_proj) else {
+            continue;
+        };
+
+        let title = proj
+            .get("title")
+            .and_then(Value::as_str)
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .unwrap_or(&id)
+            .to_string();
+        let item_type = proj
+            .get("type")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        let file_rel = proj
+            .get("file")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim();
+
+        let ext = Path::new(file_rel)
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase())
+            .unwrap_or_default();
+        let is_video = item_type == "video"
+            || matches!(ext.as_str(), "mp4" | "webm" | "mov" | "m4v");
+
+        if !is_video {
+            scene_count += 1;
+            continue;
+        }
+
+        let Some(video_path) = resolve_safe_subpath(&item_dir, file_rel) else {
+            continue;
+        };
+        if !video_path.is_file() {
+            continue;
+        }
+
+        let size_bytes = fs::metadata(&video_path).map(|m| m.len()).unwrap_or(0);
+        let size_mb = ((size_bytes as f64 / (1024.0 * 1024.0)) * 10.0).round() / 10.0;
+
+        let preview_candidates = [
+            proj.get("preview").and_then(Value::as_str).unwrap_or("").trim(),
+            "preview.jpg",
+            "preview.gif",
+            "preview.png",
+        ];
+        let mut preview_url = String::new();
+        for cand in preview_candidates {
+            if cand.is_empty() {
+                continue;
+            }
+            if let Some(p_path) = resolve_safe_subpath(&item_dir, cand) {
+                if p_path.is_file() {
+                    preview_url = format!("steam_media/{id}/{}", encode_rel_url_path(cand));
+                    break;
+                }
+            }
+        }
+
+        let video_url = format!("steam_media/{id}/{}", encode_rel_url_path(file_rel));
+        videos.push(json!({
+            "id": id,
+            "title": title,
+            "type": "video",
+            "videoUrl": video_url,
+            "previewUrl": preview_url,
+            "sizeMb": size_mb
+        }));
+    }
+
+    videos.sort_by(|a, b| {
+        let ta = a.get("title").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
+        let tb = b.get("title").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
+        ta.cmp(&tb)
+    });
+
+    json!({
+        "ok": true,
+        "found": true,
+        "workshopDir": workshop_dir.to_string_lossy(),
+        "videos": videos,
+        "sceneCount": scene_count
+    })
 }
 
 fn run_git(root: &Path, args: &[&str]) -> std::result::Result<String, String> {
@@ -1345,5 +1698,76 @@ mod tests {
         );
         assert_eq!(parse_ls_remote_hash("not-a-hash\trefs/heads/main"), None);
         assert_eq!(parse_ls_remote_hash(""), None);
+    }
+
+    #[test]
+    fn scans_steam_workshop_and_serves_video_with_range_and_blocks_traversal() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("agy_steam_ws_{stamp}"));
+        let ws = root.join("workshop_431960");
+        let vid_item = ws.join("2118426972");
+        let scene_item = ws.join("2123137737");
+        fs::create_dir_all(&vid_item).unwrap();
+        fs::create_dir_all(&scene_item).unwrap();
+        fs::create_dir_all(root.join("themes")).unwrap();
+
+        fs::write(
+            vid_item.join("project.json"),
+            "\u{feff}{\"title\":\"Zelda Loop\",\"type\":\"video\",\"file\":\"loop clip.mp4\",\"preview\":\"preview.jpg\"}",
+        )
+        .unwrap();
+        fs::write(vid_item.join("loop clip.mp4"), b"STEAM_VIDEO_DATA_123").unwrap();
+        fs::write(vid_item.join("preview.jpg"), b"JPG_THUMB").unwrap();
+
+        fs::write(
+            scene_item.join("project.json"),
+            "{\"title\":\"Scene Item\",\"type\":\"scene\",\"file\":\"scene.json\"}",
+        )
+        .unwrap();
+
+        let paths = Arc::new(AppPaths::discover(Some(&root)));
+        let mut cfg_patch = Map::new();
+        cfg_patch.insert(
+            "steamWorkshopDir".into(),
+            Value::String(ws.to_string_lossy().into_owned()),
+        );
+        save_config_merge(&paths.config_json, &cfg_patch).unwrap();
+
+        let cache = Arc::new(Mutex::new(HashMap::new()));
+        let mut srv = MediaServer::start(Arc::clone(&paths), cache, 0).unwrap();
+        let port = srv.port();
+
+        let (st_list, _, b_list) = http_raw(
+            port,
+            format!("GET /steam_wallpapers HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n").as_bytes(),
+        );
+        assert_eq!(st_list, 200);
+        let j_list: Value = serde_json::from_slice(&b_list).unwrap();
+        assert_eq!(j_list["ok"], true);
+        assert_eq!(j_list["found"], true);
+        assert_eq!(j_list["sceneCount"], 1);
+        let vids = j_list["videos"].as_array().unwrap();
+        assert_eq!(vids.len(), 1);
+        assert_eq!(vids[0]["title"], "Zelda Loop");
+        let vid_url = vids[0]["videoUrl"].as_str().unwrap();
+
+        let (st_part, _, b_part) = http_raw(
+            port,
+            format!("GET /{vid_url} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nRange: bytes=0-4\r\nConnection: close\r\n\r\n").as_bytes(),
+        );
+        assert_eq!(st_part, 206);
+        assert_eq!(b_part, b"STEAM");
+
+        let (st_trav, _, _) = http_raw(
+            port,
+            format!("GET /steam_media/2118426972/../../secret.txt HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n").as_bytes(),
+        );
+        assert_eq!(st_trav, 404);
+
+        srv.stop();
+        let _ = fs::remove_dir_all(&root);
     }
 }

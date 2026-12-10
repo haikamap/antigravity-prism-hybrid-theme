@@ -25,8 +25,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_BOOT_VOICE,
     STORAGE_HIDE_PRISM_BTNS,
     STORAGE_PRISM_WP_FIT,
+    STORAGE_PRISM_WP_PARALLAX,
     STORAGE_PRESET_ENABLED,
     STORAGE_HIDE_BOTTOM_AURA,
+    STORAGE_COMPOSER_LED_MODE,
+    STORAGE_COMPOSER_LED_COLOR,
+    STORAGE_PETS_MODE,
+    STORAGE_WP_FIT,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -250,361 +255,410 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     const mainTheme = THEMES[st.themeName] || THEMES[DEFAULT_THEME_KEY];
     const effUserAv = st.userAvatar === 'none' ? '' : (st.userAvatar || mainTheme.userAvatar || '');
     const effAgentAv = st.agentAvatar === 'none' ? '' : (st.agentAvatar || mainTheme.agentAvatar || '');
-    const prismApi = (window.__agPrism && typeof window.__agPrism.getState === 'function') ? window.__agPrism : null;
-    const prismCfg = prismApi ? ((prismApi.getState() || {}).cfg || {}) : null;
-    function patchPrism(patch) {
-      if (prismApi && typeof prismApi.saveSettingsBatch === 'function') {
-        try { prismApi.saveSettingsBatch(patch); } catch (e) {}
-      }
-    }
-    const prismMascotVal = ['quad-minis', 'quad', 'minis', 'crab', 'off'].includes(prismCfg?.mascot) ? prismCfg.mascot : 'quad-minis';
-    const prismPickerVal = ['keyboard3d', 'standard', 'off'].includes(prismCfg?.periodicModelPicker) ? prismCfg.periodicModelPicker : 'keyboard3d';
-    const prismMotionVal = ['ultra', 'standard', 'subtle', 'off'].includes(prismCfg?.motionLevel) ? prismCfg.motionLevel : 'ultra';
+
+    const TABS = [
+      { id: 'wallpaper', label: 'Hình nền' },
+      { id: 'chat', label: 'Khung chat & Pet' },
+      { id: 'effects', label: 'Intro & Voice' },
+      { id: 'prism', label: 'Obsidian Prism' },
+      { id: 'system', label: 'Hệ thống' }
+    ];
+    let activeTab = TABS.some((t) => t.id === window.__AGY_STUDIO_TAB__) ? window.__AGY_STUDIO_TAB__ : 'wallpaper';
+    window.__AGY_STUDIO_TAB__ = activeTab;
+
+    const cardStyle = `border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 14px;`;
+    const toggleItemStyle = 'display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); font-size: 12px; color: #d4d4d8; cursor: pointer;';
+    const sliderItemStyle = 'display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); font-size: 12px; color: #d4d4d8;';
 
     container.innerHTML = `
-      <div id="agy-theme-scroll-container" style="padding: 24px 32px 48px 32px; max-width: 860px; margin: 0 auto; overflow-y: auto; height: 100%; color: #f4f4f5;">
-        <div style="border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Wallpaper, Pre-Baked Blur &amp; Transparency</div>
-              <div style="font-size: 12.5px; color: #a1a1aa;">Balance artwork clarity, frosted glass blur, and Sidebar/Chat transparency.</div>
+      <div id="agy-studio-tabs" style="position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 10px 26px; border-bottom: 1px solid rgba(255,255,255,0.08); background: ${mainTheme.modalHeaderBg || 'rgba(18, 14, 13, 0.96)'}; overflow-x: auto;">
+        ${TABS.map((t) => {
+          const isAct = t.id === activeTab;
+          return `<button type="button" class="agy-studio-tab-btn" data-tab="${t.id}" style="padding: 6px 14px; border-radius: 8px; font-size: 12.5px; font-weight: ${isAct ? '600' : '500'}; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; border: 1px solid ${isAct ? mainTheme.primary : 'rgba(255,255,255,0.12)'}; background: ${isAct ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)'}; color: ${isAct ? '#ffffff' : '#a1a1aa'};">${t.label}</button>`;
+        }).join('')}
+      </div>
+      <div id="agy-theme-scroll-container" style="padding: 20px 28px 44px 28px; max-width: 860px; margin: 0 auto; color: #f4f4f5;">
+        <div class="agy-studio-pane" data-pane="wallpaper" style="display: ${activeTab === 'wallpaper' ? 'block' : 'none'};">
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Điều khiển Hình nền &amp; Độ trong suốt</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Cân chỉnh độ tối, độ mờ kính, tỉ lệ khung và độ đục cho Sidebar / Khung chat.</div>
+              </div>
+              <button id="agy-default-wp-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">Mặc định</button>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #d4d4d8; cursor: pointer;">
+              <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #d4d4d8; cursor: pointer; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.22);">
                 <input id="agy-wp-toggle" type="checkbox" ${st.wpEnabled ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Backdrop
-              </label>
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #a1a1aa;">
-                Dim
-                <input id="agy-dim-slider" type="range" min="0" max="92" value="${st.dimming}" style="width: 96px; cursor: pointer; accent-color: #ffffff; height: 5px;" />
-                <span id="agy-dim-val" style="min-width: 32px; text-align: right;">${st.dimming}%</span>
-              </label>
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #a1a1aa;">
-                Blur
-                <input id="agy-blur-slider" type="range" min="0" max="16" value="${st.glassBlur}" style="width: 78px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-                <span id="agy-blur-val" style="min-width: 30px; text-align: right;">${st.glassBlur}px</span>
+                Bật hình nền
               </label>
               <div style="display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid ${mainTheme.borderColor}; background: rgba(0,0,0,0.28);">
-                <button id="agy-mode-image" type="button" style="padding: 4px 10px; font-size: 11.5px; cursor: pointer; border: none; background: ${st.wpMode === 'image' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'image' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'image' ? '600' : '400'};">Ảnh tĩnh</button>
-                <button id="agy-mode-video" type="button" style="padding: 4px 10px; font-size: 11.5px; cursor: pointer; border: none; border-left: 1px solid ${mainTheme.borderColor}; background: ${st.wpMode === 'video' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'video' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'video' ? '600' : '400'};">Video động</button>
+                <button id="agy-mode-image" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; background: ${st.wpMode === 'image' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'image' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'image' ? '600' : '400'};">Ảnh tĩnh</button>
+                <button id="agy-mode-video" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; border-left: 1px solid ${mainTheme.borderColor}; background: ${st.wpMode === 'video' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'video' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'video' ? '600' : '400'};">Video động</button>
               </div>
-              <label style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
+              <label style="padding: 5px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
                 Chọn Ảnh / Video
                 <input id="agy-wp-upload" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/*" style="display: none;" />
               </label>
-              <button id="agy-open-prism-wp-btn" type="button" title="Mở Prism Dock → Wallpaper để dùng trực tiếp Steam Wallpaper Engine (Video & Live Scene)" style="padding: 5px 10px; border-radius: 8px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Steam Wallpaper Engine
-              </button>
-              <button id="agy-export-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Export JSON
-              </button>
-              <button id="agy-import-toggle" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Import JSON
-              </button>
-              <button id="agy-default-wp-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Mặc định
-              </button>
-              <button id="agy-reset-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Reset All
-              </button>
+              <span id="agy-upload-status" style="font-size: 11.5px; color: #93c5fd;"></span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
+              <label style="${sliderItemStyle}">
+                <div style="display: flex; justify-content: space-between;"><span>Độ tối nền (Dim)</span><span id="agy-dim-val" style="color: #a1a1aa;">${st.dimming}%</span></div>
+                <input id="agy-dim-slider" type="range" min="0" max="92" value="${st.dimming}" style="width: 100%; cursor: pointer; accent-color: #ffffff; height: 5px;" />
+              </label>
+              <label style="${sliderItemStyle}">
+                <div style="display: flex; justify-content: space-between;"><span>Độ mờ kính (Blur)</span><span id="agy-blur-val" style="color: #a1a1aa;">${st.glassBlur}px</span></div>
+                <input id="agy-blur-slider" type="range" min="0" max="16" value="${st.glassBlur}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+              </label>
+              <label style="${sliderItemStyle}">
+                <div style="display: flex; justify-content: space-between;"><span>Độ đục Sidebar</span><span id="agy-sidebar-opacity-val" style="color: #a1a1aa;">${st.sidebarOpacity}%</span></div>
+                <input id="agy-sidebar-opacity-slider" type="range" min="0" max="100" value="${st.sidebarOpacity}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+              </label>
+              <label style="${sliderItemStyle}">
+                <div style="display: flex; justify-content: space-between;"><span>Độ đục Khung chat</span><span id="agy-composer-opacity-val" style="color: #a1a1aa;">${st.composerOpacity}%</span></div>
+                <input id="agy-composer-opacity-slider" type="range" min="0" max="100" value="${st.composerOpacity}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+              </label>
+              <label style="${sliderItemStyle}">
+                <span>Canh tỉ lệ nền</span>
+                <select id="agy-wp-fit" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                  <option value="cover" ${st.wpFit === 'cover' ? 'selected' : ''}>Phủ kín &amp; căn giữa (Khuyên dùng)</option>
+                  <option value="contain" ${st.wpFit === 'contain' ? 'selected' : ''}>Hiện trọn khung (không cắt viền)</option>
+                </select>
+              </label>
             </div>
           </div>
-          ${typeof isPrismWallpaperActive === 'function' && isPrismWallpaperActive() ? `
-          <div style="padding: 8px 12px; border-radius: 8px; background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(129, 140, 248, 0.35); color: #e0e7ff; font-size: 12px; line-height: 1.45;">
-            Đang dùng hình nền từ Obsidian Prism / Steam Wallpaper Engine — nền Custom Theme tự tạm nghỉ để tiết kiệm GPU (vẫn chỉnh được Độ đục Sidebar &amp; Khung chat). Nhấn <b>Alt + Shift + P → Wallpaper</b> để đổi hoặc tắt.
-          </div>` : ''}
-          <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d4d4d8;">
-              Độ đục Sidebar
-              <input id="agy-sidebar-opacity-slider" type="range" min="0" max="100" value="${st.sidebarOpacity}" style="width: 110px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-              <span id="agy-sidebar-opacity-val" style="min-width: 34px; text-align: right;">${st.sidebarOpacity}%</span>
-            </label>
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d4d4d8;">
-              Độ đục Khung chat
-              <input id="agy-composer-opacity-slider" type="range" min="0" max="100" value="${st.composerOpacity}" style="width: 110px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-              <span id="agy-composer-opacity-val" style="min-width: 34px; text-align: right;">${st.composerOpacity}%</span>
-            </label>
-            <span style="font-size: 11.5px; color: #71717a;">(0% = trong suốt hoàn toàn, 100% = đặc)</span>
+
+          <div id="agy-steam-wp-section" style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Steam Wallpaper Engine (Trực tiếp)</div>
+                <div id="agy-steam-wp-subtitle" style="font-size: 12px; color: #a1a1aa;">Đang quét thư mục Workshop 431960 trên máy...</div>
+              </div>
+              <button id="agy-steam-rescan-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Quét lại</button>
+            </div>
+            <div id="agy-steam-wp-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;"></div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
-            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+
+          <div id="agy-presets-section"></div>
+        </div>
+
+        <div class="agy-studio-pane" data-pane="chat" style="display: ${activeTab === 'chat' ? 'block' : 'none'};">
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Pet tương tác trên thanh chat</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Bộ Pet gốc từ Obsidian Prism — click chọc, kéo thả, chồng lên nhau và phản ứng khi bạn gõ / AI chạy.</div>
+              </div>
+              <button id="agy-default-pets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8; max-width: 360px;">
+              Chế độ hiển thị Pet
+              <select id="agy-pets-mode" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                <option value="quad-minis" ${st.petsMode === 'quad-minis' ? 'selected' : ''}>4 Pet + 3 Cua mini (Đầy đủ)</option>
+                <option value="quad" ${st.petsMode === 'quad' ? 'selected' : ''}>4 Pet (Clawd, Cat, Dragon, Whale)</option>
+                <option value="minis" ${st.petsMode === 'minis' ? 'selected' : ''}>3 Cua mini</option>
+                <option value="crab" ${st.petsMode === 'crab' ? 'selected' : ''}>1 Cua cổ điển</option>
+                <option value="off" ${st.petsMode === 'off' ? 'selected' : ''}>Tắt Pet</option>
+              </select>
+            </label>
+            <div id="agy-pets-prism-note" style="display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(129, 140, 248, 0.35); background: rgba(99, 102, 241, 0.12); font-size: 11.5px; color: #c7d2fe;">
+              <span>Obsidian Prism đang bật và tự quản lý Mascot (thay đổi ở trên sẽ đồng bộ trực tiếp sang Prism).</span>
+              <button type="button" id="agy-jump-prism-tab" style="padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.22); color: #e0e7ff; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mở tab Prism</button>
+            </div>
+          </div>
+
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Viền LED Thanh chat</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Dải LED chạy mượt quanh toàn bộ khung nhập chat (thuần GPU compositor).</div>
+              </div>
+              <button id="agy-default-led-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+              <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
+                Chế độ viền LED
+                <select id="agy-composer-led-mode" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                  <option value="perimeter" ${st.composerLedMode === 'perimeter' ? 'selected' : ''}>Chạy LED toàn thanh chat</option>
+                  <option value="off" ${st.composerLedMode === 'off' ? 'selected' : ''}>Tắt viền LED</option>
+                </select>
+              </label>
+              <label id="agy-composer-led-color-wrap" style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8; opacity: ${st.composerLedMode === 'perimeter' ? '1' : '0.45'};">
+                Màu sắc LED
+                <select id="agy-composer-led-color" ${st.composerLedMode === 'perimeter' ? '' : 'disabled'} style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                  <option value="prism" ${st.composerLedColor === 'prism' ? 'selected' : ''}>Prism RGB (Đa sắc)</option>
+                  <option value="theme" ${st.composerLedColor === 'theme' ? 'selected' : ''}>Theo màu Theme</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">Composer Style</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Customize the chat input frame without affecting keyboard shortcuts or attachments.</div>
+              </div>
+              <button id="agy-default-composer-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+              ${Object.entries(INPUT_STYLES).map(([key, item]) => {
+                const isSelected = key === st.inputStyle;
+                const activeBubbleTh = THEMES[st.bubbleName] || mainTheme;
+                const previewStickerStyle = activeBubbleTh.isOrnament
+                  ? 'top: -12px; right: 10px; width: 72px; height: 22px; background-position: center;'
+                  : 'top: -22px; right: 10px; width: 32px; height: 28px; background-position: bottom center;';
+                const previewInnerBg = key === 'glass'
+                  ? (activeBubbleTh.inputGlassBg || 'rgba(20, 15, 13, 0.45)')
+                  : (activeBubbleTh.inputCardBg || 'rgba(26, 18, 15, 0.92)');
+                return `
+                  <div class="agy-input-card" data-style="${key}" style="border-radius: 12px; border: ${isSelected ? '1.5px solid #f4f4f5' : '1px solid rgba(255, 255, 255, 0.12)'}; background: ${isSelected ? 'rgba(42, 34, 30, 0.68)' : 'rgba(14, 12, 12, 0.78)'}; padding: 16px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.15s ease, background-color 0.15s ease;">
+                    <div class="agy-input-preview-outer" style="position: relative; margin-top: 8px; padding: 1.5px; border-radius: 10px; background: ${key === 'double_gold' ? 'linear-gradient(135deg, #f59e0b, #fbbf24)' : activeBubbleTh.frameBg};">
+                      <div class="agy-input-preview-sticker" style="position: absolute; ${previewStickerStyle} background-image: url('${activeBubbleTh.sticker || ''}'); background-size: contain; background-repeat: no-repeat; display: ${key !== 'minimal' && activeBubbleTh.sticker ? 'block' : 'none'}; pointer-events: none;"></div>
+                      <div class="agy-input-preview-inner" style="background: ${previewInnerBg}; border-radius: 9px; padding: 8px 12px; font-size: 12px; color: #a1a1aa; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Ask anything, @ to mention...</span>
+                        <span class="agy-input-preview-turbo" style="color: ${activeBubbleTh.primary}; font-size: 11px;">Send →</span>
+                      </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <div>
+                        <div style="font-size: 13.5px; font-weight: 500; color: #e4e4e7;">${item.label}</div>
+                        <div style="font-size: 11.5px; color: #a1a1aa;">${item.desc}</div>
+                      </div>
+                      <div class="agy-card-check-slot">${isSelected ? CHECK_SVG : ''}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">User Chat Bubble</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Mix and match bubble frame & ornament independently from the active wallpaper.</div>
+              </div>
+              <button id="agy-default-bubble-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+              ${THEME_KEYS.map(name => {
+                const th = THEMES[name];
+                const isSelected = name === st.bubbleName;
+                const stickerTop = th.isOrnament ? Math.round((th.stickerTop || 0) * 0.85) : Math.round((th.stickerTop || 0) * 0.74);
+                const stickerW = Math.round((th.stickerW || 0) * 0.78);
+                const stickerH = th.isOrnament ? Math.round((th.stickerH || 0) * 0.8) : Math.round((th.stickerH || 0) * 0.78);
+                return `
+                  <div class="agy-bubble-card" data-name="${name}" style="position: relative; border-radius: 12px; border: ${isSelected ? '1.5px solid #f4f4f5' : '1px solid rgba(255, 255, 255, 0.12)'}; background: ${isSelected ? 'rgba(42, 34, 30, 0.68)' : 'rgba(14, 12, 12, 0.78)'}; padding: 24px 18px 14px 18px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; transition: border-color 0.15s ease, background-color 0.15s ease;">
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 6px; margin-bottom: 10px;">
+                      <div style="position: relative; width: 192px; height: 46px; padding: 1.2px; border-radius: ${th.isScroll ? '6px' : '12px'}; background: ${th.frameBg}; box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 10px ${th.glow};">
+                        <div style="position: relative; width: 100%; height: 100%; background: ${th.bg}; border: ${th.innerBorder || '1px solid ' + th.borderColor}; border-radius: ${th.isScroll ? '4px' : '11px'}; display: flex; align-items: center; padding: 0 16px;">
+                          ${th.sticker ? `<div style="position: absolute; top: ${stickerTop}px; right: 8px; width: ${stickerW}px; height: ${stickerH}px; background-image: url('${th.sticker}'); background-size: contain; background-position: ${th.isOrnament ? 'center' : 'bottom center'}; background-repeat: no-repeat; pointer-events: none;"></div>` : ''}
+                          <span style="font-size: 13.5px; font-weight: 500; color: ${th.textColor};">Hello ✨</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-size: 13.5px; font-weight: 500; color: #e4e4e7;">${name}</span>
+                      <div class="agy-card-check-slot">${isSelected ? CHECK_SVG : ''}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Chat Avatars (User &amp; AI Agent)</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Profile badges rendered beside chat messages (auto-compressed WebP).</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div id="agy-user-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.primary}; background: rgba(255,255,255,0.06) ${effUserAv ? `url('${effUserAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effUserAv ? '' : 'U'}</div>
+                  <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                    User
+                    <input id="agy-user-av-upload" type="file" accept="image/*" style="display: none;" />
+                  </label>
+                  <button id="agy-user-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div id="agy-agent-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.secondary || mainTheme.primary}; background: rgba(255,255,255,0.06) ${effAgentAv ? `url('${effAgentAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effAgentAv ? '' : 'AI'}</div>
+                  <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                    Agent
+                    <input id="agy-agent-av-upload" type="file" accept="image/*" style="display: none;" />
+                  </label>
+                  <button id="agy-agent-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+                </div>
+                <button id="agy-default-avatar-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Mặc định</button>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
+                Size
+                <input id="agy-av-size" type="range" min="22" max="52" value="${st.avatarSize}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+                <span id="agy-av-size-val" style="min-width: 34px;">${st.avatarSize}px</span>
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
+                Corner Radius
+                <input id="agy-av-rad" type="range" min="0" max="50" value="${st.avatarRadius}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+                <span id="agy-av-rad-val" style="min-width: 34px;">${st.avatarRadius}%</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="agy-studio-pane" data-pane="effects" style="display: ${activeTab === 'effects' ? 'block' : 'none'};">
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Khởi động &amp; Hiệu ứng nền</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Tùy chỉnh màn hình Intro, hiệu ứng vẽ nền, câu chào và âm thanh báo xong task.</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button id="agy-replay-boot-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Replay Intro</button>
+                <button id="agy-replay-reveal-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Replay Vẽ Nền</button>
+                <button id="agy-default-fx-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Mặc định</button>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px;">
+              <label style="${toggleItemStyle}">
                 <input id="agy-boot-toggle" type="checkbox" ${st.bootIntro ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
                 Bật Intro khởi động
               </label>
-              <label id="agy-boot-voice-label" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer; opacity: ${st.bootIntro ? '1' : '0.45'};">
+              <label id="agy-boot-voice-label" style="${toggleItemStyle} opacity: ${st.bootIntro ? '1' : '0.45'};">
                 <input id="agy-boot-voice-toggle" type="checkbox" ${st.bootVoice ? 'checked' : ''} ${st.bootIntro ? '' : 'disabled'} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
                 Giọng nói Intro (Tawa Voice)
               </label>
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <label style="${toggleItemStyle}">
                 <input id="agy-sketch-toggle" type="checkbox" ${st.sketchReveal ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
                 Vẽ nét → Loang màu
               </label>
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <label style="${toggleItemStyle}">
                 <input id="agy-greeting-toggle" type="checkbox" ${st.tawaGreeting ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
                 Câu chào Custom
               </label>
-              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <label style="${toggleItemStyle}">
                 <input id="agy-task-voice-toggle" type="checkbox" ${st.taskVoiceEnabled ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
                 Voice xong Task
               </label>
-              <span id="agy-upload-status" style="font-size: 11.5px; color: #93c5fd;"></span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <button id="agy-custom-vg-toggle" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">
-                Tùy chỉnh Voice &amp; Câu chào ▾
-              </button>
-              <button id="agy-replay-boot-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">
-                Replay Intro
-              </button>
-              <button id="agy-replay-reveal-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">
-                Replay Vẽ Nền
-              </button>
-              <button id="agy-default-fx-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">
-                Mặc định
-              </button>
             </div>
           </div>
-          <div id="agy-custom-vg-box" style="display: none; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);">
-            <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Voice báo xong Task (Random)</span>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                  <button id="agy-task-voice-test" type="button" title="Nghe thử ngẫu nhiên" style="padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">🎲 Test</button>
-                  <label style="padding: 4px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 11.5px; cursor: pointer; white-space: nowrap;">
-                    Thêm Voice
-                    <input id="agy-task-voice-upload" type="file" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" style="display: none;" />
-                  </label>
+
+          <div style="${cardStyle}">
+            <div>
+              <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Tùy chỉnh Voice &amp; Câu chào</div>
+              <div style="font-size: 12px; color: #a1a1aa;">Quản lý danh sách file âm thanh báo xong task và câu chào trang New Conversation.</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Voice báo xong Task (Random)</span>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <button id="agy-task-voice-test" type="button" title="Nghe thử ngẫu nhiên" style="padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">🎲 Test</button>
+                    <label style="padding: 4px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 11.5px; cursor: pointer; white-space: nowrap;">
+                      Thêm Voice
+                      <input id="agy-task-voice-upload" type="file" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" style="display: none;" />
+                    </label>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 11.5px; color: #a1a1aa;">Âm lượng</span>
+                  <input id="agy-task-voice-vol" type="range" min="0" max="100" value="${st.taskVoiceVol}" style="flex: 1; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
+                  <span id="agy-task-voice-vol-val" style="min-width: 34px; text-align: right; font-size: 11.5px; color: #d4d4d8;">${st.taskVoiceVol}%</span>
+                </div>
+                <div id="agy-task-voice-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto;"></div>
+                <div style="font-size: 11px; color: #71717a;">Chỉ tạo Audio khi tác vụ vừa xong rồi tự hủy (0 MB RAM khi rảnh).</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Câu chào Custom (mỗi dòng 1 câu)</span>
+                  <span id="agy-greeting-msg" style="font-size: 11px; color: #93c5fd;"></span>
+                </div>
+                <textarea id="agy-greeting-lines" rows="5" placeholder="Nhập câu chào riêng của bạn (mỗi dòng 1 câu)..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.38); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 7px 9px; font-size: 12px; resize: vertical; line-height: 1.45;">${escapeHtml((st.customGreetings || []).join('\n'))}</textarea>
+                <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                  <button id="agy-greeting-reset" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #d4d4d8; font-size: 11.5px; cursor: pointer;">Xóa hết</button>
+                  <button id="agy-greeting-save" type="button" style="padding: 4px 12px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 11.5px; border: none; cursor: pointer;">Lưu câu chào</button>
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 11.5px; color: #a1a1aa;">Âm lượng</span>
-                <input id="agy-task-voice-vol" type="range" min="0" max="100" value="${st.taskVoiceVol}" style="flex: 1; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-                <span id="agy-task-voice-vol-val" style="min-width: 34px; text-align: right; font-size: 11.5px; color: #d4d4d8;">${st.taskVoiceVol}%</span>
-              </div>
-              <div id="agy-task-voice-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 112px; overflow-y: auto;"></div>
-              <div style="font-size: 11px; color: #71717a;">Chỉ tạo Audio khi tác vụ vừa xong rồi tự hủy (0 MB RAM khi rảnh).</div>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Câu chào Custom (mỗi dòng 1 câu)</span>
-                <span id="agy-greeting-msg" style="font-size: 11px; color: #93c5fd;"></span>
-              </div>
-              <textarea id="agy-greeting-lines" rows="4" placeholder="Nhập câu chào riêng của bạn (mỗi dòng 1 câu)..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.38); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 7px 9px; font-size: 12px; resize: vertical; line-height: 1.45;">${escapeHtml((st.customGreetings || []).join('\n'))}</textarea>
-              <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button id="agy-greeting-reset" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #d4d4d8; font-size: 11.5px; cursor: pointer;">Xóa hết</button>
-                <button id="agy-greeting-save" type="button" style="padding: 4px 12px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 11.5px; border: none; cursor: pointer;">Lưu câu chào</button>
-              </div>
             </div>
           </div>
-          <div id="agy-import-box" style="display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);">
-            <textarea id="agy-import-text" rows="3" placeholder='Paste exported theme config JSON here (e.g. {"themeName":"WLOP Cosmic","dimming":45,...})' style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 8px; padding: 8px 10px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
+        </div>
+
+        <div class="agy-studio-pane" data-pane="system" style="display: ${activeTab === 'system' ? 'block' : 'none'};">
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Sao lưu &amp; Khôi phục JSON</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Xuất cấu hình hiện tại ra clipboard hoặc dán JSON để khôi phục nhanh.</div>
+              </div>
+              <button id="agy-export-btn" type="button" style="padding: 5px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">Export JSON</button>
+            </div>
+            <textarea id="agy-import-text" rows="5" placeholder='Paste exported theme config JSON here (e.g. {"themeName":"WLOP Cosmic","dimming":45,...})' style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 8px; padding: 9px 11px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px;">
               <span id="agy-import-msg" style="font-size: 12px; color: #fca5a5;"></span>
-              <button id="agy-import-apply" type="button" style="padding: 5px 12px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 12px; border: none; cursor: pointer;">Apply JSON</button>
+              <button id="agy-import-apply" type="button" style="padding: 6px 14px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 12px; border: none; cursor: pointer;">Apply JSON</button>
             </div>
           </div>
-        </div>
 
-        ${prismCfg ? `
-        <div style="border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <div style="font-size: 14px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Obsidian Prism (Điều khiển nhanh trong 1 bảng)</div>
-              <div style="font-size: 12px; color: #a1a1aa;">Chỉnh Pet, Bàn phím 3D, Bình 512K và Cảnh báo RAM ngay tại đây mà không cần mở Prism Dock.</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <button id="agy-prism-open-wp-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Steam Wallpaper Engine / Dock</button>
-              <button id="agy-default-prism-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
-            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
-              Pet tương tác
-              <select id="agy-prism-mascot" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                <option value="quad-minis" ${prismMascotVal === 'quad-minis' ? 'selected' : ''}>4 Pet + 3 Cua mini</option>
-                <option value="quad" ${prismMascotVal === 'quad' ? 'selected' : ''}>4 Pet</option>
-                <option value="minis" ${prismMascotVal === 'minis' ? 'selected' : ''}>3 Cua mini</option>
-                <option value="crab" ${prismMascotVal === 'crab' ? 'selected' : ''}>1 Cua cổ điển</option>
-                <option value="off" ${prismMascotVal === 'off' ? 'selected' : ''}>Tắt Pet</option>
-              </select>
-            </label>
-            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
-              Menu chọn Model
-              <select id="agy-prism-picker" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                <option value="keyboard3d" ${prismPickerVal === 'keyboard3d' ? 'selected' : ''}>Bàn phím 3D</option>
-                <option value="standard" ${prismPickerVal === 'standard' ? 'selected' : ''}>Bảng tuần hoàn 2D</option>
-                <option value="off" ${prismPickerVal === 'off' ? 'selected' : ''}>Mặc định Antigravity</option>
-              </select>
-            </label>
-            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
-              Chuyển động
-              <select id="agy-prism-motion" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                <option value="ultra" ${prismMotionVal === 'ultra' ? 'selected' : ''}>Mượt tối đa</option>
-                <option value="standard" ${prismMotionVal === 'standard' ? 'selected' : ''}>Cân bằng</option>
-                <option value="subtle" ${prismMotionVal === 'subtle' ? 'selected' : ''}>Nhẹ nhàng</option>
-                <option value="off" ${prismMotionVal === 'off' ? 'selected' : ''}>Tắt</option>
-              </select>
-            </label>
-            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
-              Canh tỉ lệ nền Steam/Prism
-              <select id="agy-prism-wp-fit" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                <option value="cover" ${st.prismWpFit === 'cover' ? 'selected' : ''}>Phủ kín &amp; căn giữa (Khuyên dùng)</option>
-                <option value="contain" ${st.prismWpFit === 'contain' ? 'selected' : ''}>Hiện trọn khung (không cắt viền)</option>
-                <option value="auto" ${st.prismWpFit === 'auto' ? 'selected' : ''}>Mặc định của Prism</option>
-              </select>
-            </label>
-          </div>
-          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-prism-telemetry" type="checkbox" ${prismCfg.telemetryModule !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Bình 512K &amp; Quota
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-prism-effort" type="checkbox" ${prismCfg.effortSliderModule !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Thanh mức suy nghĩ
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-prism-storage-guard" type="checkbox" ${prismCfg.storageGuard !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Cảnh báo RAM / DB Guard
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-prism-context-guard" type="checkbox" ${prismCfg.contextGuard !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Tự nén Context
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-prism-caret" type="checkbox" ${prismCfg.smoothCaret !== false ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Con trỏ mượt
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-hide-prism-btns" type="checkbox" ${st.hidePrismButtons ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Ẩn nút Prism trên thanh tiêu đề
-            </label>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
-              <input id="agy-hide-bottom-aura" type="checkbox" ${st.hideBottomAura ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-              Ẩn dải chấm chấm đáy màn hình
-            </label>
-          </div>
-        </div>` : ''}
-
-        <div style="border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <div>
-              <div style="font-size: 14px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Chat Avatars (User & AI Agent)</div>
-              <div style="font-size: 12px; color: #a1a1aa;">Profile badges rendered beside chat messages (auto-compressed WebP).</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <div id="agy-user-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.primary}; background: rgba(255,255,255,0.06) ${effUserAv ? `url('${effUserAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effUserAv ? '' : 'U'}</div>
-                <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                  User
-                  <input id="agy-user-av-upload" type="file" accept="image/*" style="display: none;" />
-                </label>
-                <button id="agy-user-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Khôi phục mặc định</div>
+                <div style="font-size: 12px; color: #a1a1aa;">Đưa toàn bộ cài đặt giao diện Custom Theme về trạng thái ban đầu.</div>
               </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <div id="agy-agent-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.secondary || mainTheme.primary}; background: rgba(255,255,255,0.06) ${effAgentAv ? `url('${effAgentAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effAgentAv ? '' : 'AI'}</div>
-                <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                  Agent
-                  <input id="agy-agent-av-upload" type="file" accept="image/*" style="display: none;" />
-                </label>
-                <button id="agy-agent-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+              <button id="agy-reset-btn" type="button" style="padding: 6px 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Reset All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="agy-studio-pane" data-pane="prism" style="display: ${activeTab === 'prism' ? 'block' : 'none'};">
+          <div style="${cardStyle}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-size: 14.5px; font-weight: 600; color: #f4f4f5;">Obsidian Prism Suite (All-in-One)</span>
+                  <span id="agy-prism-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(255,255,255,0.08); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.14);">Đang kiểm tra...</span>
+                </div>
+                <div style="font-size: 12px; color: #a1a1aa; margin-top: 3px;">Toàn bộ tính năng Obsidian Prism v1.0.9 được quản lý trực tiếp từ đây. Bạn có thể bật/tắt từng mục hoặc báo tôi xóa hẳn mục nào không dùng.</div>
               </div>
-              <button id="agy-default-avatar-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Mặc định</button>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <button id="agy-prism-toggle-btn" type="button" style="padding: 5px 11px; border-radius: 7px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Bật / Tắt Prism</button>
+                <button id="agy-prism-restart-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">Khởi động lại</button>
+                <button id="agy-prism-reset-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; font-size: 12px; cursor: pointer; white-space: nowrap;">Reset mặc định</button>
+              </div>
             </div>
+            <div id="agy-prism-msg" style="font-size: 11.5px; color: #93c5fd; min-height: 16px;"></div>
           </div>
-          <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.07);">
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
-              Size
-              <input id="agy-av-size" type="range" min="22" max="52" value="${st.avatarSize}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-              <span id="agy-av-size-val" style="min-width: 34px;">${st.avatarSize}px</span>
-            </label>
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
-              Corner Radius
-              <input id="agy-av-rad" type="range" min="0" max="50" value="${st.avatarRadius}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
-              <span id="agy-av-rad-val" style="min-width: 34px;">${st.avatarRadius}%</span>
-            </label>
-          </div>
+          <div id="agy-prism-groups"></div>
         </div>
-
-        <div style="margin-bottom: 28px;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
-            <div>
-              <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">User Chat Bubble</div>
-              <div style="font-size: 12.5px; color: #a1a1aa;">Mix and match bubble frame & ornament independently from the active wallpaper.</div>
-            </div>
-            <button id="agy-default-bubble-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-            ${THEME_KEYS.map(name => {
-              const th = THEMES[name];
-              const isSelected = name === st.bubbleName;
-              const stickerTop = th.isOrnament ? Math.round((th.stickerTop || 0) * 0.85) : Math.round((th.stickerTop || 0) * 0.74);
-              const stickerW = Math.round((th.stickerW || 0) * 0.78);
-              const stickerH = th.isOrnament ? Math.round((th.stickerH || 0) * 0.8) : Math.round((th.stickerH || 0) * 0.78);
-              return `
-                <div class="agy-bubble-card" data-name="${name}" style="position: relative; border-radius: 12px; border: ${isSelected ? '1.5px solid #f4f4f5' : '1px solid rgba(255, 255, 255, 0.12)'}; background: ${isSelected ? 'rgba(42, 34, 30, 0.68)' : 'rgba(14, 12, 12, 0.78)'}; padding: 24px 18px 14px 18px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; transition: border-color 0.15s ease, background-color 0.15s ease;">
-                  <div style="display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 6px; margin-bottom: 10px;">
-                    <div style="position: relative; width: 192px; height: 46px; padding: 1.2px; border-radius: ${th.isScroll ? '6px' : '12px'}; background: ${th.frameBg}; box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 10px ${th.glow};">
-                      <div style="position: relative; width: 100%; height: 100%; background: ${th.bg}; border: ${th.innerBorder || '1px solid ' + th.borderColor}; border-radius: ${th.isScroll ? '4px' : '11px'}; display: flex; align-items: center; padding: 0 16px;">
-                        ${th.sticker ? `<div style="position: absolute; top: ${stickerTop}px; right: 8px; width: ${stickerW}px; height: ${stickerH}px; background-image: url('${th.sticker}'); background-size: contain; background-position: ${th.isOrnament ? 'center' : 'bottom center'}; background-repeat: no-repeat; pointer-events: none;"></div>` : ''}
-                        <span style="font-size: 13.5px; font-weight: 500; color: ${th.textColor};">Hello ✨</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 13.5px; font-weight: 500; color: #e4e4e7;">${name}</span>
-                    <div class="agy-card-check-slot">${isSelected ? CHECK_SVG : ''}</div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div style="margin-bottom: 28px;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
-            <div>
-              <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">Composer Style</div>
-              <div style="font-size: 12.5px; color: #a1a1aa;">Customize the chat input frame without affecting keyboard shortcuts or attachments.</div>
-            </div>
-            <button id="agy-default-composer-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-            ${Object.entries(INPUT_STYLES).map(([key, item]) => {
-              const isSelected = key === st.inputStyle;
-              const activeBubbleTh = THEMES[st.bubbleName] || mainTheme;
-              const previewStickerStyle = activeBubbleTh.isOrnament
-                ? 'top: -12px; right: 10px; width: 72px; height: 22px; background-position: center;'
-                : 'top: -22px; right: 10px; width: 32px; height: 28px; background-position: bottom center;';
-              const previewInnerBg = key === 'glass'
-                ? (activeBubbleTh.inputGlassBg || 'rgba(20, 15, 13, 0.45)')
-                : (activeBubbleTh.inputCardBg || 'rgba(26, 18, 15, 0.92)');
-              return `
-                <div class="agy-input-card" data-style="${key}" style="border-radius: 12px; border: ${isSelected ? '1.5px solid #f4f4f5' : '1px solid rgba(255, 255, 255, 0.12)'}; background: ${isSelected ? 'rgba(42, 34, 30, 0.68)' : 'rgba(14, 12, 12, 0.78)'}; padding: 16px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.15s ease, background-color 0.15s ease;">
-                  <div class="agy-input-preview-outer" style="position: relative; margin-top: 8px; padding: 1.5px; border-radius: 10px; background: ${key === 'double_gold' ? 'linear-gradient(135deg, #f59e0b, #fbbf24)' : activeBubbleTh.frameBg};">
-                    <div class="agy-input-preview-sticker" style="position: absolute; ${previewStickerStyle} background-image: url('${activeBubbleTh.sticker || ''}'); background-size: contain; background-repeat: no-repeat; display: ${key !== 'minimal' && activeBubbleTh.sticker ? 'block' : 'none'}; pointer-events: none;"></div>
-                    <div class="agy-input-preview-inner" style="background: ${previewInnerBg}; border-radius: 9px; padding: 8px 12px; font-size: 12px; color: #a1a1aa; display: flex; justify-content: space-between; align-items: center;">
-                      <span>Ask anything, @ to mention...</span>
-                      <span class="agy-input-preview-turbo" style="color: ${activeBubbleTh.primary}; font-size: 11px;">Send →</span>
-                    </div>
-                  </div>
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                      <div style="font-size: 13.5px; font-weight: 500; color: #e4e4e7;">${item.label}</div>
-                      <div style="font-size: 11.5px; color: #a1a1aa;">${item.desc}</div>
-                    </div>
-                    <div class="agy-card-check-slot">${isSelected ? CHECK_SVG : ''}</div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div id="agy-presets-section"></div>
       </div>
     `;
+
+    const tabBtns = container.querySelectorAll('.agy-studio-tab-btn');
+    const tabPanes = container.querySelectorAll('.agy-studio-pane');
+    function switchStudioTab(nextTab) {
+      activeTab = nextTab;
+      window.__AGY_STUDIO_TAB__ = nextTab;
+      tabBtns.forEach((b) => {
+        const isAct = b.dataset.tab === nextTab;
+        b.style.borderColor = isAct ? mainTheme.primary : 'rgba(255,255,255,0.12)';
+        b.style.background = isAct ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)';
+        b.style.color = isAct ? '#ffffff' : '#a1a1aa';
+        b.style.fontWeight = isAct ? '600' : '500';
+      });
+      tabPanes.forEach((p) => {
+        p.style.display = p.dataset.pane === nextTab ? 'block' : 'none';
+      });
+      container.scrollTop = 0;
+    }
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchStudioTab(btn.dataset.tab || 'wallpaper');
+      });
+    });
 
     function updateInputPreviews(bName) {
       const activeTh = THEMES[bName] || THEMES[DEFAULT_THEME_KEY];
@@ -701,106 +755,153 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       });
     }
 
-    const openPrismWpBtn = container.querySelector('#agy-open-prism-wp-btn');
-    const ensurePrismSteamAuthorized = async () => {
-      try {
-        const wb = window.__agPrismWallpaperBridge;
-        if (!wb || typeof wb.call !== 'function') return;
-        const stRes = await wb.call('get-state', {});
-        if (stRes?.steam?.authorized && stRes?.steam?.scanned) return;
-        if (!stRes?.steam?.authorized) {
-          const det = await wb.call('detect-steam', {});
-          const foundRoot = det?.candidates?.[0]?.path || det?.candidates?.[0]?.root || det?.roots?.[0] || det?.path || det?.root || '';
-          if (foundRoot) {
-            await wb.call('authorize-steam', { path: foundRoot });
+    const wpFitSel = container.querySelector('#agy-wp-fit');
+    if (wpFitSel) {
+      wpFitSel.addEventListener('change', (e) => applyTheme({ wpFit: e.target.value }));
+    }
+    const petsModeSel = container.querySelector('#agy-pets-mode');
+    if (petsModeSel) {
+      petsModeSel.addEventListener('change', (e) => {
+        const val = e.target.value;
+        applyTheme({ petsMode: val });
+        if (window.__AGY_PRISM_AVAILABLE__ && window.__AGY_PRISM_ENABLED__) {
+          const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
+          if (base) {
+            fetch(`${base}/prism_config`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mascot: val })
+            }).catch(() => {});
           }
         }
-        await wb.call('scan-steam', {});
-      } catch (e) {}
-    };
-    const openPrismDockPanel = async () => {
-      await ensurePrismSteamAuthorized();
-      const bd = document.getElementById('agy-custom-theme-modal-backdrop');
-      if (bd) bd.remove();
-      const trigger = document.querySelector('[data-testid="ag-prism-dock-trigger"]');
-      if (trigger && typeof trigger.click === 'function') {
-        trigger.click();
-      } else {
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', keyCode: 80, altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
-      }
-    };
-    if (openPrismWpBtn) {
-      openPrismWpBtn.addEventListener('click', openPrismDockPanel);
+      });
     }
-    const prismOpenWpBtn2 = container.querySelector('#agy-prism-open-wp-btn');
-    if (prismOpenWpBtn2) {
-      prismOpenWpBtn2.addEventListener('click', openPrismDockPanel);
-    }
-    const defPrismBtn = container.querySelector('#agy-default-prism-btn');
-    if (defPrismBtn) {
-      defPrismBtn.addEventListener('click', () => {
-        patchPrism({
-          mascot: 'quad-minis',
-          periodicModelPicker: 'keyboard3d',
-          motionLevel: 'ultra',
-          telemetryModule: 'auto',
-          effortSliderModule: 'auto',
-          storageGuard: 'on',
-          contextGuard: 'on',
-          smoothCaret: true,
-          ignoreReducedMotion: true
-        });
-        localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
-        localStorage.removeItem(STORAGE_PRISM_WP_FIT);
-        localStorage.removeItem(STORAGE_HIDE_BOTTOM_AURA);
-        applyTheme({ hidePrismButtons: true, prismWpFit: 'cover', hideBottomAura: true });
+    const defPetsBtn = container.querySelector('#agy-default-pets-btn');
+    if (defPetsBtn) {
+      defPetsBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_PETS_MODE);
+        applyTheme({ petsMode: 'quad-minis' });
+        if (window.__AGY_PRISM_AVAILABLE__ && window.__AGY_PRISM_ENABLED__) {
+          const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
+          if (base) {
+            fetch(`${base}/prism_config`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mascot: 'quad-minis' })
+            }).catch(() => {});
+          }
+        }
         renderThemePanels(container);
       });
     }
-    const prismMascotSel = container.querySelector('#agy-prism-mascot');
-    if (prismMascotSel) {
-      prismMascotSel.addEventListener('change', (e) => patchPrism({ mascot: e.target.value }));
+    const jumpPrismBtn = container.querySelector('#agy-jump-prism-tab');
+    if (jumpPrismBtn) {
+      jumpPrismBtn.addEventListener('click', () => switchStudioTab('prism'));
     }
-    const prismPickerSel = container.querySelector('#agy-prism-picker');
-    if (prismPickerSel) {
-      prismPickerSel.addEventListener('change', (e) => patchPrism({ periodicModelPicker: e.target.value }));
+    const composerLedModeSel = container.querySelector('#agy-composer-led-mode');
+    const composerLedColorSel = container.querySelector('#agy-composer-led-color');
+    const composerLedColorWrap = container.querySelector('#agy-composer-led-color-wrap');
+    if (composerLedModeSel) {
+      composerLedModeSel.addEventListener('change', (e) => {
+        const mode = e.target.value;
+        applyTheme({ composerLedMode: mode });
+        if (composerLedColorSel) composerLedColorSel.disabled = mode !== 'perimeter';
+        if (composerLedColorWrap) composerLedColorWrap.style.opacity = mode === 'perimeter' ? '1' : '0.45';
+      });
     }
-    const prismMotionSel = container.querySelector('#agy-prism-motion');
-    if (prismMotionSel) {
-      prismMotionSel.addEventListener('change', (e) => patchPrism({ motionLevel: e.target.value }));
+    if (composerLedColorSel) {
+      composerLedColorSel.addEventListener('change', (e) => {
+        applyTheme({ composerLedColor: e.target.value });
+      });
     }
-    const prismTelemetryCb = container.querySelector('#agy-prism-telemetry');
-    if (prismTelemetryCb) {
-      prismTelemetryCb.addEventListener('change', (e) => patchPrism({ telemetryModule: e.target.checked ? 'auto' : 'off' }));
+    const defLedBtn = container.querySelector('#agy-default-led-btn');
+    if (defLedBtn) {
+      defLedBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_COMPOSER_LED_MODE);
+        localStorage.removeItem(STORAGE_COMPOSER_LED_COLOR);
+        applyTheme({ composerLedMode: 'perimeter', composerLedColor: 'prism' });
+        renderThemePanels(container);
+      });
     }
-    const prismEffortCb = container.querySelector('#agy-prism-effort');
-    if (prismEffortCb) {
-      prismEffortCb.addEventListener('change', (e) => patchPrism({ effortSliderModule: e.target.checked ? 'auto' : 'off' }));
+
+    const steamSection = container.querySelector('#agy-steam-wp-section');
+    const steamGrid = container.querySelector('#agy-steam-wp-grid');
+    const steamSub = container.querySelector('#agy-steam-wp-subtitle');
+    const steamRescanBtn = container.querySelector('#agy-steam-rescan-btn');
+    let steamItemsCache = [];
+
+    function renderSteamCards() {
+      if (!steamGrid) return;
+      const curSt = getState();
+      const presetsOn = curSt.presetEnabled !== false;
+      if (!steamItemsCache.length) {
+        steamGrid.innerHTML = '';
+        return;
+      }
+      steamGrid.innerHTML = steamItemsCache.map((item) => {
+        const isSel = presetsOn && curSt.wpMode === 'video' && isSameMediaUrl(curSt.customVideo, item.videoUrl);
+        const prevUrl = item.previewUrl ? resolveMediaUrl(item.previewUrl) : '';
+        return `
+          <div class="agy-steam-card" data-url="${escapeHtml(item.videoUrl)}" style="border-radius: 12px; border: ${isSel ? '1.5px solid #f4f4f5' : '1px solid rgba(255, 255, 255, 0.12)'}; background: rgba(14, 12, 12, 0.82); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: border-color 0.15s ease;">
+            <div style="height: 72px; width: 100%; position: relative; display: flex; align-items: flex-end; padding: 8px 12px; background: rgba(18, 20, 28, 0.9);">
+              ${prevUrl ? `<div style="position: absolute; inset: 0; background-image: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(14,12,12,0.88)), url('${sanitizeCssUrl(prevUrl)}'); background-size: cover; background-position: center; pointer-events: none;"></div>` : ''}
+              <span style="position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 9999px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe;">STEAM · ${item.sizeMb} MB</span>
+              <span style="position: relative; z-index: 3; font-size: 12.5px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;">${escapeHtml(item.title)}</span>
+            </div>
+            <div style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 11.5px; color: #a1a1aa;">Video Workshop #${escapeHtml(item.id)}</span>
+              <div class="agy-card-check-slot">${isSel ? CHECK_SVG : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      steamGrid.querySelectorAll('.agy-steam-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const url = card.dataset.url || '';
+          if (!url) return;
+          applyTheme({ wpMode: 'video', customVideo: url, wpEnabled: true, presetEnabled: true });
+          syncModeButtons('video');
+          if (wpToggle) wpToggle.checked = true;
+          if (uploadStatus) uploadStatus.textContent = '';
+          renderSteamCards();
+          renderPresetsSection();
+          triggerRevealOnReady('video');
+        });
+      });
     }
-    const prismStorageGuardCb = container.querySelector('#agy-prism-storage-guard');
-    if (prismStorageGuardCb) {
-      prismStorageGuardCb.addEventListener('change', (e) => patchPrism({ storageGuard: e.target.checked ? 'on' : 'off' }));
+
+    async function loadSteamWallpapers() {
+      if (!steamSection || !steamSub) return;
+      const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
+      if (!base) {
+        steamSub.textContent = 'Không tìm thấy Media Server cục bộ.';
+        return;
+      }
+      steamSub.textContent = 'Đang quét thư mục Steam Workshop 431960...';
+      try {
+        const resp = await fetch(`${base}/steam_wallpapers`);
+        const info = await resp.json();
+        if (!info || !info.ok || !info.found) {
+          steamItemsCache = [];
+          steamSub.textContent = 'Chưa tìm thấy thư mục Steam Wallpaper Engine (431960) trên máy.';
+          renderSteamCards();
+          return;
+        }
+        steamItemsCache = Array.isArray(info.videos) ? info.videos : [];
+        const sc = Number(info.sceneCount || 0);
+        steamSub.textContent = steamItemsCache.length > 0
+          ? `Tìm thấy ${steamItemsCache.length} video Steam sẵn sàng phát${sc > 0 ? ` (${sc} mục .pkg scene không hỗ trợ trực tiếp)` : ''}.`
+          : `Không có video .mp4/.webm nào trong Workshop${sc > 0 ? ` (${sc} mục là .pkg scene)` : ''}.`;
+        renderSteamCards();
+      } catch (err) {
+        steamSub.textContent = 'Lỗi khi đọc danh sách Steam Wallpaper Engine.';
+      }
     }
-    const prismContextGuardCb = container.querySelector('#agy-prism-context-guard');
-    if (prismContextGuardCb) {
-      prismContextGuardCb.addEventListener('change', (e) => patchPrism({ contextGuard: e.target.checked ? 'on' : 'off' }));
+    if (steamRescanBtn) {
+      steamRescanBtn.addEventListener('click', loadSteamWallpapers);
     }
-    const prismCaretCb = container.querySelector('#agy-prism-caret');
-    if (prismCaretCb) {
-      prismCaretCb.addEventListener('change', (e) => patchPrism({ smoothCaret: e.target.checked }));
-    }
-    const hidePrismBtnsCb = container.querySelector('#agy-hide-prism-btns');
-    if (hidePrismBtnsCb) {
-      hidePrismBtnsCb.addEventListener('change', (e) => applyTheme({ hidePrismButtons: e.target.checked }));
-    }
-    const hideBottomAuraCb = container.querySelector('#agy-hide-bottom-aura');
-    if (hideBottomAuraCb) {
-      hideBottomAuraCb.addEventListener('change', (e) => applyTheme({ hideBottomAura: e.target.checked }));
-    }
-    const prismWpFitSel = container.querySelector('#agy-prism-wp-fit');
-    if (prismWpFitSel) {
-      prismWpFitSel.addEventListener('change', (e) => applyTheme({ prismWpFit: e.target.value }));
-    }
+    loadSteamWallpapers();
 
     const bootToggle = container.querySelector('#agy-boot-toggle');
     const bootVoiceToggle = container.querySelector('#agy-boot-voice-toggle');
@@ -1122,8 +1223,6 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     }
 
     const exportBtn = container.querySelector('#agy-export-btn');
-    const importToggle = container.querySelector('#agy-import-toggle');
-    const importBox = container.querySelector('#agy-import-box');
     const importText = container.querySelector('#agy-import-text');
     const importApply = container.querySelector('#agy-import-apply');
     const importMsg = container.querySelector('#agy-import-msg');
@@ -1136,23 +1235,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             exportBtn.textContent = 'Copied ✓';
             setTimeout(() => { exportBtn.textContent = 'Export JSON'; }, 1500);
           }).catch(() => {
-            if (importBox && importText) {
-              importBox.style.display = 'flex';
+            if (importText) {
               importText.value = json;
               importText.select();
             }
           });
-        } else if (importBox && importText) {
-          importBox.style.display = 'flex';
+        } else if (importText) {
           importText.value = json;
           importText.select();
         }
-      });
-    }
-    if (importToggle && importBox) {
-      importToggle.addEventListener('click', () => {
-        importBox.style.display = importBox.style.display === 'none' ? 'flex' : 'none';
-        if (importMsg) importMsg.textContent = '';
       });
     }
     if (importApply && importText) {
@@ -1163,7 +1254,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'presetEnabled', 'hideBottomAura', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'prismWpParallax', 'presetEnabled', 'hideBottomAura', 'composerLedMode', 'composerLedColor', 'petsMode', 'wpFit', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
@@ -1196,8 +1287,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       localStorage.removeItem(STORAGE_BOOT_VOICE);
       localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
       localStorage.removeItem(STORAGE_PRISM_WP_FIT);
+      localStorage.removeItem(STORAGE_PRISM_WP_PARALLAX);
       localStorage.removeItem(STORAGE_PRESET_ENABLED);
       localStorage.removeItem(STORAGE_HIDE_BOTTOM_AURA);
+      localStorage.removeItem(STORAGE_COMPOSER_LED_MODE);
+      localStorage.removeItem(STORAGE_COMPOSER_LED_COLOR);
+      localStorage.removeItem(STORAGE_PETS_MODE);
+      localStorage.removeItem(STORAGE_WP_FIT);
       localStorage.removeItem(STORAGE_SKETCH_REVEAL);
       localStorage.removeItem(STORAGE_TAWA_GREETING);
       localStorage.removeItem(STORAGE_TASK_VOICE_ENABLED);
@@ -1228,8 +1324,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         bootVoice: true,
         hidePrismButtons: true,
         prismWpFit: 'cover',
+        prismWpParallax: false,
         presetEnabled: true,
         hideBottomAura: true,
+        composerLedMode: 'perimeter',
+        composerLedColor: 'prism',
+        petsMode: 'quad-minis',
+        wpFit: 'cover',
         sketchReveal: true,
         tawaGreeting: true
       });
@@ -1240,7 +1341,6 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         bootVoiceToggle.disabled = false;
       }
       if (bootVoiceLabel) bootVoiceLabel.style.opacity = '1';
-      if (hidePrismBtnsCb) hidePrismBtnsCb.checked = true;
       if (sketchToggle) sketchToggle.checked = true;
       if (greetingToggle) greetingToggle.checked = true;
       if (taskVoiceToggle) taskVoiceToggle.checked = true;
@@ -1298,6 +1398,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         localStorage.removeItem(STORAGE_WP_MODE);
         localStorage.removeItem(STORAGE_CUSTOM_WP);
         localStorage.removeItem(STORAGE_CUSTOM_VIDEO);
+        localStorage.removeItem(STORAGE_WP_FIT);
         const defTh = THEMES[DEFAULT_THEME_KEY] || {};
         const defMode = defTh.wallpaperVideo ? 'video' : 'image';
         applyTheme({
@@ -1308,7 +1409,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           composerOpacity: 75,
           wpMode: defMode,
           customWp: '',
-          customVideo: ''
+          customVideo: '',
+          wpFit: 'cover'
         });
         renderThemePanels(container);
       });
@@ -1793,6 +1895,341 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         });
       });
     });
+
+    (function initPrismTab() {
+      const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
+      const statusBadge = container.querySelector('#agy-prism-status-badge');
+      const msgEl = container.querySelector('#agy-prism-msg');
+      const groupsEl = container.querySelector('#agy-prism-groups');
+      const toggleBtn = container.querySelector('#agy-prism-toggle-btn');
+      const restartBtn = container.querySelector('#agy-prism-restart-btn');
+      const resetBtn = container.querySelector('#agy-prism-reset-btn');
+      const petsNote = container.querySelector('#agy-pets-prism-note');
+
+      if (!groupsEl || !base) {
+        if (statusBadge) statusBadge.textContent = 'Không kết nối được daemon';
+        return;
+      }
+
+      const PRISM_GROUPS = [
+        {
+          title: '1. Giao diện & Màu sắc',
+          desc: 'Chỉnh bảng màu, bo góc, độ nổi khối khung chat và thanh bên.',
+          items: [
+            { key: 'palette', label: 'Bảng màu nền (Palette)', type: 'select', options: [['host', 'host (Giữ nguyên hình nền Custom Theme)'], ['obsidian', 'obsidian (Tối chuẩn Prism)'], ['warm', 'warm (Than ấm)'], ['claude', 'claude (Cổ điển)']] },
+            { key: 'themeOverride', label: 'Chế độ Sáng / Tối', type: 'select', options: [['auto', 'auto (Theo hệ thống)'], ['dark', 'dark (Tối)'], ['light', 'light (Sáng)']] },
+            { key: 'darkAura', label: 'Quầng sáng tối (Dark Aura)', type: 'select', options: [['subtle', 'subtle (Nhẹ)'], ['balanced', 'balanced (Vừa)'], ['vivid', 'vivid (Rực rỡ)']] },
+            { key: 'cornerStyle', label: 'Độ bo góc', type: 'select', options: [['sharp', 'sharp (Vuông)'], ['balanced', 'balanced (Cân đối)'], ['soft', 'soft (Mềm)']] },
+            { key: 'accentTone', label: 'Tông màu nhấn', type: 'select', options: [['follow', 'follow (Theo model)'], ['cobalt', 'cobalt (Xanh dương)'], ['iris', 'iris (Tím)'], ['amber', 'amber (Vàng hổ phách)'], ['mono', 'mono (Đơn sắc)']] },
+            { key: 'composerRestyle', label: 'Làm đẹp Khung chat', type: 'bool' },
+            { key: 'sidebarRestyle', label: 'Làm đẹp Sidebar', type: 'bool' }
+          ]
+        },
+        {
+          title: '2. Hiệu ứng & Chuyển động',
+          desc: 'Vật lý lò xo, con trỏ mượt và gợn sóng trang chủ / hội thoại.',
+          items: [
+            { key: 'motionLevel', label: 'Mức chuyển động', type: 'select', options: [['off', 'off (Tắt)'], ['subtle', 'subtle (Nhẹ)'], ['standard', 'standard (Chuẩn)'], ['ultra', 'ultra (Mượt tối đa)']] },
+            { key: 'performanceMode', label: 'Chế độ hiệu năng', type: 'select', options: [['balanced', 'balanced (Cân bằng)'], ['performance', 'performance (Tiết kiệm GPU)'], ['quality', 'quality (Chất lượng cao)']] },
+            { key: 'convRipple', label: 'Gợn sóng hội thoại', type: 'select', options: [['off', 'off (Tắt)'], ['subtle', 'subtle (Nhẹ)'], ['medium', 'medium (Vừa)'], ['full', 'full (Đầy đủ)']] },
+            { key: 'smoothCaret', label: 'Con trỏ gõ mượt', type: 'bool' },
+            { key: 'homeRipple', label: 'Gợn sóng trang chủ', type: 'bool' },
+            { key: 'homeGlow', label: 'Phát sáng trang chủ', type: 'bool' }
+          ]
+        },
+        {
+          title: '3. Pets & Mascot',
+          desc: 'Quản lý các bé pet pixel tương tác phía trên khung chat.',
+          items: [
+            { key: 'mascot', label: 'Chế độ Mascot', type: 'select', options: [['quad-minis', 'quad-minis (4 Pet + 3 Cua mini)'], ['quad', 'quad (4 Pet)'], ['minis', 'minis (3 Cua mini)'], ['crab', 'crab (1 Cua cổ điển)'], ['off', 'off (Tắt)']] }
+          ]
+        },
+        {
+          title: '4. Telemetry & Mức suy luận',
+          desc: 'Ống đo Context 512K, thanh chọn mức suy luận và các chỉ số Telemetry.',
+          hasTelemetryMetrics: true,
+          items: [
+            { key: 'telemetryModule', label: 'Ống đo Telemetry & Quota', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },
+            { key: 'telemetryQuotaMode', label: 'Kiểu hiển thị Quota', type: 'select', options: [['compact', 'compact (Gọn)'], ['both', 'both (Hiện cả 5h & Tuần)']] },
+            { key: 'effortSliderModule', label: 'Thanh mức suy luận (Effort)', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },
+            { key: 'telemetrySpeedCard', label: 'Thẻ tốc độ Telemetry', type: 'bool' }
+          ]
+        },
+        {
+          title: '5. AI & Dịch thuật',
+          desc: 'Dịch luồng suy nghĩ (Thinking), tối ưu prompt và bảo vệ nháp/ngữ cảnh.',
+          items: [
+            { key: 'thoughtTranslate', label: 'Dịch luồng suy nghĩ', type: 'select', options: [['off', 'off (Tắt)'], ['machine', 'machine (Dịch máy miễn phí)'], ['ai', 'ai (Dịch bằng AI)']] },
+            { key: 'promptEnhancer', label: 'Tối ưu Prompt', type: 'onoff' },
+            { key: 'contextGuard', label: 'Bảo vệ Context (/compact)', type: 'onoff' },
+            { key: 'composerDrafts', label: 'Lưu nháp khung chat', type: 'onoff' }
+          ]
+        },
+        {
+          title: '6. Workbench & Tiện ích',
+          desc: 'Trình duyệt/xem file bên phải, diff nội dòng, menu chuột phải và tối ưu máy.',
+          items: [
+            { key: 'omniModule', label: 'Omni File Viewer & Browser', type: 'onoff' },
+            { key: 'inlineDiff', label: 'Xem Diff trực tiếp trong chat', type: 'onoff' },
+            { key: 'prismDock', label: 'Bảng Prism Dock bên phải', type: 'onoff' },
+            { key: 'sidebarStudio', label: 'Chế độ Chat Studio (Sidebar)', type: 'onoff' },
+            { key: 'projectPartitions', label: 'Phân vùng Project', type: 'onoff' },
+            { key: 'sidePanelVerticalTabs', label: 'Tab dọc bảng bên phải', type: 'onoff' },
+            { key: 'contextMenu', label: 'Menu chuột phải (/btw, copy)', type: 'bool' },
+            { key: 'storageGuard', label: 'Cảnh báo bộ nhớ & DB', type: 'onoff' },
+            { key: 'hostPerf', label: 'Tăng tốc Host Workbench', type: 'onoff' },
+            { key: 'strictInputFocus', label: 'Chống mất focus ô nhập', type: 'onoff' },
+            { key: 'batterySaver', label: 'Tiết kiệm pin', type: 'onoff' }
+          ]
+        }
+      ];
+
+      let currentStatus = null;
+
+      function setMsg(text, isErr) {
+        if (!msgEl) return;
+        msgEl.style.color = isErr ? '#fca5a5' : '#93c5fd';
+        msgEl.textContent = text || '';
+      }
+
+      async function patchPrism(patch) {
+        setMsg('Đang lưu & áp dụng...');
+        try {
+          const resp = await fetch(`${base}/prism_config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            setMsg(data.error || 'Lỗi cập nhật cấu hình Prism', true);
+            return;
+          }
+          if (currentStatus) currentStatus.config = data.config;
+          try { window.__agPrismTelemetry?.sync?.(data.config); } catch (e) {}
+          try { window.__agCsPulseBridgeInst?.sync?.(); } catch (e) {}
+          setMsg('Đã lưu! Obsidian Prism đang tự cập nhật giao diện.');
+        } catch (err) {
+          setMsg('Lỗi kết nối daemon', true);
+        }
+      }
+
+      function renderPrismState(stInfo) {
+        currentStatus = stInfo;
+        window.__AGY_PRISM_AVAILABLE__ = Boolean(stInfo.available);
+        window.__AGY_PRISM_ENABLED__ = Boolean(stInfo.enabled);
+        if (petsNote) {
+          petsNote.style.display = (stInfo.available && stInfo.enabled && stInfo.running) ? 'flex' : 'none';
+        }
+        if (statusBadge) {
+          if (!stInfo.available) {
+            statusBadge.textContent = 'Chưa đóng gói';
+            statusBadge.style.color = '#fca5a5';
+          } else if (!stInfo.enabled) {
+            statusBadge.textContent = 'Đang tắt';
+            statusBadge.style.color = '#fbbf24';
+          } else if (stInfo.running) {
+            statusBadge.textContent = `Đang chạy (PID ${stInfo.pid})`;
+            statusBadge.style.color = '#86efac';
+          } else {
+            statusBadge.textContent = stInfo.nodeFound ? 'Đã dừng' : 'Thiếu Node.js';
+            statusBadge.style.color = '#fca5a5';
+          }
+        }
+        if (toggleBtn) {
+          if (stInfo.enabled) {
+            toggleBtn.textContent = 'Tắt Obsidian Prism';
+            toggleBtn.style.background = 'rgba(239, 68, 68, 0.16)';
+            toggleBtn.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+            toggleBtn.style.color = '#fca5a5';
+          } else {
+            toggleBtn.textContent = 'Bật Obsidian Prism';
+            toggleBtn.style.background = 'rgba(34, 197, 94, 0.16)';
+            toggleBtn.style.borderColor = 'rgba(34, 197, 94, 0.4)';
+            toggleBtn.style.color = '#86efac';
+          }
+        }
+
+        const cfg = (stInfo && stInfo.config) || {};
+        const METRIC_DEFS = [
+          ['auto', 'Quota thông minh'],
+          ['five', 'Quota 5h'],
+          ['week', 'Quota tuần'],
+          ['speed', 'Tốc độ tok/s'],
+          ['ttft', 'Token đầu TTFT'],
+          ['cache', 'Cache %'],
+          ['tokens', 'Số token'],
+          ['context', 'Context %']
+        ];
+        const METRIC_ORDER = METRIC_DEFS.map(([k]) => k);
+        const getDefaultMetrics = (qMode) => (qMode === 'both' ? ['five', 'week', 'speed', 'cache', 'context'] : ['auto', 'speed', 'cache', 'context']);
+        const parseMetrics = (raw, qMode) => {
+          const tokens = String(raw || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+          const picked = METRIC_ORDER.filter((k) => tokens.includes(k));
+          return picked.length ? picked : getDefaultMetrics(qMode);
+        };
+        let activeMetrics = parseMetrics(cfg.telemetryMetrics, cfg.telemetryQuotaMode);
+
+        groupsEl.innerHTML = PRISM_GROUPS.map((grp) => `
+          <div style="${cardStyle}">
+            <div>
+              <div style="font-size: 14px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${escapeHtml(grp.title)}</div>
+              <div style="font-size: 11.5px; color: #a1a1aa;">${escapeHtml(grp.desc)}</div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
+              ${grp.items.map((item) => {
+                const rawVal = cfg[item.key];
+                if (item.type === 'bool' || item.type === 'onoff') {
+                  const checked = item.type === 'bool'
+                    ? (rawVal === true || rawVal === 'on')
+                    : (rawVal === 'on' || rawVal === true);
+                  return `
+                    <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); cursor: pointer;">
+                      <div style="display: flex; flex-direction: column; gap: 1px;">
+                        <span style="font-size: 12px; color: #e4e4e7;">${escapeHtml(item.label)}</span>
+                        <span style="font-size: 10px; color: #71717a; font-family: monospace;">${escapeHtml(item.key)}</span>
+                      </div>
+                      <input type="checkbox" class="agy-prism-ctrl" data-key="${escapeHtml(item.key)}" data-kind="${item.type}" ${checked ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+                    </label>
+                  `;
+                }
+                return `
+                  <label style="display: flex; flex-direction: column; gap: 5px; padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22);">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
+                      <span style="font-size: 12px; color: #e4e4e7;">${escapeHtml(item.label)}</span>
+                      <span style="font-size: 10px; color: #71717a; font-family: monospace;">${escapeHtml(item.key)}</span>
+                    </div>
+                    <select class="agy-prism-ctrl" data-key="${escapeHtml(item.key)}" data-kind="select" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 5px 8px; font-size: 11.5px; cursor: pointer;">
+                      ${item.options.map(([optVal, optLabel]) => `<option value="${escapeHtml(optVal)}" ${String(rawVal) === optVal ? 'selected' : ''}>${escapeHtml(optLabel)}</option>`).join('')}
+                    </select>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            ${grp.hasTelemetryMetrics ? `
+              <div style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <div>
+                    <div style="font-size: 12px; color: #e4e4e7;">Chỉ số hiển thị trên thanh chat <span style="font-size: 10px; color: #71717a; font-family: monospace;">telemetryMetrics</span></div>
+                    <div style="font-size: 11px; color: #a1a1aa;">Bấm để bật/tắt từng chỉ số (5h, tok/s, Cache, Context %...). Giữ tối thiểu 1 mục.</div>
+                  </div>
+                  <button type="button" id="agy-prism-metrics-reset" style="padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); color: #e4e4e7; font-size: 11px; cursor: pointer;">Mặc định</button>
+                </div>
+                <div id="agy-prism-metrics-pills" style="display: flex; flex-wrap: wrap; gap: 7px;">
+                  ${METRIC_DEFS.map(([mKey, mLabel]) => {
+                    const isOn = activeMetrics.includes(mKey);
+                    return `<button type="button" class="agy-prism-metric-chip" data-metric="${mKey}" aria-pressed="${isOn ? 'true' : 'false'}" style="padding: 5px 10px; border-radius: 9999px; font-size: 11.5px; cursor: pointer; transition: all 0.12s ease; border: 1px solid ${isOn ? mainTheme.primary : 'rgba(255,255,255,0.14)'}; background: ${isOn ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)'}; color: ${isOn ? '#ffffff' : '#a1a1aa'}; font-weight: ${isOn ? '600' : '400'};">${escapeHtml(mLabel)} <span style="opacity:0.65;font-family:monospace;font-size:10px;">(${mKey})</span></button>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+
+        const syncMetricChipsUi = () => {
+          groupsEl.querySelectorAll('.agy-prism-metric-chip').forEach((chip) => {
+            const isOn = activeMetrics.includes(chip.dataset.metric);
+            chip.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+            chip.style.borderColor = isOn ? mainTheme.primary : 'rgba(255,255,255,0.14)';
+            chip.style.background = isOn ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)';
+            chip.style.color = isOn ? '#ffffff' : '#a1a1aa';
+            chip.style.fontWeight = isOn ? '600' : '400';
+          });
+        };
+
+        groupsEl.querySelectorAll('.agy-prism-metric-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const mKey = chip.dataset.metric;
+            if (!mKey) return;
+            const set = new Set(activeMetrics);
+            if (set.has(mKey)) {
+              if (set.size <= 1) {
+                setMsg('Cần giữ lại ít nhất 1 chỉ số Telemetry.', true);
+                return;
+              }
+              set.delete(mKey);
+            } else {
+              set.add(mKey);
+            }
+            activeMetrics = METRIC_ORDER.filter((k) => set.has(k));
+            const defs = getDefaultMetrics(currentStatus?.config?.telemetryQuotaMode);
+            const isDefault = activeMetrics.length === defs.length && activeMetrics.every((k, idx) => k === defs[idx]);
+            syncMetricChipsUi();
+            patchPrism({ telemetryMetrics: isDefault ? '' : activeMetrics.join(',') });
+          });
+        });
+
+        const metricsResetBtn = groupsEl.querySelector('#agy-prism-metrics-reset');
+        if (metricsResetBtn) {
+          metricsResetBtn.addEventListener('click', () => {
+            activeMetrics = getDefaultMetrics(currentStatus?.config?.telemetryQuotaMode);
+            syncMetricChipsUi();
+            patchPrism({ telemetryMetrics: '' });
+          });
+        }
+
+        groupsEl.querySelectorAll('.agy-prism-ctrl').forEach((ctrl) => {
+          ctrl.addEventListener('change', () => {
+            const key = ctrl.dataset.key;
+            const kind = ctrl.dataset.kind;
+            if (!key) return;
+            let val;
+            if (kind === 'bool') val = Boolean(ctrl.checked);
+            else if (kind === 'onoff') val = ctrl.checked ? 'on' : 'off';
+            else val = ctrl.value;
+            patchPrism({ [key]: val });
+          });
+        });
+      }
+
+      async function loadPrismStatus() {
+        try {
+          const resp = await fetch(`${base}/prism_status`);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (document.body.contains(container)) {
+            renderPrismState(data);
+          }
+        } catch (err) {
+          if (statusBadge) statusBadge.textContent = 'Không đọc được trạng thái';
+        }
+      }
+
+      async function sendPrismControl(action, label) {
+        setMsg(`Đang ${label}...`);
+        try {
+          const resp = await fetch(`${base}/prism_control`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            setMsg(data.error || `Lỗi khi ${label}`, true);
+            return;
+          }
+          renderPrismState(data);
+          setMsg(`Hoàn tất: ${label}.`);
+        } catch (err) {
+          setMsg('Lỗi kết nối daemon', true);
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const action = (currentStatus && currentStatus.enabled) ? 'disable' : 'enable';
+          sendPrismControl(action, action === 'enable' ? 'bật Obsidian Prism' : 'tắt Obsidian Prism');
+        });
+      }
+      if (restartBtn) {
+        restartBtn.addEventListener('click', () => sendPrismControl('restart', 'khởi động lại Prism'));
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => sendPrismControl('reset', 'khôi phục mặc định Prism'));
+      }
+
+      loadPrismStatus();
+    })();
   }
 
   return openCustomThemeModal();
