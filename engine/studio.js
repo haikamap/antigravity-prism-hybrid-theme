@@ -25,6 +25,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_BOOT_VOICE,
     STORAGE_HIDE_PRISM_BTNS,
     STORAGE_PRISM_WP_FIT,
+    STORAGE_PRESET_ENABLED,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -879,11 +880,11 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       });
 
       if (isVideo) {
-        applyTheme({ wpMode: 'video', customVideo: mediaUrl, savedVideos: nextList, wpEnabled: true });
+        applyTheme({ wpMode: 'video', customVideo: mediaUrl, savedVideos: nextList, wpEnabled: true, presetEnabled: true });
         syncModeButtons('video');
         if (uploadStatus) uploadStatus.textContent = uploaded && uploaded.duplicate ? 'Đã chọn lại video đã lưu!' : 'Đã lưu & cập nhật video nền!';
       } else {
-        applyTheme({ wpMode: 'image', customWp: mediaUrl, savedImages: nextList, wpEnabled: true });
+        applyTheme({ wpMode: 'image', customWp: mediaUrl, savedImages: nextList, wpEnabled: true, presetEnabled: true });
         syncModeButtons('image');
         if (uploadStatus) uploadStatus.textContent = uploaded && uploaded.duplicate ? 'Đã chọn lại ảnh đã lưu!' : 'Đã lưu & cập nhật ảnh nền!';
       }
@@ -1039,7 +1040,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'presetEnabled', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
@@ -1072,6 +1073,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       localStorage.removeItem(STORAGE_BOOT_VOICE);
       localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
       localStorage.removeItem(STORAGE_PRISM_WP_FIT);
+      localStorage.removeItem(STORAGE_PRESET_ENABLED);
       localStorage.removeItem(STORAGE_SKETCH_REVEAL);
       localStorage.removeItem(STORAGE_TAWA_GREETING);
       localStorage.removeItem(STORAGE_TASK_VOICE_ENABLED);
@@ -1102,6 +1104,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         bootVoice: true,
         hidePrismButtons: true,
         prismWpFit: 'cover',
+        presetEnabled: true,
         sketchReveal: true,
         tawaGreeting: true
       });
@@ -1421,6 +1424,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       });
       const savedItems = getMediaLibrary(isVideoTab ? 'video' : 'image');
       const totalCount = builtInKeys.length + savedItems.length;
+      const presetsOn = curSt.presetEnabled !== false;
 
       const headerBadge = document.getElementById('agy-custom-theme-badge');
       if (headerBadge) {
@@ -1430,7 +1434,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       const builtInHtml = builtInKeys.map((name) => {
         const th = THEMES[name];
         const activeCustom = isVideoTab ? curSt.customVideo : curSt.customWp;
-        const isSelected = name === curSt.themeName && !activeCustom;
+        const isSelected = presetsOn && name === curSt.themeName && !activeCustom;
         const wpThumb = resolveMediaUrl(th.wallpaper);
         const thumbBg = wpThumb
           ? `linear-gradient(180deg, rgba(0,0,0,0.15), rgba(14,12,12,0.85)), url('${sanitizeCssUrl(wpThumb)}')`
@@ -1454,9 +1458,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
 
       const savedHtml = savedItems.map((item) => {
         const resolvedUrl = resolveMediaUrl(item.url);
-        const isSelected = isVideoTab
+        const isSelected = presetsOn && (isVideoTab
           ? isSameMediaUrl(curSt.customVideo, item.url)
-          : isSameMediaUrl(curSt.customWp, item.url);
+          : isSameMediaUrl(curSt.customWp, item.url));
         const displayName = item.name || deriveMediaName(item.url, isVideoTab ? 'Saved Video' : 'Saved Image');
         const deleteBtnHtml = `
           <button type="button" class="agy-saved-delete-btn" data-url="${escapeHtml(item.url)}" title="Xóa khỏi thư viện" style="position: absolute; top: 8px; right: 8px; z-index: 4; width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(10, 12, 18, 0.72); color: #fca5a5; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background-color 0.15s ease, border-color 0.15s ease;">
@@ -1495,13 +1499,24 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">Theme Presets — ${isVideoTab ? 'Video động' : 'Ảnh tĩnh'} (${totalCount})</div>
             <div style="font-size: 12.5px; color: #a1a1aa;">${isVideoTab ? 'Live wallpaper mặc định & toàn bộ video nền bạn đã từng chọn.' : 'Preset tĩnh mặc định & toàn bộ ảnh nền bạn đã từng chọn.'}</div>
           </div>
-          <button id="agy-default-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="agy-toggle-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: ${presetsOn ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.16)'}; border: 1px solid ${presetsOn ? 'rgba(239, 68, 68, 0.35)' : 'rgba(74, 222, 128, 0.4)'}; color: ${presetsOn ? '#fca5a5' : '#86efac'}; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${presetsOn ? 'Tắt' : 'Đã tắt · Bật lại'}</button>
+            <button id="agy-default-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+          </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; opacity: ${presetsOn ? '1' : '0.45'}; transition: opacity 0.15s ease;">
           ${builtInHtml}
           ${savedHtml}
         </div>
       `;
+
+      const togglePresetsBtn = host.querySelector('#agy-toggle-presets-btn');
+      if (togglePresetsBtn) {
+        togglePresetsBtn.addEventListener('click', () => {
+          applyTheme({ presetEnabled: !presetsOn });
+          renderPresetsSection();
+        });
+      }
 
       const defPresetsBtn = host.querySelector('#agy-default-presets-btn');
       if (defPresetsBtn) {
@@ -1510,13 +1525,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           localStorage.removeItem(STORAGE_WP_MODE);
           localStorage.removeItem(STORAGE_CUSTOM_WP);
           localStorage.removeItem(STORAGE_CUSTOM_VIDEO);
+          localStorage.removeItem(STORAGE_PRESET_ENABLED);
           const defTh = THEMES[DEFAULT_THEME_KEY] || {};
           const defMode = defTh.wallpaperVideo ? 'video' : 'image';
           applyTheme({
             themeName: DEFAULT_THEME_KEY,
             wpMode: defMode,
             customWp: '',
-            customVideo: ''
+            customVideo: '',
+            presetEnabled: true
           });
           renderThemePanels(container);
         });
@@ -1526,9 +1543,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         card.addEventListener('click', () => {
           const name = card.dataset.name;
           if (isVideoTab) {
-            applyTheme({ themeName: name, bubbleName: name, customVideo: '', wpMode: 'video', wpEnabled: true });
+            applyTheme({ themeName: name, bubbleName: name, customVideo: '', wpMode: 'video', wpEnabled: true, presetEnabled: true });
           } else {
-            applyTheme({ themeName: name, bubbleName: name, customWp: '', wpMode: 'image', wpEnabled: true });
+            applyTheme({ themeName: name, bubbleName: name, customWp: '', wpMode: 'image', wpEnabled: true, presetEnabled: true });
           }
           if (wpToggle) wpToggle.checked = true;
           if (uploadStatus) uploadStatus.textContent = '';
@@ -1561,11 +1578,11 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           const kind = card.dataset.kind || 'image';
           if (!url) return;
           if (kind === 'video') {
-            applyTheme({ wpMode: 'video', customVideo: url, wpEnabled: true });
+            applyTheme({ wpMode: 'video', customVideo: url, wpEnabled: true, presetEnabled: true });
             syncModeButtons('video');
             if (uploadStatus) uploadStatus.textContent = '';
           } else {
-            applyTheme({ wpMode: 'image', customWp: url, wpEnabled: true });
+            applyTheme({ wpMode: 'image', customWp: url, wpEnabled: true, presetEnabled: true });
             syncModeButtons('image');
             if (uploadStatus) uploadStatus.textContent = '';
           }

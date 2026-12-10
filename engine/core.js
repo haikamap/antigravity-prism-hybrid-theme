@@ -70,6 +70,7 @@
   const STORAGE_BOOT_VOICE = 'agy_boot_voice_v3';
   const STORAGE_HIDE_PRISM_BTNS = 'agy_hide_prism_btns_v3';
   const STORAGE_PRISM_WP_FIT = 'agy_prism_wp_fit_v3';
+  const STORAGE_PRESET_ENABLED = 'agy_preset_enabled_v3';
   const STORAGE_SKETCH_REVEAL = 'agy_sketch_reveal_v3';
   const STORAGE_TAWA_GREETING = 'agy_tawa_greeting_v3';
   const GREETING_RX = /^(?:Hey\s+[^,]{1,40},\s+what\s+should\s+we\s+build\s+today\??|Good\s+to\s+see\s+you,\s+[^.]{1,40}\.\s+What'?s\s+next\??|What\s+(?:should|are)\s+we\s+build(?:ing)?\s+today\??|Welcome\s+back[,.!\s]+[^.!?]{0,40}(?:[.!?]\s*(?:Where\s+should\s+we\s+pick\s+up|What'?s\s+next|What\s+should\s+we\s+build)[^.!?]{0,40}[.!?]?)?|Where\s+should\s+we\s+pick\s+up\??|Ready\s+(?:to\s+build|when\s+you\s+are)[,.!\s]*.*)$/i;
@@ -379,6 +380,9 @@
       : (init.hidePrismButtons !== undefined ? init.hidePrismButtons : true);
     const rawPrismWpFit = localStorage.getItem(STORAGE_PRISM_WP_FIT) ?? init.prismWpFit;
     const prismWpFit = ['cover', 'contain', 'auto'].includes(rawPrismWpFit) ? rawPrismWpFit : 'cover';
+    const presetEnabled = localStorage.getItem(STORAGE_PRESET_ENABLED) !== null
+      ? localStorage.getItem(STORAGE_PRESET_ENABLED) !== 'false'
+      : (init.presetEnabled !== undefined ? init.presetEnabled : true);
     const sketchReveal = localStorage.getItem(STORAGE_SKETCH_REVEAL) !== null
       ? localStorage.getItem(STORAGE_SKETCH_REVEAL) !== 'false'
       : (init.sketchReveal !== undefined ? init.sketchReveal : true);
@@ -390,7 +394,7 @@
       customWp, customVideo, savedImages, savedVideos,
       taskVoices, taskVoiceEnabled, taskVoiceVol, customGreetings,
       userAvatar, agentAvatar, glassBlur, sidebarOpacity, composerOpacity, avatarSize, avatarRadius,
-      bootIntro, bootVoice, hidePrismButtons, prismWpFit, sketchReveal, tawaGreeting
+      bootIntro, bootVoice, hidePrismButtons, prismWpFit, presetEnabled, sketchReveal, tawaGreeting
     };
     window.__AGY_STATE_CACHE__ = cached;
     return cached;
@@ -697,7 +701,7 @@
     if (!layer || !mediaWrap || !canvas) return;
 
     const isVideoMode = st.wpMode === 'video';
-    if (!st.wpEnabled || isPrismWallpaperActive()) {
+    if (!st.wpEnabled || !st.presetEnabled || isPrismWallpaperActive()) {
       canvas.width = 0;
       canvas.height = 0;
       canvas.style.display = 'none';
@@ -804,7 +808,7 @@
       layer.remove();
       layer = null;
     }
-    if (!st.wpEnabled || isPrismWallpaperActive()) {
+    if (!st.wpEnabled || !st.presetEnabled || isPrismWallpaperActive()) {
       clearRevealRaf();
       releaseVideoDecoder(document.getElementById('agy-live-bg-video'));
       if (layer) layer.classList.add('agy-bg-hidden');
@@ -1112,6 +1116,9 @@
       if (overrides.prismWpFit !== undefined) {
         localStorage.setItem(STORAGE_PRISM_WP_FIT, String(st.prismWpFit));
       }
+      if (overrides.presetEnabled !== undefined) {
+        localStorage.setItem(STORAGE_PRESET_ENABLED, String(st.presetEnabled));
+      }
       if (overrides.sketchReveal !== undefined) {
         localStorage.setItem(STORAGE_SKETCH_REVEAL, String(st.sketchReveal));
       }
@@ -1150,7 +1157,8 @@
     const bubbleTheme = THEMES[st.bubbleName] || mainTheme;
     const wpUrl = toShortBlobUrl(resolveMediaUrl(st.customWp || mainTheme.wallpaper || ''));
     const wpVideoUrl = resolveMediaUrl(st.customVideo || mainTheme.wallpaperVideo || '');
-    const isVideoMode = Boolean(st.wpEnabled && st.wpMode === 'video' && wpVideoUrl);
+    const customWpActive = Boolean(st.wpEnabled && st.presetEnabled);
+    const isVideoMode = Boolean(customWpActive && st.wpMode === 'video' && wpVideoUrl);
 
     let styleEl = document.getElementById('antigravity-custom-theme-active');
     if (!styleEl) {
@@ -1178,6 +1186,7 @@
     }
 
     const wpCss = st.wpEnabled ? `
+      ${customWpActive ? `
       .agy-shell {
         background-image: ${bgLayers} !important;
         background-size: cover !important;
@@ -1185,6 +1194,7 @@
         background-repeat: no-repeat !important;
         image-rendering: auto !important;
       }
+      ` : ''}
       .agy-shell > :not(#agy-live-bg-layer):not([data-has-browser-hole="true"]) {
         position: relative;
         z-index: 1;
@@ -1211,7 +1221,7 @@
         background-image: none !important;
       }
       /* Browser split-pane hole cutout: keep wallpaper & L-glass visible outside [data-browser-hole] without covering live BrowserView */
-      ${isVideoMode ? '' : `
+      ${(!customWpActive || isVideoMode) ? '' : `
       body[data-has-browser-hole="true"] .agy-shell[data-agy-hole-active="1"]::after {
         content: "";
         position: absolute;
@@ -2623,7 +2633,7 @@
     STORAGE_USER_AVATAR, STORAGE_AGENT_AVATAR, STORAGE_GLASS_BLUR,
     STORAGE_SIDEBAR_OPACITY, STORAGE_COMPOSER_OPACITY,
     STORAGE_AVATAR_SIZE, STORAGE_AVATAR_RADIUS, STORAGE_BOOT_INTRO, STORAGE_BOOT_VOICE,
-    STORAGE_HIDE_PRISM_BTNS, STORAGE_PRISM_WP_FIT,
+    STORAGE_HIDE_PRISM_BTNS, STORAGE_PRISM_WP_FIT, STORAGE_PRESET_ENABLED,
     STORAGE_SKETCH_REVEAL, STORAGE_TAWA_GREETING,
     CHECK_SVG, INPUT_STYLES,
     escapeHtml, canonicalMediaKey, isSameMediaUrl, deriveMediaName,
