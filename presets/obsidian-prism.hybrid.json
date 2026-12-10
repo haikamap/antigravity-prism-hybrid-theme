@@ -1,0 +1,26 @@
+{
+  "palette": "host",
+  "themeOverride": "dark",
+  "motionLevel": "ultra",
+  "performanceMode": "balanced",
+  "telemetryModule": "auto",
+  "effortSliderModule": "auto",
+  "periodicModelPicker": "keyboard3d",
+  "homeLayout": "studio",
+  "homeMode": "studio",
+  "homeRipple": false,
+  "homeGlow": false,
+  "convRipple": "off",
+  "ripple": "off",
+  "mascot": "quad-minis",
+  "hiddenDockTabs": "wallpaper,ai",
+  "contextGuard": "on",
+  "storageGuard": "on",
+  "hostPerf": "on",
+  "inlineDiff": "on",
+  "features": {
+    "wallpaper": false,
+    "mascot": true,
+    "ai": false
+  }
+}
