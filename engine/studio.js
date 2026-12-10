@@ -24,6 +24,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_BOOT_INTRO,
     STORAGE_BOOT_VOICE,
     STORAGE_HIDE_PRISM_BTNS,
+    STORAGE_PRISM_WP_FIT,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -330,6 +331,14 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
                 <option value="off" ${prismMotionVal === 'off' ? 'selected' : ''}>Tắt</option>
               </select>
             </label>
+            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
+              Canh tỉ lệ nền Steam/Prism
+              <select id="agy-prism-wp-fit" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                <option value="cover" ${st.prismWpFit === 'cover' ? 'selected' : ''}>Phủ kín &amp; căn giữa (Khuyên dùng)</option>
+                <option value="contain" ${st.prismWpFit === 'contain' ? 'selected' : ''}>Hiện trọn khung (không cắt viền)</option>
+                <option value="auto" ${st.prismWpFit === 'auto' ? 'selected' : ''}>Mặc định của Prism</option>
+              </select>
+            </label>
           </div>
           <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
             <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
@@ -619,10 +628,12 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           effortSliderModule: 'auto',
           storageGuard: 'on',
           contextGuard: 'on',
-          smoothCaret: true
+          smoothCaret: true,
+          ignoreReducedMotion: true
         });
         localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
-        applyTheme({ hidePrismButtons: true });
+        localStorage.removeItem(STORAGE_PRISM_WP_FIT);
+        applyTheme({ hidePrismButtons: true, prismWpFit: 'cover' });
         renderThemePanels(container);
       });
     }
@@ -661,6 +672,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     const hidePrismBtnsCb = container.querySelector('#agy-hide-prism-btns');
     if (hidePrismBtnsCb) {
       hidePrismBtnsCb.addEventListener('change', (e) => applyTheme({ hidePrismButtons: e.target.checked }));
+    }
+    const prismWpFitSel = container.querySelector('#agy-prism-wp-fit');
+    if (prismWpFitSel) {
+      prismWpFitSel.addEventListener('change', (e) => applyTheme({ prismWpFit: e.target.value }));
     }
 
     const bootToggle = container.querySelector('#agy-boot-toggle');
@@ -1024,7 +1039,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
@@ -1056,6 +1071,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       localStorage.removeItem(STORAGE_BOOT_INTRO);
       localStorage.removeItem(STORAGE_BOOT_VOICE);
       localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
+      localStorage.removeItem(STORAGE_PRISM_WP_FIT);
       localStorage.removeItem(STORAGE_SKETCH_REVEAL);
       localStorage.removeItem(STORAGE_TAWA_GREETING);
       localStorage.removeItem(STORAGE_TASK_VOICE_ENABLED);
@@ -1085,6 +1101,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         bootIntro: true,
         bootVoice: true,
         hidePrismButtons: true,
+        prismWpFit: 'cover',
         sketchReveal: true,
         tawaGreeting: true
       });

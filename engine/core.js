@@ -69,6 +69,7 @@
   const STORAGE_BOOT_INTRO = 'agy_boot_intro_v3';
   const STORAGE_BOOT_VOICE = 'agy_boot_voice_v3';
   const STORAGE_HIDE_PRISM_BTNS = 'agy_hide_prism_btns_v3';
+  const STORAGE_PRISM_WP_FIT = 'agy_prism_wp_fit_v3';
   const STORAGE_SKETCH_REVEAL = 'agy_sketch_reveal_v3';
   const STORAGE_TAWA_GREETING = 'agy_tawa_greeting_v3';
   const GREETING_RX = /^(?:Hey\s+[^,]{1,40},\s+what\s+should\s+we\s+build\s+today\??|Good\s+to\s+see\s+you,\s+[^.]{1,40}\.\s+What'?s\s+next\??|What\s+(?:should|are)\s+we\s+build(?:ing)?\s+today\??|Welcome\s+back[,.!\s]+[^.!?]{0,40}(?:[.!?]\s*(?:Where\s+should\s+we\s+pick\s+up|What'?s\s+next|What\s+should\s+we\s+build)[^.!?]{0,40}[.!?]?)?|Where\s+should\s+we\s+pick\s+up\??|Ready\s+(?:to\s+build|when\s+you\s+are)[,.!\s]*.*)$/i;
@@ -374,6 +375,8 @@
     const hidePrismButtons = localStorage.getItem(STORAGE_HIDE_PRISM_BTNS) !== null
       ? localStorage.getItem(STORAGE_HIDE_PRISM_BTNS) !== 'false'
       : (init.hidePrismButtons !== undefined ? init.hidePrismButtons : true);
+    const rawPrismWpFit = localStorage.getItem(STORAGE_PRISM_WP_FIT) ?? init.prismWpFit;
+    const prismWpFit = ['cover', 'contain', 'auto'].includes(rawPrismWpFit) ? rawPrismWpFit : 'cover';
     const sketchReveal = localStorage.getItem(STORAGE_SKETCH_REVEAL) !== null
       ? localStorage.getItem(STORAGE_SKETCH_REVEAL) !== 'false'
       : (init.sketchReveal !== undefined ? init.sketchReveal : true);
@@ -385,7 +388,7 @@
       customWp, customVideo, savedImages, savedVideos,
       taskVoices, taskVoiceEnabled, taskVoiceVol, customGreetings,
       userAvatar, agentAvatar, glassBlur, sidebarOpacity, composerOpacity, avatarSize, avatarRadius,
-      bootIntro, bootVoice, hidePrismButtons, sketchReveal, tawaGreeting
+      bootIntro, bootVoice, hidePrismButtons, prismWpFit, sketchReveal, tawaGreeting
     };
     window.__AGY_STATE_CACHE__ = cached;
     return cached;
@@ -1104,6 +1107,9 @@
       if (overrides.hidePrismButtons !== undefined) {
         localStorage.setItem(STORAGE_HIDE_PRISM_BTNS, String(st.hidePrismButtons));
       }
+      if (overrides.prismWpFit !== undefined) {
+        localStorage.setItem(STORAGE_PRISM_WP_FIT, String(st.prismWpFit));
+      }
       if (overrides.sketchReveal !== undefined) {
         localStorage.setItem(STORAGE_SKETCH_REVEAL, String(st.sketchReveal));
       }
@@ -1799,6 +1805,16 @@
       [data-testid="ag-prism-dock-trigger"],
       #ag-prism-theme-toggle {
         display: none !important;
+      }` : ''}
+      ${st.prismWpFit !== 'auto' ? `
+      html[data-ag-cs-style][data-ag-prism-wallpaper="on"] body #ag-prism-wallpaper-root .ag-prism-wp-media,
+      html[data-ag-cs-style] #ag-prism-wallpaper-root .ag-prism-wp-media {
+        object-fit: ${st.prismWpFit === 'contain' ? 'contain' : 'cover'} !important;
+        object-position: 50% 50% !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
       }` : ''}
 
       /* High-contrast pill badges for top composer bar (adaptive light/dark theme) */
@@ -2569,7 +2585,7 @@
     STORAGE_USER_AVATAR, STORAGE_AGENT_AVATAR, STORAGE_GLASS_BLUR,
     STORAGE_SIDEBAR_OPACITY, STORAGE_COMPOSER_OPACITY,
     STORAGE_AVATAR_SIZE, STORAGE_AVATAR_RADIUS, STORAGE_BOOT_INTRO, STORAGE_BOOT_VOICE,
-    STORAGE_HIDE_PRISM_BTNS,
+    STORAGE_HIDE_PRISM_BTNS, STORAGE_PRISM_WP_FIT,
     STORAGE_SKETCH_REVEAL, STORAGE_TAWA_GREETING,
     CHECK_SVG, INPUT_STYLES,
     escapeHtml, canonicalMediaKey, isSameMediaUrl, deriveMediaName,
