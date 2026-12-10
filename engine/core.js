@@ -1264,6 +1264,12 @@
         background-image: none !important;
         background-color: transparent !important;
       }
+      html[data-ag-prism-wallpaper="on"] .agy-shell::before,
+      html[data-ag-wp-live="1"] .agy-shell::before,
+      html[data-ag-wp-live="dark"] .agy-shell::before {
+        display: none !important;
+        background-image: none !important;
+      }
       html[data-ag-prism-wallpaper="on"] .agy-shell[data-agy-hole-active="1"]::after,
       html[data-ag-wp-live="1"] .agy-shell[data-agy-hole-active="1"]::after,
       html[data-ag-wp-live="dark"] .agy-shell[data-agy-hole-active="1"]::after {
@@ -1596,7 +1602,7 @@
       : (parseFloat(String(mainTheme.headerBlur || '3')) || 0);
     const effectiveBlurPx = Math.max(0, Math.min(16, rawBlurPx));
     const effectiveBlur = `${effectiveBlurPx}px`;
-    const useUnifiedGlass = Boolean(st.wpEnabled && wpUrl && mainTheme.unifiedGlass);
+    const useUnifiedGlass = Boolean(customWpActive && !isPrismWallpaperActive() && wpUrl && mainTheme.unifiedGlass);
     const useBakedGlass = Boolean(useUnifiedGlass && !isVideoMode && effectiveBlurPx > 0);
     window.__AGY_USE_BAKED_GLASS__ = useBakedGlass;
     if (useBakedGlass) {
@@ -1644,6 +1650,7 @@
         z-index: 2 !important;
       }
       .agy-shell::before {
+        ${!useUnifiedGlass ? 'display: none !important; background-image: none !important;' : `
         content: "";
         position: absolute;
         inset: 0;
@@ -1662,6 +1669,7 @@
         backdrop-filter: none !important;
         transition: opacity 0.28s ease;
         will-change: transform;
+        `}
       }
       .agy-shell.agy-revealing::before {
         opacity: 0 !important;
