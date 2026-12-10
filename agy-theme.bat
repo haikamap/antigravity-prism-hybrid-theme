@@ -8,6 +8,12 @@ set "DAEMON_EXE=%REPO_ROOT%\target\release\agy-theme-daemon.exe"
 pushd "%REPO_ROOT%" >nul 2>&1
 
 if not "%~1"=="" (
+    if /i "%~1"=="update" (
+        powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%\scripts\update-win.ps1"
+        set "EXIT_CODE=%errorlevel%"
+        popd >nul 2>&1
+        exit /b %EXIT_CODE%
+    )
     call :ensure_built
     if errorlevel 1 (
         popd >nul 2>&1
@@ -40,9 +46,10 @@ echo   [6] Bat che do dev tu rebuild khi sua theme (install --watch-themes)
 echo   [7] Tat daemon ngam (stop)
 echo   [8] Go cai dat sach se (uninstall)
 echo   [9] Bien dich lai Rust Release (cargo build --release)
+echo   [U] Kiem tra ^& cap nhat ban moi tu GitHub (update)
 echo   [0] Thoat
 echo ============================================================================
-set /p "CHOICE=Chon tac vu [0-9]: "
+set /p "CHOICE=Chon tac vu [0-9, U]: "
 
 if "%CHOICE%"=="1" goto do_install
 if "%CHOICE%"=="2" goto do_build
@@ -53,6 +60,7 @@ if "%CHOICE%"=="6" goto do_watch
 if "%CHOICE%"=="7" goto do_stop
 if "%CHOICE%"=="8" goto do_uninstall
 if "%CHOICE%"=="9" goto do_rebuild_rust
+if /i "%CHOICE%"=="U" goto do_update
 if "%CHOICE%"=="0" goto do_exit
 
 echo [!] Lua chon khong hop le. Vui long nhap so tu 0 den 9.
@@ -124,6 +132,12 @@ if errorlevel 1 (
 ) else (
     echo [OK] Bien dich thanh cong!
 )
+echo.
+pause
+goto menu
+
+:do_update
+powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%\scripts\update-win.ps1"
 echo.
 pause
 goto menu

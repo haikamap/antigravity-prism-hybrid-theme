@@ -102,13 +102,123 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               <span style="font-size: 17px; font-weight: 600; color: #f4f4f5; letter-spacing: -0.2px;">Custom Theme Studio</span>
               <span id="agy-custom-theme-badge" style="font-size: 11.5px; padding: 2.5px 9px; border-radius: 9999px; background: rgba(224, 142, 85, 0.2); color: #e08e55; font-weight: 500; border: 1px solid rgba(224, 142, 85, 0.3);">${THEME_KEYS.length} Preset${THEME_KEYS.length > 1 ? 's' : ''}</span>
             </div>
-            <button id="agy-theme-modal-close-btn" type="button" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #d4d4d8; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;">✕</button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span id="agy-update-status" style="font-size: 11.5px; color: #a1a1aa; white-space: nowrap;"></span>
+              <button id="agy-update-btn" type="button" style="padding: 5px 11px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;">Kiểm tra cập nhật</button>
+              <button id="agy-theme-modal-close-btn" type="button" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #d4d4d8; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;">✕</button>
+            </div>
           </div>
           <div id="agy-theme-modal-body" style="flex: 1; overflow-y: auto; height: 100%;"></div>
         </div>
       `;
 
       document.body.appendChild(backdrop);
+
+      const updBtn = backdrop.querySelector('#agy-update-btn');
+      const updStatus = backdrop.querySelector('#agy-update-status');
+      const getMediaBase = () => (window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '');
+      const paintUpdateState = (data, fromError = false) => {
+        if (!updBtn || !updStatus) return;
+        updBtn.disabled = false;
+        if (fromError || !data || !data.ok) {
+          updBtn.dataset.mode = 'check';
+          updBtn.textContent = 'Kiểm tra cập nhật';
+          updBtn.style.background = 'rgba(255,255,255,0.08)';
+          updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
+          updBtn.style.color = '#e4e4e7';
+          if (data && data.error) updStatus.textContent = String(data.error);
+          return;
+        }
+        if (data.updateAvailable) {
+          updBtn.dataset.mode = 'apply';
+          updBtn.textContent = `Cập nhật ngay (${data.localCommit} → ${data.remoteCommit})`;
+          updBtn.style.background = 'rgba(34, 197, 94, 0.18)';
+          updBtn.style.borderColor = 'rgba(74, 222, 128, 0.45)';
+          updBtn.style.color = '#86efac';
+          updStatus.textContent = 'Có bản mới!';
+        } else {
+          updBtn.dataset.mode = 'check';
+          updBtn.textContent = 'Kiểm tra cập nhật';
+          updBtn.style.background = 'rgba(255,255,255,0.08)';
+          updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
+          updBtn.style.color = '#e4e4e7';
+          updStatus.textContent = `Đã mới nhất (${data.localCommit})`;
+        }
+      };
+      const checkForUpdates = async (silent = false) => {
+        const base = getMediaBase();
+        if (!base) {
+          if (!silent && updStatus) updStatus.textContent = 'Không tìm thấy Media Server';
+          return;
+        }
+        const now = Date.now();
+        if (silent && window.__AGY_UPD_CACHE__ && (now - window.__AGY_UPD_CACHE__.ts) < 300000) {
+          paintUpdateState(window.__AGY_UPD_CACHE__.data);
+          return;
+        }
+        if (!silent && updStatus && updBtn) {
+          updBtn.disabled = true;
+          updStatus.textContent = 'Đang kiểm tra...';
+        }
+        try {
+          const resp = await fetch(`${base}/update_check`);
+          const data = await resp.json();
+          if (data && data.ok) {
+            window.__AGY_UPD_CACHE__ = { ts: Date.now(), data };
+            paintUpdateState(data);
+          } else if (!silent) {
+            paintUpdateState(data, true);
+          }
+        } catch (err) {
+          if (!silent) paintUpdateState({ error: 'Lỗi kiểm tra cập nhật' }, true);
+        } finally {
+          if (updBtn) updBtn.disabled = false;
+        }
+      };
+      const applyUpdate = async () => {
+        const base = getMediaBase();
+        if (!base || !updBtn || !updStatus) return;
+        updBtn.disabled = true;
+        updBtn.textContent = 'Đang cập nhật...';
+        updStatus.textContent = 'Đang tải bản mới...';
+        try {
+          const resp = await fetch(`${base}/update_apply`, { method: 'POST' });
+          const data = await resp.json();
+          if (data && data.ok) {
+            window.__AGY_UPD_CACHE__ = null;
+            updBtn.dataset.mode = 'check';
+            updBtn.textContent = 'Kiểm tra cập nhật';
+            updBtn.style.background = 'rgba(255,255,255,0.08)';
+            updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
+            updBtn.style.color = '#e4e4e7';
+            updStatus.textContent = data.needsRebuild
+              ? `Đã cập nhật (${data.toCommit}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.`
+              : `Đã cập nhật (${data.toCommit}) — đang tự tải lại!`;
+            if (!data.needsRebuild && data.updated) {
+              setTimeout(() => {
+                const bd = document.getElementById('agy-custom-theme-modal-backdrop');
+                if (bd) bd.remove();
+              }, 1500);
+            }
+          } else {
+            paintUpdateState(data, true);
+          }
+        } catch (err) {
+          paintUpdateState({ error: 'Cập nhật thất bại' }, true);
+        } finally {
+          if (updBtn) updBtn.disabled = false;
+        }
+      };
+      if (updBtn) {
+        updBtn.addEventListener('click', () => {
+          if (updBtn.dataset.mode === 'apply') {
+            applyUpdate();
+          } else {
+            checkForUpdates(false);
+          }
+        });
+      }
+      backdrop.__agyCheckForUpdates = checkForUpdates;
 
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) backdrop.style.display = 'none';
@@ -130,6 +240,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     backdrop.style.display = 'flex';
     const body = backdrop.querySelector('#agy-theme-modal-body');
     renderThemePanels(body);
+    if (typeof backdrop.__agyCheckForUpdates === 'function') {
+      backdrop.__agyCheckForUpdates(true);
+    }
   }
 
   function renderThemePanels(container) {

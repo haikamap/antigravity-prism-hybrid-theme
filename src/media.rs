@@ -2,6 +2,7 @@
 //! Serves `/assets/*` and `/user_media/*` with 64 KiB streaming + HTTP `Range` (206),
 //! plus `/user_media_list`, `/upload` (64 KiB streaming MD5 dedup), and `/delete_media`.
 
+use crate::builder::{build_payload, BuildOptions};
 use crate::config::{read_config, save_config_merge};
 use crate::md5::{md5_file_streaming, Md5};
 use crate::paths::AppPaths;
@@ -12,7 +13,10 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -21,6 +25,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const MAX_UPLOAD_BYTES: u64 = 100 * 1024 * 1024;
 const MAX_JSON_BODY: usize = 64 * 1024;
 const STREAM_CHUNK: usize = 64 * 1024;
+const DEFAULT_REPO_URL: &str = "https://github.com/haikamap/antigravity-prism-hybrid-theme.git";
 
 pub type Md5Cache = Arc<Mutex<HashMap<String, (u64, u64, String)>>>;
 
@@ -988,6 +993,14 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
         );
     }
 
+    if method == "GET" && pathname == "/update_check" {
+        return handle_update_check(&mut stream, paths);
+    }
+
+    if method == "POST" && pathname == "/update_apply" {
+        return handle_update_apply(&mut stream, paths);
+    }
+
     if method == "GET" || method == "HEAD" {
         let head_only = method == "HEAD";
         let resolved = if let Some(rel) = pathname.strip_prefix("/assets/") {
@@ -1011,6 +1024,168 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
     }
 
     send_text(&mut stream, "404 Not Found", "Not found")
+}
+
+fn run_git(root: &Path, args: &[&str]) -> std::result::Result<String, String> {
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(root).args(args);
+    #[cfg(windows)]
+    cmd.creation_flags(0x0800_0000);
+    let out = cmd.output().map_err(|e| format!("git failed: {e}"))?;
+    if out.status.success() {
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    } else {
+        let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        let msg = if !stderr.is_empty() { stderr } else { stdout };
+        Err(if msg.is_empty() {
+            format!("git exited with {}", out.status)
+        } else {
+            msg
+        })
+    }
+}
+
+fn parse_ls_remote_hash(output: &str) -> Option<String> {
+    let first_line = output.lines().next()?.trim();
+    let hash = first_line.split_whitespace().next()?;
+    if hash.len() == 40 && hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        Some(hash.to_ascii_lowercase())
+    } else {
+        None
+    }
+}
+
+fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
+    let local_full = match run_git(&paths.root, &["rev-parse", "HEAD"]) {
+        Ok(v) => v.to_ascii_lowercase(),
+        Err(err) => {
+            return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+        }
+    };
+    let local_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
+        .unwrap_or_else(|_| local_full.chars().take(7).collect());
+
+    let raw_url = run_git(&paths.root, &["remote", "get-url", "origin"])
+        .unwrap_or_else(|_| DEFAULT_REPO_URL.to_string());
+    let clean_url = raw_url.trim_end_matches(".git").to_string();
+
+    let ls_out = match run_git(&paths.root, &["ls-remote", "origin", "refs/heads/main"])
+        .or_else(|_| run_git(&paths.root, &["ls-remote", DEFAULT_REPO_URL, "refs/heads/main"]))
+    {
+        Ok(v) => v,
+        Err(err) => {
+            return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+        }
+    };
+
+    let Some(remote_full) = parse_ls_remote_hash(&ls_out) else {
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": "Không đọc được phiên bản từ GitHub" }),
+        );
+    };
+    let remote_short: String = remote_full.chars().take(7).collect();
+    let update_available = remote_full != local_full;
+
+    send_json(
+        stream,
+        "200 OK",
+        &json!({
+            "ok": true,
+            "repoUrl": clean_url,
+            "localCommit": local_short,
+            "remoteCommit": remote_short,
+            "updateAvailable": update_available,
+            "checkedAt": now_ms()
+        }),
+    )
+}
+
+fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
+    match run_git(&paths.root, &["status", "--porcelain", "--untracked-files=no"]) {
+        Ok(dirty) if !dirty.is_empty() => {
+            return send_json(
+                stream,
+                "200 OK",
+                &json!({
+                    "ok": false,
+                    "error": "Có thay đổi cục bộ chưa commit. Hãy chạy scripts/update-win.ps1 để cập nhật thủ công."
+                }),
+            );
+        }
+        Err(err) => {
+            return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+        }
+        _ => {}
+    }
+
+    let old_full = run_git(&paths.root, &["rev-parse", "HEAD"])
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let old_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
+        .unwrap_or_else(|_| old_full.chars().take(7).collect());
+
+    if let Err(err) = run_git(&paths.root, &["fetch", "origin", "main"]) {
+        return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+    }
+    if let Err(err) = run_git(&paths.root, &["pull", "--ff-only", "origin", "main"]) {
+        return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+    }
+
+    let new_full = run_git(&paths.root, &["rev-parse", "HEAD"])
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let new_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
+        .unwrap_or_else(|_| new_full.chars().take(7).collect());
+
+    let updated = !old_full.is_empty() && !new_full.is_empty() && old_full != new_full;
+    let needs_rebuild = if updated {
+        run_git(&paths.root, &["diff", "--name-only", &old_full, &new_full])
+            .map(|diff_files| {
+                diff_files.lines().any(|line| {
+                    let f = line.trim();
+                    f.starts_with("src/") || f == "Cargo.toml" || f == "Cargo.lock"
+                })
+            })
+            .unwrap_or(false)
+    } else {
+        false
+    };
+
+    if let Err(err) = build_payload(&BuildOptions {
+        themes_path: paths.themes_json.clone(),
+        engine_path: paths.engine_js.clone(),
+        out_path: paths.payload_js.clone(),
+    }) {
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": format!("Build payload lỗi: {err}") }),
+        );
+    }
+
+    let message = if !updated {
+        format!("Đã ở phiên bản mới nhất ({new_short})")
+    } else if needs_rebuild {
+        format!("Đã cập nhật ({old_short} → {new_short}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.")
+    } else {
+        format!("Đã cập nhật ({old_short} → {new_short}) — đang tự tải lại!")
+    };
+
+    send_json(
+        stream,
+        "200 OK",
+        &json!({
+            "ok": true,
+            "updated": updated,
+            "fromCommit": old_short,
+            "toCommit": new_short,
+            "needsRebuild": needs_rebuild,
+            "message": message
+        }),
+    )
 }
 
 #[cfg(test)]
@@ -1159,5 +1334,16 @@ mod tests {
 
         srv.stop();
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn parse_ls_remote_hash_extracts_sha() {
+        let valid = "042ed3917ef70084f56812f82392e63d6ea0fa95\trefs/heads/main\n";
+        assert_eq!(
+            parse_ls_remote_hash(valid).as_deref(),
+            Some("042ed3917ef70084f56812f82392e63d6ea0fa95")
+        );
+        assert_eq!(parse_ls_remote_hash("not-a-hash\trefs/heads/main"), None);
+        assert_eq!(parse_ls_remote_hash(""), None);
     }
 }

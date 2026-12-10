@@ -117,6 +117,20 @@ Kết quả đạt chuẩn của `verify` sẽ báo `PASS` với `themeActive: t
 
 ---
 
+## Cập nhật phiên bản mới
+
+- **Cập nhật 1-click ngay trong Antigravity (`Alt + Shift + T`):** Ở góc trên bên phải bảng **Custom Theme Studio**, bấm **`Kiểm tra cập nhật`**. Khi có bản mới trên GitHub, nút tự đổi thành **`Cập nhật ngay`** để kéo bản mới, đóng gói lại payload và tự tải lại giao diện.
+- **Cập nhật bằng lệnh trên Windows (tự build lại Rust nếu có thay đổi lõi):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File ".\scripts\update-win.ps1"
+  ```
+  Hoặc dùng launcher:
+  ```powershell
+  .\agy-theme.bat update
+  ```
+
+---
+
 ## Ghi nhận nguồn & Giấy phép (Credits & License)
 
 - Dự án này phát hành theo giấy phép **MIT** — xem chi tiết trong tệp [LICENSE](LICENSE).
