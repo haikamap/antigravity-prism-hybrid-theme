@@ -22,6 +22,7 @@ Phiên bản tùy biến giao diện kết hợp (**Hybrid Edition**) cho **Goog
   - **Độ đục Sidebar (`0–100%`)** và **Độ đục Khung chat (`0–100%`)** trong Custom Theme Studio, ghi đè sạch các rule của Obsidian Prism thông qua selector `#root`, lưu bền vững vào `localStorage` và hỗ trợ Export/Import JSON.
 - **Nút `Mặc định` cho từng mục:** Cả 6 mục trong Custom Theme Studio (Hình nền, Hiệu ứng & Âm thanh, Ảnh đại diện, Bong bóng chat, Khung nhập liệu, Theme Presets) đều có nút **Mặc định** riêng.
 - **Phím tắt toàn cục `Alt + Shift + T` & đa ngôn ngữ UI:** Mở/đóng nhanh Custom Theme Studio từ bất kỳ đâu; nút mở bảng cài đặt nhận diện đúng cả giao diện tiếng Anh lẫn tiếng Việt (`Appearance` / `Giao diện`).
+- **Bảng điều khiển gộp 1-trong-1 (`Alt + Shift + T`):** Gộp luôn các tùy chỉnh hay dùng của **Obsidian Prism** (chọn chế độ **Pet**, **Bàn phím 3D / Bảng 2D**, **Mức chuyển động**, **Bình 512K & Quota**, **Thanh mức suy nghĩ**, **Cảnh báo RAM / DB Guard**, **Tự nén Context**, **Con trỏ mượt**) vào chung 1 bảng Custom Theme Studio — kèm tùy chọn **ẩn các nút Prism thừa trên thanh tiêu đề** để giao diện gọn gàng như 1 bộ theme duy nhất.
 - **Tách riêng bật/tắt Intro & Giọng nói Intro:** Trong Custom Theme Studio (`Alt + Shift + T`), có công tắc riêng cho **Bật Intro khởi động (`Boot Intro`)** và **Giọng nói Intro (`Tawa Voice`)** để bạn bật/tắt màn hình khởi động hoặc giữ hình intro mà tắt tiếng độc lập.
 - **Ẩn huy hiệu `.ag-pp-mini-keycap` (`0·1H` / `10Ne`):** Giữ thanh chọn model gọn gàng hơn.
 

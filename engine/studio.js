@@ -23,6 +23,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_AVATAR_RADIUS,
     STORAGE_BOOT_INTRO,
     STORAGE_BOOT_VOICE,
+    STORAGE_HIDE_PRISM_BTNS,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -133,6 +134,16 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     const mainTheme = THEMES[st.themeName] || THEMES[DEFAULT_THEME_KEY];
     const effUserAv = st.userAvatar === 'none' ? '' : (st.userAvatar || mainTheme.userAvatar || '');
     const effAgentAv = st.agentAvatar === 'none' ? '' : (st.agentAvatar || mainTheme.agentAvatar || '');
+    const prismApi = (window.__agPrism && typeof window.__agPrism.getState === 'function') ? window.__agPrism : null;
+    const prismCfg = prismApi ? ((prismApi.getState() || {}).cfg || {}) : null;
+    function patchPrism(patch) {
+      if (prismApi && typeof prismApi.saveSettingsBatch === 'function') {
+        try { prismApi.saveSettingsBatch(patch); } catch (e) {}
+      }
+    }
+    const prismMascotVal = ['quad-minis', 'quad', 'minis', 'crab', 'off'].includes(prismCfg?.mascot) ? prismCfg.mascot : 'quad-minis';
+    const prismPickerVal = ['keyboard3d', 'standard', 'off'].includes(prismCfg?.periodicModelPicker) ? prismCfg.periodicModelPicker : 'keyboard3d';
+    const prismMotionVal = ['ultra', 'standard', 'subtle', 'off'].includes(prismCfg?.motionLevel) ? prismCfg.motionLevel : 'ultra';
 
     container.innerHTML = `
       <div id="agy-theme-scroll-container" style="padding: 24px 32px 48px 32px; max-width: 860px; margin: 0 auto; overflow-y: auto; height: 100%; color: #f4f4f5;">
@@ -278,6 +289,75 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             </div>
           </div>
         </div>
+
+        ${prismCfg ? `
+        <div style="border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div style="font-size: 14px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Obsidian Prism (Điều khiển nhanh trong 1 bảng)</div>
+              <div style="font-size: 12px; color: #a1a1aa;">Chỉnh Pet, Bàn phím 3D, Bình 512K và Cảnh báo RAM ngay tại đây mà không cần mở Prism Dock.</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button id="agy-prism-open-wp-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Steam Wallpaper Engine / Dock</button>
+              <button id="agy-default-prism-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
+              Pet tương tác
+              <select id="agy-prism-mascot" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                <option value="quad-minis" ${prismMascotVal === 'quad-minis' ? 'selected' : ''}>4 Pet + 3 Cua mini</option>
+                <option value="quad" ${prismMascotVal === 'quad' ? 'selected' : ''}>4 Pet</option>
+                <option value="minis" ${prismMascotVal === 'minis' ? 'selected' : ''}>3 Cua mini</option>
+                <option value="crab" ${prismMascotVal === 'crab' ? 'selected' : ''}>1 Cua cổ điển</option>
+                <option value="off" ${prismMascotVal === 'off' ? 'selected' : ''}>Tắt Pet</option>
+              </select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
+              Menu chọn Model
+              <select id="agy-prism-picker" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                <option value="keyboard3d" ${prismPickerVal === 'keyboard3d' ? 'selected' : ''}>Bàn phím 3D</option>
+                <option value="standard" ${prismPickerVal === 'standard' ? 'selected' : ''}>Bảng tuần hoàn 2D</option>
+                <option value="off" ${prismPickerVal === 'off' ? 'selected' : ''}>Mặc định Antigravity</option>
+              </select>
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
+              Chuyển động
+              <select id="agy-prism-motion" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
+                <option value="ultra" ${prismMotionVal === 'ultra' ? 'selected' : ''}>Mượt tối đa</option>
+                <option value="standard" ${prismMotionVal === 'standard' ? 'selected' : ''}>Cân bằng</option>
+                <option value="subtle" ${prismMotionVal === 'subtle' ? 'selected' : ''}>Nhẹ nhàng</option>
+                <option value="off" ${prismMotionVal === 'off' ? 'selected' : ''}>Tắt</option>
+              </select>
+            </label>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-prism-telemetry" type="checkbox" ${prismCfg.telemetryModule !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Bình 512K &amp; Quota
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-prism-effort" type="checkbox" ${prismCfg.effortSliderModule !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Thanh mức suy nghĩ
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-prism-storage-guard" type="checkbox" ${prismCfg.storageGuard !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Cảnh báo RAM / DB Guard
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-prism-context-guard" type="checkbox" ${prismCfg.contextGuard !== 'off' ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Tự nén Context
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-prism-caret" type="checkbox" ${prismCfg.smoothCaret !== false ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Con trỏ mượt
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-hide-prism-btns" type="checkbox" ${st.hidePrismButtons ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Ẩn nút Prism trên thanh tiêu đề
+            </label>
+          </div>
+        </div>` : ''}
 
         <div style="border: 1px solid ${mainTheme.borderColor}; background: ${mainTheme.cardBg || 'rgba(22, 16, 14, 0.72)'}; border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
@@ -494,17 +574,76 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     }
 
     const openPrismWpBtn = container.querySelector('#agy-open-prism-wp-btn');
+    const openPrismDockPanel = () => {
+      const bd = document.getElementById('agy-custom-theme-modal-backdrop');
+      if (bd) bd.remove();
+      const trigger = document.querySelector('[data-testid="ag-prism-dock-trigger"]');
+      if (trigger && typeof trigger.click === 'function') {
+        trigger.click();
+      } else {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', keyCode: 80, altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+      }
+    };
     if (openPrismWpBtn) {
-      openPrismWpBtn.addEventListener('click', () => {
-        const bd = document.getElementById('agy-custom-theme-modal-backdrop');
-        if (bd) bd.remove();
-        const trigger = document.querySelector('[data-testid="ag-prism-dock-trigger"]');
-        if (trigger && typeof trigger.click === 'function') {
-          trigger.click();
-        } else {
-          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', keyCode: 80, altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
-        }
+      openPrismWpBtn.addEventListener('click', openPrismDockPanel);
+    }
+    const prismOpenWpBtn2 = container.querySelector('#agy-prism-open-wp-btn');
+    if (prismOpenWpBtn2) {
+      prismOpenWpBtn2.addEventListener('click', openPrismDockPanel);
+    }
+    const defPrismBtn = container.querySelector('#agy-default-prism-btn');
+    if (defPrismBtn) {
+      defPrismBtn.addEventListener('click', () => {
+        patchPrism({
+          mascot: 'quad-minis',
+          periodicModelPicker: 'keyboard3d',
+          motionLevel: 'ultra',
+          telemetryModule: 'auto',
+          effortSliderModule: 'auto',
+          storageGuard: 'on',
+          contextGuard: 'on',
+          smoothCaret: true
+        });
+        localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
+        applyTheme({ hidePrismButtons: true });
+        renderThemePanels(container);
       });
+    }
+    const prismMascotSel = container.querySelector('#agy-prism-mascot');
+    if (prismMascotSel) {
+      prismMascotSel.addEventListener('change', (e) => patchPrism({ mascot: e.target.value }));
+    }
+    const prismPickerSel = container.querySelector('#agy-prism-picker');
+    if (prismPickerSel) {
+      prismPickerSel.addEventListener('change', (e) => patchPrism({ periodicModelPicker: e.target.value }));
+    }
+    const prismMotionSel = container.querySelector('#agy-prism-motion');
+    if (prismMotionSel) {
+      prismMotionSel.addEventListener('change', (e) => patchPrism({ motionLevel: e.target.value }));
+    }
+    const prismTelemetryCb = container.querySelector('#agy-prism-telemetry');
+    if (prismTelemetryCb) {
+      prismTelemetryCb.addEventListener('change', (e) => patchPrism({ telemetryModule: e.target.checked ? 'auto' : 'off' }));
+    }
+    const prismEffortCb = container.querySelector('#agy-prism-effort');
+    if (prismEffortCb) {
+      prismEffortCb.addEventListener('change', (e) => patchPrism({ effortSliderModule: e.target.checked ? 'auto' : 'off' }));
+    }
+    const prismStorageGuardCb = container.querySelector('#agy-prism-storage-guard');
+    if (prismStorageGuardCb) {
+      prismStorageGuardCb.addEventListener('change', (e) => patchPrism({ storageGuard: e.target.checked ? 'on' : 'off' }));
+    }
+    const prismContextGuardCb = container.querySelector('#agy-prism-context-guard');
+    if (prismContextGuardCb) {
+      prismContextGuardCb.addEventListener('change', (e) => patchPrism({ contextGuard: e.target.checked ? 'on' : 'off' }));
+    }
+    const prismCaretCb = container.querySelector('#agy-prism-caret');
+    if (prismCaretCb) {
+      prismCaretCb.addEventListener('change', (e) => patchPrism({ smoothCaret: e.target.checked }));
+    }
+    const hidePrismBtnsCb = container.querySelector('#agy-hide-prism-btns');
+    if (hidePrismBtnsCb) {
+      hidePrismBtnsCb.addEventListener('change', (e) => applyTheme({ hidePrismButtons: e.target.checked }));
     }
 
     const bootToggle = container.querySelector('#agy-boot-toggle');
@@ -868,7 +1007,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
@@ -899,6 +1038,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       localStorage.removeItem(STORAGE_WP_ENABLED);
       localStorage.removeItem(STORAGE_BOOT_INTRO);
       localStorage.removeItem(STORAGE_BOOT_VOICE);
+      localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
       localStorage.removeItem(STORAGE_SKETCH_REVEAL);
       localStorage.removeItem(STORAGE_TAWA_GREETING);
       localStorage.removeItem(STORAGE_TASK_VOICE_ENABLED);
@@ -927,6 +1067,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         avatarRadius: 50,
         bootIntro: true,
         bootVoice: true,
+        hidePrismButtons: true,
         sketchReveal: true,
         tawaGreeting: true
       });
@@ -937,6 +1078,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         bootVoiceToggle.disabled = false;
       }
       if (bootVoiceLabel) bootVoiceLabel.style.opacity = '1';
+      if (hidePrismBtnsCb) hidePrismBtnsCb.checked = true;
       if (sketchToggle) sketchToggle.checked = true;
       if (greetingToggle) greetingToggle.checked = true;
       if (taskVoiceToggle) taskVoiceToggle.checked = true;
