@@ -26,6 +26,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_HIDE_PRISM_BTNS,
     STORAGE_PRISM_WP_FIT,
     STORAGE_PRESET_ENABLED,
+    STORAGE_HIDE_BOTTOM_AURA,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -366,6 +367,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               <input id="agy-hide-prism-btns" type="checkbox" ${st.hidePrismButtons ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
               Ẩn nút Prism trên thanh tiêu đề
             </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; cursor: pointer;">
+              <input id="agy-hide-bottom-aura" type="checkbox" ${st.hideBottomAura ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
+              Ẩn dải chấm chấm đáy màn hình
+            </label>
           </div>
         </div>` : ''}
 
@@ -634,7 +639,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         });
         localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
         localStorage.removeItem(STORAGE_PRISM_WP_FIT);
-        applyTheme({ hidePrismButtons: true, prismWpFit: 'cover' });
+        localStorage.removeItem(STORAGE_HIDE_BOTTOM_AURA);
+        applyTheme({ hidePrismButtons: true, prismWpFit: 'cover', hideBottomAura: true });
         renderThemePanels(container);
       });
     }
@@ -673,6 +679,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     const hidePrismBtnsCb = container.querySelector('#agy-hide-prism-btns');
     if (hidePrismBtnsCb) {
       hidePrismBtnsCb.addEventListener('change', (e) => applyTheme({ hidePrismButtons: e.target.checked }));
+    }
+    const hideBottomAuraCb = container.querySelector('#agy-hide-bottom-aura');
+    if (hideBottomAuraCb) {
+      hideBottomAuraCb.addEventListener('change', (e) => applyTheme({ hideBottomAura: e.target.checked }));
     }
     const prismWpFitSel = container.querySelector('#agy-prism-wp-fit');
     if (prismWpFitSel) {
@@ -1040,7 +1050,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'presetEnabled', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'presetEnabled', 'hideBottomAura', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
@@ -1074,6 +1084,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       localStorage.removeItem(STORAGE_HIDE_PRISM_BTNS);
       localStorage.removeItem(STORAGE_PRISM_WP_FIT);
       localStorage.removeItem(STORAGE_PRESET_ENABLED);
+      localStorage.removeItem(STORAGE_HIDE_BOTTOM_AURA);
       localStorage.removeItem(STORAGE_SKETCH_REVEAL);
       localStorage.removeItem(STORAGE_TAWA_GREETING);
       localStorage.removeItem(STORAGE_TASK_VOICE_ENABLED);
@@ -1105,6 +1116,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         hidePrismButtons: true,
         prismWpFit: 'cover',
         presetEnabled: true,
+        hideBottomAura: true,
         sketchReveal: true,
         tawaGreeting: true
       });
