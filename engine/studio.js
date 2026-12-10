@@ -32,6 +32,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     STORAGE_COMPOSER_LED_COLOR,
     STORAGE_PETS_MODE,
     STORAGE_WP_FIT,
+    STORAGE_UI_LANG,
     STORAGE_SKETCH_REVEAL,
     STORAGE_TAWA_GREETING,
     CHECK_SVG,
@@ -55,6 +56,950 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     triggerSketchBloomReveal,
     isPrismWallpaperActive,
   } = ctx;
+
+  const STUDIO_I18N = {
+    en: {
+      studioTitle: 'Custom Theme Studio',
+      checkUpdates: 'Check Updates',
+      updateNow: 'Update Now ({from} → {to})',
+      updateAvailable: 'Update available!',
+      upToDate: 'Up to date ({commit})',
+      noMediaServer: 'Media Server unavailable',
+      checking: 'Checking...',
+      checkErr: 'Update check failed',
+      updating: 'Updating...',
+      downloading: 'Downloading update...',
+      updatedRebuild: 'Updated ({commit}). Run .\\scripts\\update-win.ps1 to rebuild Rust daemon.',
+      updatedReload: 'Updated ({commit}) — reloading!',
+      updateFail: 'Update failed',
+      tabWallpaper: 'Wallpaper',
+      tabChat: 'Chat & Pets',
+      tabEffects: 'Intro & Voice',
+      tabPrism: 'Obsidian Prism',
+      tabSystem: 'System',
+      wpCardTitle: 'Wallpaper & Transparency',
+      wpCardDesc: 'Adjust background dim, glass blur, aspect fit, and Sidebar / Composer opacity.',
+      btnDefault: 'Default',
+      wpEnable: 'Enable Wallpaper',
+      wpModeImage: 'Static Image',
+      wpModeVideo: 'Live Video',
+      wpUpload: 'Choose Image / Video',
+      wpDim: 'Background Dim',
+      wpBlur: 'Glass Blur',
+      wpSidebarOp: 'Sidebar Opacity',
+      wpComposerOp: 'Composer Opacity',
+      wpFitLabel: 'Background Fit',
+      wpFitCover: 'Cover & Center (Recommended)',
+      wpFitContain: 'Contain (No cropping)',
+      steamTitle: 'Steam Wallpaper Engine (Direct)',
+      steamScanning: 'Scanning Workshop 431960 folder...',
+      steamRescan: 'Rescan',
+      steamNoServer: 'Local Media Server not found.',
+      steamNotFound: 'Steam Wallpaper Engine folder (431960) not found on this PC.',
+      steamFound: 'Found {n} Steam video(s) ready to play',
+      steamFoundPkg: ' ({sc} .pkg scene items)',
+      steamNone: 'No .mp4/.webm videos found in Workshop',
+      steamErr: 'Failed to read Steam Wallpaper Engine list.',
+      steamActive: 'Active',
+      steamUse: 'Use Video',
+      steamWorkshopLabel: 'Workshop Video #{id}',
+      petsTitle: 'Interactive Chat Pets',
+      petsDesc: 'Original Obsidian Prism pixel pets — click, drag, stack, and react as you type or AI streams.',
+      petsModeLabel: 'Pet Display Mode',
+      petsQuadMinis: '4 Pets + 3 Mini Crabs (Full)',
+      petsQuad: '4 Pets (Clawd, Cat, Dragon, Whale)',
+      petsMinis: '3 Mini Crabs',
+      petsCrab: '1 Classic Crab',
+      petsOff: 'Disable Pets',
+      petsPrismNote: 'Obsidian Prism is active and manages Mascots (changes above sync directly to Prism).',
+      petsJumpPrism: 'Open Prism Tab',
+      ledTitle: 'Chat LED Border',
+      ledDesc: 'Smooth GPU-composited LED strip running around the entire chat composer.',
+      ledModeLabel: 'LED Border Mode',
+      ledPerimeter: 'Full Composer Perimeter LED',
+      ledOff: 'Disable LED Border',
+      ledColorLabel: 'LED Color',
+      ledPrism: 'Prism RGB (Rainbow)',
+      ledTheme: 'Follow Theme Color',
+      composerTitle: 'Composer Style',
+      composerDesc: 'Customize the chat input frame without affecting keyboard shortcuts or attachments.',
+      composerPlaceholder: 'Ask anything, @ to mention...',
+      composerSend: 'Send →',
+      bubbleTitle: 'User Chat Bubble',
+      bubbleDesc: 'Mix and match bubble frame & ornament independently from the active wallpaper.',
+      avatarTitle: 'Chat Avatars (User & AI Agent)',
+      avatarDesc: 'Profile badges rendered beside chat messages (auto-compressed WebP).',
+      avatarUser: 'User',
+      avatarAgent: 'Agent',
+      avatarOff: 'Off',
+      avatarSize: 'Size',
+      avatarRadius: 'Corner Radius',
+      fxTitle: 'Boot & Background Effects',
+      fxDesc: 'Customize boot intro screen, sketch reveal effect, greeting, and task completion voice.',
+      fxReplayIntro: 'Replay Intro',
+      fxReplayReveal: 'Replay Reveal',
+      fxBootIntro: 'Enable Boot Intro',
+      fxBootVoice: 'Intro Voice (Tawa Voice)',
+      fxSketch: 'Sketch → Color Reveal',
+      fxGreeting: 'Custom Greeting',
+      fxTaskVoice: 'Task Completion Voice',
+      vgTitle: 'Voice & Greeting Settings',
+      vgDesc: 'Manage task completion audio files and New Conversation greeting lines.',
+      tvTitle: 'Task Completion Voice (Random)',
+      tvTestTitle: 'Play random voice',
+      tvTestBtn: '🎲 Test',
+      tvAddBtn: 'Add Voice',
+      tvVol: 'Volume',
+      tvNote: 'Audio is created only when a task finishes and disposed right after (0 MB idle RAM).',
+      tvEmpty: 'No voice files yet. Click "Add Voice" to load .mp3/.wav/.ogg/.m4a files.',
+      tvPlayTitle: 'Preview',
+      tvDelTitle: 'Remove voice',
+      tvUploading: 'Loading {n} voice(s)...',
+      tvAdded: 'Added {n} voice(s) ({total} total)!',
+      grTitle: 'Custom Greetings (1 line per greeting)',
+      grPlaceholder: 'Enter your custom greeting lines (one per line)...',
+      grClear: 'Clear All',
+      grSave: 'Save Greetings',
+      grSaved: 'Saved ({n} line(s))',
+      grClearedCustom: 'Cleared custom greetings',
+      grClearedList: 'Cleared greeting list',
+      delVideo: 'Removed video from library!',
+      delAudio: 'Removed voice from list!',
+      delImage: 'Removed image from library!',
+      delBtnTitle: 'Remove from library',
+      savedVidLabel: 'Saved Video',
+      savedImgLabel: 'Saved Image',
+      badgeImg: 'IMAGE',
+      badgeVid: 'VIDEO',
+      presetsVideoTitle: 'Theme Presets — Live Video ({n})',
+      presetsImageTitle: 'Theme Presets — Static Image ({n})',
+      presetsVideoDesc: 'Default live wallpapers & all background videos you have selected.',
+      presetsImageDesc: 'Default static presets & all background images you have selected.',
+      presetsOff: 'Disable',
+      presetsOn: 'Disabled · Enable',
+      prismTitle: 'Obsidian Prism Suite (All-in-One)',
+      prismDesc: 'Manage Obsidian Prism v1.0.9 features directly here. Toggle any module on or off anytime.',
+      prismChecking: 'Checking...',
+      prismNoDaemon: 'Cannot connect to daemon',
+      prismNoStatus: 'Unable to read status',
+      prismNotBundled: 'Not bundled',
+      prismStopped: 'Stopped',
+      prismNoNode: 'Node.js missing',
+      prismRunning: 'Running (PID {pid})',
+      prismEnable: 'Enable Obsidian Prism',
+      prismDisable: 'Disable Obsidian Prism',
+      prismRestart: 'Restart',
+      prismReset: 'Reset Defaults',
+      prismSaving: 'Saving & applying...',
+      prismSaved: 'Saved! Obsidian Prism is updating automatically.',
+      prismErrCfg: 'Failed to update Prism config',
+      prismErrConn: 'Daemon connection error',
+      prismActionBusy: 'Running: {label}...',
+      prismActionDone: 'Done: {label}.',
+      prismActionErr: 'Error during: {label}',
+      prismMetricsTitle: 'Chat Bar Indicators',
+      prismMetricsDesc: 'Click to toggle individual chips (5h, tok/s, Cache, Context %...). Keep at least 1.',
+      prismMetricsMinOne: 'Keep at least 1 Telemetry indicator.',
+      sysBackupTitle: 'Backup & Restore JSON',
+      sysBackupDesc: 'Export current config to clipboard or paste JSON to restore quickly.',
+      sysExport: 'Export JSON',
+      sysCopied: 'Copied ✓',
+      sysApply: 'Apply JSON',
+      sysInvalidJson: 'Invalid JSON: ',
+      sysResetTitle: 'Reset to Defaults',
+      sysResetDesc: 'Restore all Custom Theme visual settings to factory defaults.',
+      sysResetBtn: 'Reset All',
+      pg1Title: '1. Appearance & Colors',
+      pg1Desc: 'Adjust background palette, corner radius, composer and sidebar styling.',
+      pg2Title: '2. Motion & Effects',
+      pg2Desc: 'Spring physics, smooth caret, and home/conversation ripples.',
+      pg3Title: '3. Pets & Mascot',
+      pg3Desc: 'Manage interactive pixel companions above the chat composer.',
+      pg4Title: '4. Telemetry & Reasoning Effort',
+      pg4Desc: '512K context vial, reasoning effort slider, and telemetry indicators.',
+      pg5Title: '5. Context Guard & Drafts',
+      pg5Desc: 'Auto-compact context shield and unsent composer draft recovery.',
+      pg6Title: '6. Workbench & Utilities',
+      pg6Desc: 'Side-pane file viewer, inline diffs, context menu, and host optimizations.',
+      pk_palette: 'Background Palette',
+      pk_themeOverride: 'Light / Dark Mode',
+      pk_darkAura: 'Dark Aura Intensity',
+      pk_cornerStyle: 'Corner Style',
+      pk_accentTone: 'Accent Tone',
+      pk_composerRestyle: 'Restyle Composer',
+      pk_sidebarRestyle: 'Restyle Sidebar',
+      pk_motionLevel: 'Motion Level',
+      pk_performanceMode: 'Performance Mode',
+      pk_convRipple: 'Conversation Ripple',
+      pk_smoothCaret: 'Smooth Typing Caret',
+      pk_homeRipple: 'Home Ripple',
+      pk_homeGlow: 'Home Ambient Glow',
+      pk_mascot: 'Mascot Mode',
+      pk_homeLayout: 'Home Dashboard (Overview/Quotas)',
+      pk_telemetryModule: 'Telemetry & Quota Vial',
+      pk_telemetryQuotaMode: 'Quota Display Mode',
+      pk_effortSliderModule: 'Reasoning Effort Slider',
+      pk_telemetrySpeedCard: 'Telemetry Speed Card',
+      pk_contextGuard: 'Context Guard (/compact)',
+      pk_composerDrafts: 'Save Composer Drafts',
+      pk_omniModule: 'Omni File Viewer & Browser',
+      pk_inlineDiff: 'Inline Diff Preview',
+      pk_contextMenu: 'Context Menu (/btw, copy)',
+      pk_storageGuard: 'Memory & DB Guard',
+      pk_hostPerf: 'Host Performance Accelerator',
+      pk_strictInputFocus: 'Strict Input Focus Guard',
+      pk_batterySaver: 'Battery Saver',
+      pm_auto: 'Smart Quota',
+      pm_five: '5h Quota',
+      pm_week: 'Weekly Quota',
+      pm_speed: 'Speed tok/s',
+      pm_ttft: 'First Token TTFT',
+      pm_cache: 'Cache %',
+      pm_tokens: 'Tokens',
+      pm_context: 'Context %',
+      po_host: 'host (Keep Custom Theme wallpaper)',
+      po_obsidian: 'obsidian (Prism Dark)',
+      po_warm: 'warm (Warm Charcoal)',
+      po_claude: 'claude (Classic)',
+      po_autoSys: 'auto (Follow system)',
+      po_dark: 'dark (Dark)',
+      po_light: 'light (Light)',
+      po_subtle: 'subtle (Subtle)',
+      po_balanced: 'balanced (Balanced)',
+      po_vivid: 'vivid (Vivid)',
+      po_sharp: 'sharp (Sharp)',
+      po_soft: 'soft (Soft)',
+      po_follow: 'follow (Follow Model)',
+      po_cobalt: 'cobalt (Cobalt Blue)',
+      po_iris: 'iris (Iris Purple)',
+      po_amber: 'amber (Amber Gold)',
+      po_mono: 'mono (Monochrome)',
+      po_off: 'off (Off)',
+      po_on: 'on (On)',
+      po_auto: 'auto (Auto)',
+      po_standard: 'standard (Standard)',
+      po_ultra: 'ultra (Ultra Smooth)',
+      po_perf: 'performance (Save GPU)',
+      po_quality: 'quality (High Quality)',
+      po_medium: 'medium (Medium)',
+      po_full: 'full (Full)',
+      po_compact: 'compact (Compact)',
+      po_both: 'both (Show 5h & Weekly)',
+      po_hlStudio: 'studio (Show Dashboard)',
+      po_hlClassic: 'classic (Compact Home)',
+      po_hlOff: 'off (Stock Home)'
+    },
+    vi: {
+      studioTitle: 'Custom Theme Studio',
+      checkUpdates: 'Kiểm tra cập nhật',
+      updateNow: 'Cập nhật ngay ({from} → {to})',
+      updateAvailable: 'Có bản mới!',
+      upToDate: 'Đã mới nhất ({commit})',
+      noMediaServer: 'Không tìm thấy Media Server',
+      checking: 'Đang kiểm tra...',
+      checkErr: 'Lỗi kiểm tra cập nhật',
+      updating: 'Đang cập nhật...',
+      downloading: 'Đang tải bản mới...',
+      updatedRebuild: 'Đã cập nhật ({commit}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.',
+      updatedReload: 'Đã cập nhật ({commit}) — đang tự tải lại!',
+      updateFail: 'Cập nhật thất bại',
+      tabWallpaper: 'Hình nền',
+      tabChat: 'Khung chat & Pet',
+      tabEffects: 'Intro & Voice',
+      tabPrism: 'Obsidian Prism',
+      tabSystem: 'Hệ thống',
+      wpCardTitle: 'Điều khiển Hình nền & Độ trong suốt',
+      wpCardDesc: 'Cân chỉnh độ tối, độ mờ kính, tỉ lệ khung và độ đục cho Sidebar / Khung chat.',
+      btnDefault: 'Mặc định',
+      wpEnable: 'Bật hình nền',
+      wpModeImage: 'Ảnh tĩnh',
+      wpModeVideo: 'Video động',
+      wpUpload: 'Chọn Ảnh / Video',
+      wpDim: 'Độ tối nền (Dim)',
+      wpBlur: 'Độ mờ kính (Blur)',
+      wpSidebarOp: 'Độ đục Sidebar',
+      wpComposerOp: 'Độ đục Khung chat',
+      wpFitLabel: 'Canh tỉ lệ nền',
+      wpFitCover: 'Phủ kín & căn giữa (Khuyên dùng)',
+      wpFitContain: 'Hiện trọn khung (không cắt viền)',
+      steamTitle: 'Steam Wallpaper Engine (Trực tiếp)',
+      steamScanning: 'Đang quét thư mục Workshop 431960 trên máy...',
+      steamRescan: 'Quét lại',
+      steamNoServer: 'Không tìm thấy Media Server cục bộ.',
+      steamNotFound: 'Chưa tìm thấy thư mục Steam Wallpaper Engine (431960) trên máy.',
+      steamFound: 'Tìm thấy {n} video Steam sẵn sàng phát',
+      steamFoundPkg: ' ({sc} mục .pkg scene)',
+      steamNone: 'Không có video .mp4/.webm nào trong Workshop',
+      steamErr: 'Lỗi khi đọc danh sách Steam Wallpaper Engine.',
+      steamActive: 'Đang dùng',
+      steamUse: 'Phát trực tiếp',
+      steamWorkshopLabel: 'Video Workshop #{id}',
+      petsTitle: 'Pet tương tác trên thanh chat',
+      petsDesc: 'Bộ Pet gốc từ Obsidian Prism — click chọc, kéo thả, chồng lên nhau và phản ứng khi bạn gõ / AI chạy.',
+      petsModeLabel: 'Chế độ hiển thị Pet',
+      petsQuadMinis: '4 Pet + 3 Cua mini (Đầy đủ)',
+      petsQuad: '4 Pet (Clawd, Cat, Dragon, Whale)',
+      petsMinis: '3 Cua mini',
+      petsCrab: '1 Cua cổ điển',
+      petsOff: 'Tắt Pet',
+      petsPrismNote: 'Obsidian Prism đang bật và tự quản lý Mascot (thay đổi ở trên sẽ đồng bộ trực tiếp sang Prism).',
+      petsJumpPrism: 'Mở tab Prism',
+      ledTitle: 'Viền LED Thanh chat',
+      ledDesc: 'Dải LED chạy mượt quanh toàn bộ khung nhập chat (thuần GPU compositor).',
+      ledModeLabel: 'Chế độ viền LED',
+      ledPerimeter: 'Chạy LED toàn thanh chat',
+      ledOff: 'Tắt viền LED',
+      ledColorLabel: 'Màu sắc LED',
+      ledPrism: 'Prism RGB (Đa sắc)',
+      ledTheme: 'Theo màu Theme',
+      composerTitle: 'Kiểu Khung nhập (Composer)',
+      composerDesc: 'Tùy biến khung nhập chat mà không ảnh hưởng phím tắt hay đính kèm.',
+      composerPlaceholder: 'Hỏi bất cứ điều gì, @ để nhắc...',
+      composerSend: 'Gửi →',
+      bubbleTitle: 'Bong bóng chat (User)',
+      bubbleDesc: 'Phối khung & sticker bong bóng độc lập với hình nền hiện tại.',
+      avatarTitle: 'Ảnh đại diện Chat (User & AI Agent)',
+      avatarDesc: 'Avatar hiển thị cạnh tin nhắn (tự nén WebP nhẹ).',
+      avatarUser: 'User',
+      avatarAgent: 'Agent',
+      avatarOff: 'Tắt',
+      avatarSize: 'Kích thước',
+      avatarRadius: 'Bo góc',
+      fxTitle: 'Khởi động & Hiệu ứng nền',
+      fxDesc: 'Tùy chỉnh màn hình Intro, hiệu ứng vẽ nền, câu chào và âm thanh báo xong task.',
+      fxReplayIntro: 'Xem lại Intro',
+      fxReplayReveal: 'Xem lại Vẽ nền',
+      fxBootIntro: 'Bật Intro khởi động',
+      fxBootVoice: 'Giọng nói Intro (Tawa Voice)',
+      fxSketch: 'Vẽ nét → Loang màu',
+      fxGreeting: 'Câu chào Custom',
+      fxTaskVoice: 'Voice xong Task',
+      vgTitle: 'Tùy chỉnh Voice & Câu chào',
+      vgDesc: 'Quản lý danh sách file âm thanh báo xong task và câu chào trang New Conversation.',
+      tvTitle: 'Voice báo xong Task (Ngẫu nhiên)',
+      tvTestTitle: 'Nghe thử ngẫu nhiên',
+      tvTestBtn: '🎲 Test',
+      tvAddBtn: 'Thêm Voice',
+      tvVol: 'Âm lượng',
+      tvNote: 'Chỉ tạo Audio khi tác vụ vừa xong rồi tự hủy (0 MB RAM khi rảnh).',
+      tvEmpty: 'Chưa có file voice nào. Bấm "Thêm Voice" để nạp 1 hoặc nhiều file .mp3/.wav/.ogg/.m4a.',
+      tvPlayTitle: 'Nghe thử',
+      tvDelTitle: 'Xóa voice',
+      tvUploading: 'Đang nạp {n} voice...',
+      tvAdded: 'Đã thêm {n} voice ({total} tổng)!',
+      grTitle: 'Câu chào Custom (mỗi dòng 1 câu)',
+      grPlaceholder: 'Nhập câu chào riêng của bạn (mỗi dòng 1 câu)...',
+      grClear: 'Xóa hết',
+      grSave: 'Lưu câu chào',
+      grSaved: 'Đã lưu ({n} câu)',
+      grClearedCustom: 'Đã xóa câu chào custom',
+      grClearedList: 'Đã xóa danh sách câu chào',
+      delVideo: 'Đã xóa video khỏi thư viện!',
+      delAudio: 'Đã xóa voice khỏi danh sách!',
+      delImage: 'Đã xóa ảnh khỏi thư viện!',
+      delBtnTitle: 'Xóa khỏi thư viện',
+      savedVidLabel: 'Video đã lưu',
+      savedImgLabel: 'Ảnh tĩnh đã lưu',
+      badgeImg: 'ẢNH',
+      badgeVid: 'VIDEO',
+      presetsVideoTitle: 'Theme Presets — Video động ({n})',
+      presetsImageTitle: 'Theme Presets — Ảnh tĩnh ({n})',
+      presetsVideoDesc: 'Live wallpaper mặc định & toàn bộ video nền bạn đã từng chọn.',
+      presetsImageDesc: 'Preset tĩnh mặc định & toàn bộ ảnh nền bạn đã từng chọn.',
+      presetsOff: 'Tắt',
+      presetsOn: 'Đã tắt · Bật lại',
+      prismTitle: 'Obsidian Prism Suite (All-in-One)',
+      prismDesc: 'Toàn bộ tính năng Obsidian Prism v1.0.9 được quản lý trực tiếp từ đây. Bạn có thể bật/tắt từng mục.',
+      prismChecking: 'Đang kiểm tra...',
+      prismNoDaemon: 'Không kết nối được daemon',
+      prismNoStatus: 'Không đọc được trạng thái',
+      prismNotBundled: 'Chưa đóng gói',
+      prismStopped: 'Đã dừng',
+      prismNoNode: 'Thiếu Node.js',
+      prismRunning: 'Đang chạy (PID {pid})',
+      prismEnable: 'Bật Obsidian Prism',
+      prismDisable: 'Tắt Obsidian Prism',
+      prismRestart: 'Khởi động lại',
+      prismReset: 'Reset mặc định',
+      prismSaving: 'Đang lưu & áp dụng...',
+      prismSaved: 'Đã lưu! Obsidian Prism đang tự cập nhật giao diện.',
+      prismErrCfg: 'Lỗi cập nhật cấu hình Prism',
+      prismErrConn: 'Lỗi kết nối daemon',
+      prismActionBusy: 'Đang {label}...',
+      prismActionDone: 'Hoàn tất: {label}.',
+      prismActionErr: 'Lỗi khi {label}',
+      prismMetricsTitle: 'Chỉ số hiển thị trên thanh chat',
+      prismMetricsDesc: 'Bấm để bật/tắt từng chỉ số (5h, tok/s, Cache, Context %...). Giữ tối thiểu 1 mục.',
+      prismMetricsMinOne: 'Cần giữ lại ít nhất 1 chỉ số Telemetry.',
+      sysBackupTitle: 'Sao lưu & Khôi phục JSON',
+      sysBackupDesc: 'Xuất cấu hình hiện tại ra clipboard hoặc dán JSON để khôi phục nhanh.',
+      sysExport: 'Export JSON',
+      sysCopied: 'Đã chép ✓',
+      sysApply: 'Apply JSON',
+      sysInvalidJson: 'JSON không hợp lệ: ',
+      sysResetTitle: 'Khôi phục mặc định',
+      sysResetDesc: 'Đưa toàn bộ cài đặt giao diện Custom Theme về trạng thái ban đầu.',
+      sysResetBtn: 'Reset All',
+      pg1Title: '1. Giao diện & Màu sắc',
+      pg1Desc: 'Chỉnh bảng màu, bo góc, độ nổi khối khung chat và thanh bên.',
+      pg2Title: '2. Hiệu ứng & Chuyển động',
+      pg2Desc: 'Vật lý lò xo, con trỏ mượt và gợn sóng trang chủ / hội thoại.',
+      pg3Title: '3. Pets & Mascot',
+      pg3Desc: 'Quản lý các bé pet pixel tương tác phía trên khung chat.',
+      pg4Title: '4. Telemetry & Mức suy luận',
+      pg4Desc: 'Ống đo Context 512K, thanh chọn mức suy luận và các chỉ số Telemetry.',
+      pg5Title: '5. Bảo vệ ngữ cảnh & Nháp',
+      pg5Desc: 'Tự động nén ngữ cảnh khi đầy và lưu nháp khung chat.',
+      pg6Title: '6. Workbench & Tiện ích',
+      pg6Desc: 'Trình duyệt/xem file bên phải, diff nội dòng, menu chuột phải và tối ưu máy.',
+      pk_palette: 'Bảng màu nền (Palette)',
+      pk_themeOverride: 'Chế độ Sáng / Tối',
+      pk_darkAura: 'Quầng sáng tối (Dark Aura)',
+      pk_cornerStyle: 'Độ bo góc',
+      pk_accentTone: 'Tông màu nhấn',
+      pk_composerRestyle: 'Làm đẹp Khung chat',
+      pk_sidebarRestyle: 'Làm đẹp Sidebar',
+      pk_motionLevel: 'Mức chuyển động',
+      pk_performanceMode: 'Chế độ hiệu năng',
+      pk_convRipple: 'Gợn sóng hội thoại',
+      pk_smoothCaret: 'Con trỏ gõ mượt',
+      pk_homeRipple: 'Gợn sóng trang chủ',
+      pk_homeGlow: 'Phát sáng trang chủ',
+      pk_mascot: 'Chế độ Mascot',
+      pk_homeLayout: 'Bảng thống kê trang chủ (Overview/Quotas)',
+      pk_telemetryModule: 'Ống đo Telemetry & Quota',
+      pk_telemetryQuotaMode: 'Kiểu hiển thị Quota',
+      pk_effortSliderModule: 'Thanh mức suy luận (Effort)',
+      pk_telemetrySpeedCard: 'Thẻ tốc độ Telemetry',
+      pk_contextGuard: 'Bảo vệ Context (/compact)',
+      pk_composerDrafts: 'Lưu nháp khung chat',
+      pk_omniModule: 'Omni File Viewer & Browser',
+      pk_inlineDiff: 'Xem Diff trực tiếp trong chat',
+      pk_contextMenu: 'Menu chuột phải (/btw, copy)',
+      pk_storageGuard: 'Cảnh báo bộ nhớ & DB',
+      pk_hostPerf: 'Tăng tốc Host Workbench',
+      pk_strictInputFocus: 'Chống mất focus ô nhập',
+      pk_batterySaver: 'Tiết kiệm pin',
+      pm_auto: 'Quota thông minh',
+      pm_five: 'Quota 5h',
+      pm_week: 'Quota tuần',
+      pm_speed: 'Tốc độ tok/s',
+      pm_ttft: 'Token đầu TTFT',
+      pm_cache: 'Cache %',
+      pm_tokens: 'Số token',
+      pm_context: 'Context %',
+      po_host: 'host (Giữ nguyên hình nền Custom Theme)',
+      po_obsidian: 'obsidian (Tối chuẩn Prism)',
+      po_warm: 'warm (Than ấm)',
+      po_claude: 'claude (Cổ điển)',
+      po_autoSys: 'auto (Theo hệ thống)',
+      po_dark: 'dark (Tối)',
+      po_light: 'light (Sáng)',
+      po_subtle: 'subtle (Nhẹ)',
+      po_balanced: 'balanced (Vừa)',
+      po_vivid: 'vivid (Rực rỡ)',
+      po_sharp: 'sharp (Vuông)',
+      po_soft: 'soft (Mềm)',
+      po_follow: 'follow (Theo model)',
+      po_cobalt: 'cobalt (Xanh dương)',
+      po_iris: 'iris (Tím)',
+      po_amber: 'amber (Vàng hổ phách)',
+      po_mono: 'mono (Đơn sắc)',
+      po_off: 'off (Tắt)',
+      po_on: 'on (Bật)',
+      po_auto: 'auto (Tự động)',
+      po_standard: 'standard (Chuẩn)',
+      po_ultra: 'ultra (Mượt tối đa)',
+      po_perf: 'performance (Tiết kiệm GPU)',
+      po_quality: 'quality (Chất lượng cao)',
+      po_medium: 'medium (Vừa)',
+      po_full: 'full (Đầy đủ)',
+      po_compact: 'compact (Gọn)',
+      po_both: 'both (Hiện cả 5h & Tuần)',
+      po_hlStudio: 'studio (Bật bảng thống kê)',
+      po_hlClassic: 'classic (Ẩn bảng, giữ gọn)',
+      po_hlOff: 'off (Tắt hẳn, dùng gốc)'
+    },
+    'zh-CN': {
+      studioTitle: 'Custom Theme Studio',
+      checkUpdates: '检查更新',
+      updateNow: '立即更新 ({from} → {to})',
+      updateAvailable: '有新版本！',
+      upToDate: '已是最新 ({commit})',
+      noMediaServer: '未连接到媒体服务器',
+      checking: '检查中...',
+      checkErr: '检查更新失败',
+      updating: '更新中...',
+      downloading: '正在拉取更新...',
+      updatedRebuild: '已更新 ({commit})。请运行 .\\scripts\\update-win.ps1 重新编译 Rust 守护进程。',
+      updatedReload: '已更新 ({commit}) — 正在自动重载！',
+      updateFail: '更新失败',
+      tabWallpaper: '壁纸背景',
+      tabChat: '输入框与萌宠',
+      tabEffects: '启动与语音',
+      tabPrism: 'Obsidian Prism',
+      tabSystem: '系统设置',
+      wpCardTitle: '壁纸与透明度控制',
+      wpCardDesc: '调节背景暗度、毛玻璃模糊、画面比例及侧边栏/输入框不透明度。',
+      btnDefault: '恢复默认',
+      wpEnable: '启用壁纸',
+      wpModeImage: '静态图片',
+      wpModeVideo: '动态视频',
+      wpUpload: '选择图片 / 视频',
+      wpDim: '背景暗度 (Dim)',
+      wpBlur: '毛玻璃模糊 (Blur)',
+      wpSidebarOp: '侧边栏不透明度',
+      wpComposerOp: '输入框不透明度',
+      wpFitLabel: '画面适配方式',
+      wpFitCover: '铺满居中（推荐）',
+      wpFitContain: '完整显示（不裁剪）',
+      steamTitle: 'Steam Wallpaper Engine（直连）',
+      steamScanning: '正在扫描本机 Workshop 431960 目录...',
+      steamRescan: '重新扫描',
+      steamNoServer: '未检测到本地媒体服务器。',
+      steamNotFound: '未在本机找到 Steam Wallpaper Engine (431960) 目录。',
+      steamFound: '找到 {n} 个可播放的 Steam 视频',
+      steamFoundPkg: '（另有 {sc} 个 .pkg 场景）',
+      steamNone: 'Workshop 中未找到 .mp4/.webm 视频',
+      steamErr: '读取 Steam 壁纸列表失败。',
+      steamActive: '使用中',
+      steamUse: '立即播放',
+      steamWorkshopLabel: '创意工坊视频 #{id}',
+      petsTitle: '输入框互动萌宠',
+      petsDesc: 'Obsidian Prism 原版像素萌宠 — 点击、拖拽、叠罗汉，并随输入与 AI 生成做出反应。',
+      petsModeLabel: '萌宠显示模式',
+      petsQuadMinis: '4 只萌宠 + 3 只迷你蟹（完整）',
+      petsQuad: '4 只萌宠（Clawd / Cat / Dragon / Whale）',
+      petsMinis: '3 只迷你蟹',
+      petsCrab: '1 只经典螃蟹',
+      petsOff: '关闭萌宠',
+      petsPrismNote: 'Obsidian Prism 已启用并托管萌宠（上方修改会同步至 Prism）。',
+      petsJumpPrism: '打开 Prism 标签',
+      ledTitle: '输入框流光 LED 边框',
+      ledDesc: '纯 GPU 合成的环绕式流光灯带。',
+      ledModeLabel: 'LED 边框模式',
+      ledPerimeter: '环绕整个输入框',
+      ledOff: '关闭 LED 边框',
+      ledColorLabel: 'LED 配色',
+      ledPrism: 'Prism RGB（炫彩）',
+      ledTheme: '跟随主题色',
+      composerTitle: '输入框样式',
+      composerDesc: '自定义聊天输入框外观，不影响快捷键与附件功能。',
+      composerPlaceholder: '输入问题，@ 提及...',
+      composerSend: '发送 →',
+      bubbleTitle: '用户聊天气泡',
+      bubbleDesc: '可独立于当前壁纸自由搭配气泡边框与挂件。',
+      avatarTitle: '聊天头像（用户与 AI）',
+      avatarDesc: '显示在消息旁的头像徽章（自动压缩为 WebP）。',
+      avatarUser: '用户',
+      avatarAgent: 'AI',
+      avatarOff: '关闭',
+      avatarSize: '大小',
+      avatarRadius: '圆角',
+      fxTitle: '启动与背景特效',
+      fxDesc: '自定义启动动画、线稿渲染效果、欢迎语和任务完成提示音。',
+      fxReplayIntro: '重播启动动画',
+      fxReplayReveal: '重播线稿特效',
+      fxBootIntro: '启用启动动画',
+      fxBootVoice: '启动语音 (Tawa Voice)',
+      fxSketch: '线稿 → 晕染显现',
+      fxGreeting: '自定义欢迎语',
+      fxTaskVoice: '任务完成语音',
+      vgTitle: '语音与欢迎语设置',
+      vgDesc: '管理任务完成提示音与新建对话页面的欢迎语列表。',
+      tvTitle: '任务完成语音（随机播放）',
+      tvTestTitle: '随机试听',
+      tvTestBtn: '🎲 试听',
+      tvAddBtn: '添加语音',
+      tvVol: '音量',
+      tvNote: '仅在任务完成时创建音频并随即销毁（空闲 0 MB 内存）。',
+      tvEmpty: '暂无语音文件。点击“添加语音”导入 .mp3/.wav/.ogg/.m4a。',
+      tvPlayTitle: '试听',
+      tvDelTitle: '删除语音',
+      tvUploading: '正在导入 {n} 个语音...',
+      tvAdded: '已添加 {n} 个语音（共 {total} 个）！',
+      grTitle: '自定义欢迎语（每行一条）',
+      grPlaceholder: '输入您的自定义欢迎语（每行一条）...',
+      grClear: '清空',
+      grSave: '保存欢迎语',
+      grSaved: '已保存（{n} 条）',
+      grClearedCustom: '已清除自定义欢迎语',
+      grClearedList: '已清空欢迎语列表',
+      delVideo: '已从库中删除视频！',
+      delAudio: '已从列表中删除语音！',
+      delImage: '已从库中删除图片！',
+      delBtnTitle: '从库中删除',
+      savedVidLabel: '已保存视频',
+      savedImgLabel: '已保存图片',
+      badgeImg: '图片',
+      badgeVid: '视频',
+      presetsVideoTitle: '主题预设 — 动态视频 ({n})',
+      presetsImageTitle: '主题预设 — 静态图片 ({n})',
+      presetsVideoDesc: '内置动态壁纸与您保存的全部背景视频。',
+      presetsImageDesc: '内置静态预设与您保存的全部背景图片。',
+      presetsOff: '停用',
+      presetsOn: '已停用 · 启用',
+      prismTitle: 'Obsidian Prism 套件 (All-in-One)',
+      prismDesc: '在此直接管理 Obsidian Prism v1.0.9 各功能模块的开关。',
+      prismChecking: '检查中...',
+      prismNoDaemon: '无法连接守护进程',
+      prismNoStatus: '无法读取状态',
+      prismNotBundled: '未打包',
+      prismStopped: '已停止',
+      prismNoNode: '缺少 Node.js',
+      prismRunning: '运行中 (PID {pid})',
+      prismEnable: '启用 Obsidian Prism',
+      prismDisable: '停用 Obsidian Prism',
+      prismRestart: '重启',
+      prismReset: '恢复默认',
+      prismSaving: '正在保存并应用...',
+      prismSaved: '已保存！Obsidian Prism 正在自动刷新界面。',
+      prismErrCfg: '更新 Prism 配置失败',
+      prismErrConn: '守护进程连接失败',
+      prismActionBusy: '正在{label}...',
+      prismActionDone: '完成：{label}。',
+      prismActionErr: '{label}失败',
+      prismMetricsTitle: '底部状态栏指标',
+      prismMetricsDesc: '点击切换显示项（5h、tok/s、Cache、Context % 等），至少保留 1 项。',
+      prismMetricsMinOne: '至少需要保留 1 个遥测指标。',
+      sysBackupTitle: 'JSON 备份与恢复',
+      sysBackupDesc: '导出当前配置到剪贴板，或粘贴 JSON 快速恢复。',
+      sysExport: '导出 JSON',
+      sysCopied: '已复制 ✓',
+      sysApply: '应用 JSON',
+      sysInvalidJson: '无效的 JSON：',
+      sysResetTitle: '恢复出厂设置',
+      sysResetDesc: '将全部 Custom Theme 外观设置恢复为初始默认值。',
+      sysResetBtn: '全部重置',
+      pg1Title: '1. 外观与配色',
+      pg1Desc: '调整背景色板、圆角、输入框和侧边栏样式。',
+      pg2Title: '2. 动效与物理反馈',
+      pg2Desc: '弹簧动效、平滑光标与主页/对话水波纹。',
+      pg3Title: '3. 萌宠与挂件',
+      pg3Desc: '管理输入框上方的像素互动萌宠。',
+      pg4Title: '4. 遥测与推理强度',
+      pg4Desc: '512K 上下文液位瓶、推理强度滑块与状态指标。',
+      pg5Title: '5. 上下文保护与草稿',
+      pg5Desc: '接近上限自动压缩及未发送草稿保护。',
+      pg6Title: '6. 工作台与实用工具',
+      pg6Desc: '侧边文件预览、行内 Diff、右键菜单与主机性能优化。',
+      pk_palette: '背景色板 (Palette)',
+      pk_themeOverride: '明暗模式',
+      pk_darkAura: '暗色光晕强度',
+      pk_cornerStyle: '圆角风格',
+      pk_accentTone: '强调色',
+      pk_composerRestyle: '美化输入框',
+      pk_sidebarRestyle: '美化侧边栏',
+      pk_motionLevel: '动画等级',
+      pk_performanceMode: '性能模式',
+      pk_convRipple: '对话水波纹',
+      pk_smoothCaret: '平滑输入光标',
+      pk_homeRipple: '主页水波纹',
+      pk_homeGlow: '主页环境光',
+      pk_mascot: '萌宠模式',
+      pk_homeLayout: '主页统计面板 (Overview/Quotas)',
+      pk_telemetryModule: '遥测与配额液位瓶',
+      pk_telemetryQuotaMode: '配额显示模式',
+      pk_effortSliderModule: '推理强度滑块 (Effort)',
+      pk_telemetrySpeedCard: '悬浮速率卡片',
+      pk_contextGuard: '上下文保护 (/compact)',
+      pk_composerDrafts: '保存输入框草稿',
+      pk_omniModule: 'Omni 文件预览与浏览器',
+      pk_inlineDiff: '对话内联 Diff 预览',
+      pk_contextMenu: '右键菜单 (/btw, 复制)',
+      pk_storageGuard: '内存与数据库守护',
+      pk_hostPerf: '宿主性能优化器',
+      pk_strictInputFocus: '防输入框失焦',
+      pk_batterySaver: '省电模式',
+      pm_auto: '智能配额',
+      pm_five: '5h 配额',
+      pm_week: '周配额',
+      pm_speed: '速率 tok/s',
+      pm_ttft: '首字延迟 TTFT',
+      pm_cache: '缓存命中率',
+      pm_tokens: 'Token 数',
+      pm_context: '上下文 %',
+      po_host: 'host（保留 Custom Theme 壁纸）',
+      po_obsidian: 'obsidian（Prism 深邃黑）',
+      po_warm: 'warm（暖炭灰）',
+      po_claude: 'claude（经典）',
+      po_autoSys: 'auto（跟随系统）',
+      po_dark: 'dark（深色）',
+      po_light: 'light（浅色）',
+      po_subtle: 'subtle（柔和）',
+      po_balanced: 'balanced（均衡）',
+      po_vivid: 'vivid（鲜明）',
+      po_sharp: 'sharp（直角）',
+      po_soft: 'soft（柔和圆角）',
+      po_follow: 'follow（跟随模型）',
+      po_cobalt: 'cobalt（钴蓝）',
+      po_iris: 'iris（鸢尾紫）',
+      po_amber: 'amber（琥珀金）',
+      po_mono: 'mono（单色）',
+      po_off: 'off（关闭）',
+      po_on: 'on（开启）',
+      po_auto: 'auto（自动）',
+      po_standard: 'standard（标准）',
+      po_ultra: 'ultra（极致流畅）',
+      po_perf: 'performance（省 GPU）',
+      po_quality: 'quality（高画质）',
+      po_medium: 'medium（中等）',
+      po_full: 'full（完整）',
+      po_compact: 'compact（紧凑）',
+      po_both: 'both（同时显示 5h 与周）',
+      po_hlStudio: 'studio（显示统计面板）',
+      po_hlClassic: 'classic（隐藏面板，精简主页）',
+      po_hlOff: 'off（完全关闭，使用原生主页）'
+    },
+    ja: {
+      studioTitle: 'Custom Theme Studio',
+      checkUpdates: 'アップデート確認',
+      updateNow: '今すぐ更新 ({from} → {to})',
+      updateAvailable: '新しいバージョンがあります！',
+      upToDate: '最新です ({commit})',
+      noMediaServer: 'メディアサーバー未接続',
+      checking: '確認中...',
+      checkErr: '更新確認エラー',
+      updating: '更新中...',
+      downloading: '最新版を取得中...',
+      updatedRebuild: '更新完了 ({commit})。Rust デーモン再ビルドには .\\scripts\\update-win.ps1 を実行してください。',
+      updatedReload: '更新完了 ({commit}) — 自動再読み込み中！',
+      updateFail: '更新に失敗しました',
+      tabWallpaper: '壁紙・透過',
+      tabChat: 'チャット＆ペット',
+      tabEffects: '起動＆音声',
+      tabPrism: 'Obsidian Prism',
+      tabSystem: 'システム',
+      wpCardTitle: '壁紙と透過設定',
+      wpCardDesc: '背景の暗さ、ガラスぼかし、比率、サイドバー/入力欄の不透明度を調整します。',
+      btnDefault: 'デフォルト',
+      wpEnable: '壁紙を有効化',
+      wpModeImage: '静止画',
+      wpModeVideo: 'ライブ動画',
+      wpUpload: '画像 / 動画を選択',
+      wpDim: '背景の暗さ (Dim)',
+      wpBlur: 'ガラスぼかし (Blur)',
+      wpSidebarOp: 'サイドバー不透明度',
+      wpComposerOp: '入力欄不透明度',
+      wpFitLabel: '背景フィット',
+      wpFitCover: '画面に合わせる（推奨）',
+      wpFitContain: '全体を表示（切り抜きなし）',
+      steamTitle: 'Steam Wallpaper Engine（直接再生）',
+      steamScanning: 'Workshop 431960 フォルダをスキャン中...',
+      steamRescan: '再スキャン',
+      steamNoServer: 'ローカルメディアサーバーが見つかりません。',
+      steamNotFound: 'Steam Wallpaper Engine (431960) フォルダが見つかりません。',
+      steamFound: '再生可能な Steam 動画を {n} 件検出',
+      steamFoundPkg: '（{sc} 件の .pkg シーン）',
+      steamNone: 'Workshop に .mp4/.webm 動画が見つかりません',
+      steamErr: 'Steam 壁紙リストの読み込みに失敗しました。',
+      steamActive: '使用中',
+      steamUse: '再生する',
+      steamWorkshopLabel: 'Workshop 動画 #{id}',
+      petsTitle: 'インタラクティブ・チャットペット',
+      petsDesc: 'Obsidian Prism オリジナルのドット絵ペット — クリックやドラッグ、入力・AI 応答に反応します。',
+      petsModeLabel: 'ペット表示モード',
+      petsQuadMinis: '4匹 + ミニカニ3匹（フル）',
+      petsQuad: '4匹（Clawd, Cat, Dragon, Whale）',
+      petsMinis: 'ミニカニ3匹',
+      petsCrab: 'クラシックカニ1匹',
+      petsOff: 'ペットをオフ',
+      petsPrismNote: 'Obsidian Prism がペットを管理中です（上の変更は Prism に直接同期されます）。',
+      petsJumpPrism: 'Prism タブを開く',
+      ledTitle: '入力欄 LED ボーダー',
+      ledDesc: 'チャット入力欄の周囲を滑らかに回る GPU コンポジット LED ライン。',
+      ledModeLabel: 'LED モード',
+      ledPerimeter: '入力欄全周 LED',
+      ledOff: 'LED をオフ',
+      ledColorLabel: 'LED カラー',
+      ledPrism: 'Prism RGB（レインボー）',
+      ledTheme: 'テーマカラーに連動',
+      composerTitle: '入力欄スタイル',
+      composerDesc: 'ショートカットや添付機能に影響せず入力欄の枠をカスタマイズします。',
+      composerPlaceholder: '何でも質問してください、@ でメンション...',
+      composerSend: '送信 →',
+      bubbleTitle: 'ユーザーチャット吹き出し',
+      bubbleDesc: '壁紙とは独立して吹き出しの枠と装飾を組み合わせられます。',
+      avatarTitle: 'チャットアバター（ユーザー & AI）',
+      avatarDesc: 'メッセージ横に表示されるアイコン（WebP に自動圧縮）。',
+      avatarUser: 'ユーザー',
+      avatarAgent: 'AI',
+      avatarOff: 'オフ',
+      avatarSize: 'サイズ',
+      avatarRadius: '角丸',
+      fxTitle: '起動 & 背景エフェクト',
+      fxDesc: '起動イントロ、スケッチ描画エフェクト、挨拶文、タスク完了音声を設定します。',
+      fxReplayIntro: 'イントロ再生',
+      fxReplayReveal: '描画再生',
+      fxBootIntro: '起動イントロを有効化',
+      fxBootVoice: '起動ボイス (Tawa Voice)',
+      fxSketch: 'スケッチ → カラー表示',
+      fxGreeting: 'カスタム挨拶',
+      fxTaskVoice: 'タスク完了ボイス',
+      vgTitle: 'ボイス & 挨拶設定',
+      vgDesc: 'タスク完了時の効果音と新規チャット画面の挨拶文を管理します。',
+      tvTitle: 'タスク完了ボイス（ランダム）',
+      tvTestTitle: 'ランダム試聴',
+      tvTestBtn: '🎲 試聴',
+      tvAddBtn: 'ボイス追加',
+      tvVol: '音量',
+      tvNote: 'タスク完了時のみ Audio を生成し即破棄します（待機時 0 MB RAM）。',
+      tvEmpty: 'ボイスがありません。「ボイス追加」から .mp3/.wav/.ogg/.m4a を追加できます。',
+      tvPlayTitle: '再生',
+      tvDelTitle: '削除',
+      tvUploading: '{n} 件のボイスを読み込み中...',
+      tvAdded: '{n} 件追加しました（合計 {total} 件）！',
+      grTitle: 'カスタム挨拶（1行に1メッセージ）',
+      grPlaceholder: 'オリジナルの挨拶文を入力してください（1行につき1つ）...',
+      grClear: 'すべて削除',
+      grSave: '挨拶を保存',
+      grSaved: '保存しました（{n} 行）',
+      grClearedCustom: 'カスタム挨拶を削除しました',
+      grClearedList: '挨拶リストを空にしました',
+      delVideo: 'ライブラリから動画を削除しました！',
+      delAudio: 'リストからボイスを削除しました！',
+      delImage: 'ライブラリから画像を削除しました！',
+      delBtnTitle: 'ライブラリから削除',
+      savedVidLabel: '保存済み動画',
+      savedImgLabel: '保存済み画像',
+      badgeImg: '画像',
+      badgeVid: '動画',
+      presetsVideoTitle: 'テーマプリセット — ライブ動画 ({n})',
+      presetsImageTitle: 'テーマプリセット — 静止画 ({n})',
+      presetsVideoDesc: 'デフォルトのライブ壁紙と保存済みの動画一覧です。',
+      presetsImageDesc: 'デフォルトの静止画プリセットと保存済みの画像一覧です。',
+      presetsOff: 'オフにする',
+      presetsOn: 'オフ中 · 有効化',
+      prismTitle: 'Obsidian Prism スイート (All-in-One)',
+      prismDesc: 'Obsidian Prism v1.0.9 の各機能をここから直接オン/オフできます。',
+      prismChecking: '確認中...',
+      prismNoDaemon: 'デーモンに接続できません',
+      prismNoStatus: '状態を取得できません',
+      prismNotBundled: '未同梱',
+      prismStopped: '停止中',
+      prismNoNode: 'Node.js がありません',
+      prismRunning: '稼働中 (PID {pid})',
+      prismEnable: 'Obsidian Prism を有効化',
+      prismDisable: 'Obsidian Prism を無効化',
+      prismRestart: '再起動',
+      prismReset: 'デフォルトに戻す',
+      prismSaving: '保存して適用中...',
+      prismSaved: '保存しました！Obsidian Prism が自動更新します。',
+      prismErrCfg: 'Prism 設定の更新に失敗',
+      prismErrConn: 'デーモン接続エラー',
+      prismActionBusy: '{label} 実行中...',
+      prismActionDone: '完了: {label}',
+      prismActionErr: '{label} エラー',
+      prismMetricsTitle: 'ステータスバー表示項目',
+      prismMetricsDesc: 'クリックで表示項目（5h、tok/s、Cache、Context % など）を切替。最低1つ維持。',
+      prismMetricsMinOne: '少なくとも 1 つの指標を残してください。',
+      sysBackupTitle: 'JSON バックアップ & 復元',
+      sysBackupDesc: '現在の設定をクリップボードへコピー、または JSON を貼り付けて復元します。',
+      sysExport: 'JSON エクスポート',
+      sysCopied: 'コピー完了 ✓',
+      sysApply: 'JSON を適用',
+      sysInvalidJson: '無効な JSON: ',
+      sysResetTitle: '初期設定に戻す',
+      sysResetDesc: 'Custom Theme のすべての見た目設定を初期状態に戻します。',
+      sysResetBtn: 'すべてリセット',
+      pg1Title: '1. 外観とカラー',
+      pg1Desc: '背景パレット、角丸、入力欄・サイドバーの装飾を調整します。',
+      pg2Title: '2. モーション & エフェクト',
+      pg2Desc: 'スプリング物理、滑らかカーソル、波紋エフェクト。',
+      pg3Title: '3. ペット & マスコット',
+      pg3Desc: '入力欄上のピクセルペットを管理します。',
+      pg4Title: '4. テレメトリ & 推論強度',
+      pg4Desc: '512K コンテキストボトル、推論スライダー、各種指標。',
+      pg5Title: '5. コンテキスト保護 & 下書き',
+      pg5Desc: '自動圧縮シールドと未送信下書きの保護。',
+      pg6Title: '6. ワークベンチ & ユーティリティ',
+      pg6Desc: '右パネルビューア、インライン差分、右クリックメニュー、最適化。',
+      pk_palette: '背景パレット',
+      pk_themeOverride: 'ライト / ダーク',
+      pk_darkAura: 'ダークオーラ強度',
+      pk_cornerStyle: '角丸スタイル',
+      pk_accentTone: 'アクセントカラー',
+      pk_composerRestyle: '入力欄を装飾',
+      pk_sidebarRestyle: 'サイドバーを装飾',
+      pk_motionLevel: 'モーションレベル',
+      pk_performanceMode: 'パフォーマンスモード',
+      pk_convRipple: '会話波紋エフェクト',
+      pk_smoothCaret: '滑らか入力カーソル',
+      pk_homeRipple: 'ホーム波紋',
+      pk_homeGlow: 'ホームアンビエント光',
+      pk_mascot: 'マスコットモード',
+      pk_homeLayout: 'ホーム統計パネル (Overview/Quotas)',
+      pk_telemetryModule: 'テレメトリ & クォータ表示',
+      pk_telemetryQuotaMode: 'クォータ表示モード',
+      pk_effortSliderModule: '推論強度スライダー',
+      pk_telemetrySpeedCard: '速度フローティングカード',
+      pk_contextGuard: 'コンテキスト保護 (/compact)',
+      pk_composerDrafts: '入力下書きを保存',
+      pk_omniModule: 'Omni ファイルビューア',
+      pk_inlineDiff: 'インライン Diff プレビュー',
+      pk_contextMenu: '右クリックメニュー (/btw 等)',
+      pk_storageGuard: 'メモリ & DB ガード',
+      pk_hostPerf: 'ホスト高速化',
+      pk_strictInputFocus: '入力フォーカス保護',
+      pk_batterySaver: '省電力モード',
+      pm_auto: 'スマートクォータ',
+      pm_five: '5時間クォータ',
+      pm_week: '週間クォータ',
+      pm_speed: '速度 tok/s',
+      pm_ttft: '初回トークン TTFT',
+      pm_cache: 'キャッシュ %',
+      pm_tokens: 'トークン数',
+      pm_context: 'コンテキスト %',
+      po_host: 'host (Custom Theme の壁紙を維持)',
+      po_obsidian: 'obsidian (Prism ダーク)',
+      po_warm: 'warm (ウォームチャコール)',
+      po_claude: 'claude (クラシック)',
+      po_autoSys: 'auto (システムに従う)',
+      po_dark: 'dark (ダーク)',
+      po_light: 'light (ライト)',
+      po_subtle: 'subtle (控えめ)',
+      po_balanced: 'balanced (バランス)',
+      po_vivid: 'vivid (鮮やか)',
+      po_sharp: 'sharp (シャープ)',
+      po_soft: 'soft (ソフト)',
+      po_follow: 'follow (モデルに連動)',
+      po_cobalt: 'cobalt (コバルトブルー)',
+      po_iris: 'iris (アイリスパープル)',
+      po_amber: 'amber (アンバーゴールド)',
+      po_mono: 'mono (モノクロ)',
+      po_off: 'off (オフ)',
+      po_on: 'on (オン)',
+      po_auto: 'auto (自動)',
+      po_standard: 'standard (標準)',
+      po_ultra: 'ultra (最高滑らか)',
+      po_perf: 'performance (GPU 節約)',
+      po_quality: 'quality (高画質)',
+      po_medium: 'medium (中)',
+      po_full: 'full (フル)',
+      po_compact: 'compact (コンパクト)',
+      po_both: 'both (5h と週間を両方表示)',
+      po_hlStudio: 'studio (統計パネル表示)',
+      po_hlClassic: 'classic (パネル非表示・簡潔)',
+      po_hlOff: 'off (完全オフ・純正ホーム)'
+    }
+  };
+
+  function getUiLang() {
+    const l = getState().uiLang;
+    return STUDIO_I18N[l] ? l : 'en';
+  }
+  function t(key, vars) {
+    const lang = getUiLang();
+    let str = (STUDIO_I18N[lang] && STUDIO_I18N[lang][key] !== undefined)
+      ? STUDIO_I18N[lang][key]
+      : (STUDIO_I18N.en[key] !== undefined ? STUDIO_I18N.en[key] : key);
+    if (vars && typeof vars === 'object') {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+      }
+    }
+    return str;
+  }
   function compressAvatarFile(file, callback) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -104,12 +1049,18 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         <div id="agy-custom-theme-modal-dialog" style="background: rgba(16, 12, 11, 0.97); border: 1.2px solid rgba(212, 148, 106, 0.35); border-radius: 18px; width: 100%; max-width: 900px; height: 86vh; max-height: 860px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9), 0 0 32px rgba(224, 142, 85, 0.25); font-family: system-ui, -apple-system, sans-serif;">
           <div id="agy-custom-theme-modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 18px 26px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(22, 16, 14, 0.85);">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 17px; font-weight: 600; color: #f4f4f5; letter-spacing: -0.2px;">Custom Theme Studio</span>
+              <span style="font-size: 17px; font-weight: 600; color: #f4f4f5; letter-spacing: -0.2px;">${t('studioTitle')}</span>
               <span id="agy-custom-theme-badge" style="font-size: 11.5px; padding: 2.5px 9px; border-radius: 9999px; background: rgba(224, 142, 85, 0.2); color: #e08e55; font-weight: 500; border: 1px solid rgba(224, 142, 85, 0.3);">${THEME_KEYS.length} Preset${THEME_KEYS.length > 1 ? 's' : ''}</span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <span id="agy-update-status" style="font-size: 11.5px; color: #a1a1aa; white-space: nowrap;"></span>
-              <button id="agy-update-btn" type="button" style="padding: 5px 11px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;">Kiểm tra cập nhật</button>
+              <button id="agy-update-btn" type="button" style="padding: 5px 11px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;">${t('checkUpdates')}</button>
+              <select id="agy-lang-select" aria-label="Language" style="padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; cursor: pointer;">
+                <option value="en" style="background:#18181b;color:#f4f4f5;">English</option>
+                <option value="vi" style="background:#18181b;color:#f4f4f5;">Tiếng Việt</option>
+                <option value="zh-CN" style="background:#18181b;color:#f4f4f5;">中文</option>
+                <option value="ja" style="background:#18181b;color:#f4f4f5;">日本語</option>
+              </select>
               <button id="agy-theme-modal-close-btn" type="button" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #d4d4d8; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;">✕</button>
             </div>
           </div>
@@ -121,13 +1072,37 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
 
       const updBtn = backdrop.querySelector('#agy-update-btn');
       const updStatus = backdrop.querySelector('#agy-update-status');
+      const langSel = backdrop.querySelector('#agy-lang-select');
       const getMediaBase = () => (window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '');
+      if (langSel) {
+        langSel.value = getUiLang();
+        langSel.addEventListener('change', (e) => {
+          const nextLang = e.target.value;
+          applyTheme({ uiLang: nextLang });
+          const base = getMediaBase();
+          if (base && window.__AGY_PRISM_AVAILABLE__ && window.__AGY_PRISM_ENABLED__) {
+            fetch(`${base}/prism_config`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ language: nextLang === 'vi' ? 'en' : nextLang })
+            }).catch(() => {});
+          }
+          if (window.__AGY_UPD_CACHE__?.data) {
+            paintUpdateState(window.__AGY_UPD_CACHE__.data);
+          } else if (updBtn) {
+            updBtn.textContent = t('checkUpdates');
+            if (updStatus) updStatus.textContent = '';
+          }
+          const bodyEl = backdrop.querySelector('#agy-theme-modal-body');
+          if (bodyEl) renderThemePanels(bodyEl);
+        });
+      }
       const paintUpdateState = (data, fromError = false) => {
         if (!updBtn || !updStatus) return;
         updBtn.disabled = false;
         if (fromError || !data || !data.ok) {
           updBtn.dataset.mode = 'check';
-          updBtn.textContent = 'Kiểm tra cập nhật';
+          updBtn.textContent = t('checkUpdates');
           updBtn.style.background = 'rgba(255,255,255,0.08)';
           updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
           updBtn.style.color = '#e4e4e7';
@@ -136,24 +1111,24 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         }
         if (data.updateAvailable) {
           updBtn.dataset.mode = 'apply';
-          updBtn.textContent = `Cập nhật ngay (${data.localCommit} → ${data.remoteCommit})`;
+          updBtn.textContent = t('updateNow', { from: data.localCommit, to: data.remoteCommit });
           updBtn.style.background = 'rgba(34, 197, 94, 0.18)';
           updBtn.style.borderColor = 'rgba(74, 222, 128, 0.45)';
           updBtn.style.color = '#86efac';
-          updStatus.textContent = 'Có bản mới!';
+          updStatus.textContent = t('updateAvailable');
         } else {
           updBtn.dataset.mode = 'check';
-          updBtn.textContent = 'Kiểm tra cập nhật';
+          updBtn.textContent = t('checkUpdates');
           updBtn.style.background = 'rgba(255,255,255,0.08)';
           updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
           updBtn.style.color = '#e4e4e7';
-          updStatus.textContent = `Đã mới nhất (${data.localCommit})`;
+          updStatus.textContent = t('upToDate', { commit: data.localCommit });
         }
       };
       const checkForUpdates = async (silent = false) => {
         const base = getMediaBase();
         if (!base) {
-          if (!silent && updStatus) updStatus.textContent = 'Không tìm thấy Media Server';
+          if (!silent && updStatus) updStatus.textContent = t('noMediaServer');
           return;
         }
         const now = Date.now();
@@ -163,7 +1138,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         }
         if (!silent && updStatus && updBtn) {
           updBtn.disabled = true;
-          updStatus.textContent = 'Đang kiểm tra...';
+          updStatus.textContent = t('checking');
         }
         try {
           const resp = await fetch(`${base}/update_check`);
@@ -175,7 +1150,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             paintUpdateState(data, true);
           }
         } catch (err) {
-          if (!silent) paintUpdateState({ error: 'Lỗi kiểm tra cập nhật' }, true);
+          if (!silent) paintUpdateState({ error: t('checkErr') }, true);
         } finally {
           if (updBtn) updBtn.disabled = false;
         }
@@ -184,21 +1159,21 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         const base = getMediaBase();
         if (!base || !updBtn || !updStatus) return;
         updBtn.disabled = true;
-        updBtn.textContent = 'Đang cập nhật...';
-        updStatus.textContent = 'Đang tải bản mới...';
+        updBtn.textContent = t('updating');
+        updStatus.textContent = t('downloading');
         try {
           const resp = await fetch(`${base}/update_apply`, { method: 'POST' });
           const data = await resp.json();
           if (data && data.ok) {
             window.__AGY_UPD_CACHE__ = null;
             updBtn.dataset.mode = 'check';
-            updBtn.textContent = 'Kiểm tra cập nhật';
+            updBtn.textContent = t('checkUpdates');
             updBtn.style.background = 'rgba(255,255,255,0.08)';
             updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
             updBtn.style.color = '#e4e4e7';
             updStatus.textContent = data.needsRebuild
-              ? `Đã cập nhật (${data.toCommit}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.`
-              : `Đã cập nhật (${data.toCommit}) — đang tự tải lại!`;
+              ? t('updatedRebuild', { commit: data.toCommit })
+              : t('updatedReload', { commit: data.toCommit });
             if (!data.needsRebuild && data.updated) {
               setTimeout(() => {
                 const bd = document.getElementById('agy-custom-theme-modal-backdrop');
@@ -209,7 +1184,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             paintUpdateState(data, true);
           }
         } catch (err) {
-          paintUpdateState({ error: 'Cập nhật thất bại' }, true);
+          paintUpdateState({ error: t('updateFail') }, true);
         } finally {
           if (updBtn) updBtn.disabled = false;
         }
@@ -275,11 +1250,11 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     const effAgentAv = st.agentAvatar === 'none' ? '' : (st.agentAvatar || mainTheme.agentAvatar || '');
 
     const TABS = [
-      { id: 'wallpaper', label: 'Hình nền' },
-      { id: 'chat', label: 'Khung chat & Pet' },
-      { id: 'effects', label: 'Intro & Voice' },
-      { id: 'prism', label: 'Obsidian Prism' },
-      { id: 'system', label: 'Hệ thống' }
+      { id: 'wallpaper', label: t('tabWallpaper') },
+      { id: 'chat', label: t('tabChat') },
+      { id: 'effects', label: t('tabEffects') },
+      { id: 'prism', label: t('tabPrism') },
+      { id: 'system', label: t('tabSystem') }
     ];
     let activeTab = TABS.some((t) => t.id === window.__AGY_STUDIO_TAB__) ? window.__AGY_STUDIO_TAB__ : 'wallpaper';
     window.__AGY_STUDIO_TAB__ = activeTab;
@@ -300,48 +1275,48 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Điều khiển Hình nền &amp; Độ trong suốt</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Cân chỉnh độ tối, độ mờ kính, tỉ lệ khung và độ đục cho Sidebar / Khung chat.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('wpCardTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('wpCardDesc')}</div>
               </div>
-              <button id="agy-default-wp-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+              <button id="agy-default-wp-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #d4d4d8; cursor: pointer; padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.22);">
                 <input id="agy-wp-toggle" type="checkbox" ${st.wpEnabled ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Bật hình nền
+                ${t('wpEnable')}
               </label>
               <div style="display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid ${mainTheme.borderColor}; background: rgba(0,0,0,0.28);">
-                <button id="agy-mode-image" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; background: ${st.wpMode === 'image' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'image' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'image' ? '600' : '400'};">Ảnh tĩnh</button>
-                <button id="agy-mode-video" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; border-left: 1px solid ${mainTheme.borderColor}; background: ${st.wpMode === 'video' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'video' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'video' ? '600' : '400'};">Video động</button>
+                <button id="agy-mode-image" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; background: ${st.wpMode === 'image' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'image' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'image' ? '600' : '400'};">${t('wpModeImage')}</button>
+                <button id="agy-mode-video" type="button" style="padding: 5px 11px; font-size: 12px; cursor: pointer; border: none; border-left: 1px solid ${mainTheme.borderColor}; background: ${st.wpMode === 'video' ? 'rgba(255,255,255,0.18)' : 'transparent'}; color: ${st.wpMode === 'video' ? '#ffffff' : '#a1a1aa'}; font-weight: ${st.wpMode === 'video' ? '600' : '400'};">${t('wpModeVideo')}</button>
               </div>
               <label style="padding: 5px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                Chọn Ảnh / Video
+                ${t('wpUpload')}
                 <input id="agy-wp-upload" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/*" style="display: none;" />
               </label>
               <span id="agy-upload-status" style="font-size: 11.5px; color: #93c5fd;"></span>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
               <label style="${sliderItemStyle}">
-                <div style="display: flex; justify-content: space-between;"><span>Độ tối nền (Dim)</span><span id="agy-dim-val" style="color: #a1a1aa;">${st.dimming}%</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>${t('wpDim')}</span><span id="agy-dim-val" style="color: #a1a1aa;">${st.dimming}%</span></div>
                 <input id="agy-dim-slider" type="range" min="0" max="92" value="${st.dimming}" style="width: 100%; cursor: pointer; accent-color: #ffffff; height: 5px;" />
               </label>
               <label style="${sliderItemStyle}">
-                <div style="display: flex; justify-content: space-between;"><span>Độ mờ kính (Blur)</span><span id="agy-blur-val" style="color: #a1a1aa;">${st.glassBlur}px</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>${t('wpBlur')}</span><span id="agy-blur-val" style="color: #a1a1aa;">${st.glassBlur}px</span></div>
                 <input id="agy-blur-slider" type="range" min="0" max="16" value="${st.glassBlur}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
               </label>
               <label style="${sliderItemStyle}">
-                <div style="display: flex; justify-content: space-between;"><span>Độ đục Sidebar</span><span id="agy-sidebar-opacity-val" style="color: #a1a1aa;">${st.sidebarOpacity}%</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>${t('wpSidebarOp')}</span><span id="agy-sidebar-opacity-val" style="color: #a1a1aa;">${st.sidebarOpacity}%</span></div>
                 <input id="agy-sidebar-opacity-slider" type="range" min="0" max="100" value="${st.sidebarOpacity}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
               </label>
               <label style="${sliderItemStyle}">
-                <div style="display: flex; justify-content: space-between;"><span>Độ đục Khung chat</span><span id="agy-composer-opacity-val" style="color: #a1a1aa;">${st.composerOpacity}%</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>${t('wpComposerOp')}</span><span id="agy-composer-opacity-val" style="color: #a1a1aa;">${st.composerOpacity}%</span></div>
                 <input id="agy-composer-opacity-slider" type="range" min="0" max="100" value="${st.composerOpacity}" style="width: 100%; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
               </label>
               <label style="${sliderItemStyle}">
-                <span>Canh tỉ lệ nền</span>
+                <span>${t('wpFitLabel')}</span>
                 <select id="agy-wp-fit" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                  <option value="cover" ${st.wpFit === 'cover' ? 'selected' : ''}>Phủ kín &amp; căn giữa (Khuyên dùng)</option>
-                  <option value="contain" ${st.wpFit === 'contain' ? 'selected' : ''}>Hiện trọn khung (không cắt viền)</option>
+                  <option value="cover" ${st.wpFit === 'cover' ? 'selected' : ''}>${t('wpFitCover')}</option>
+                  <option value="contain" ${st.wpFit === 'contain' ? 'selected' : ''}>${t('wpFitContain')}</option>
                 </select>
               </label>
             </div>
@@ -350,10 +1325,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div id="agy-steam-wp-section" style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Steam Wallpaper Engine (Trực tiếp)</div>
-                <div id="agy-steam-wp-subtitle" style="font-size: 12px; color: #a1a1aa;">Đang quét thư mục Workshop 431960 trên máy...</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('steamTitle')}</div>
+                <div id="agy-steam-wp-subtitle" style="font-size: 12px; color: #a1a1aa;">${t('steamScanning')}</div>
               </div>
-              <button id="agy-steam-rescan-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Quét lại</button>
+              <button id="agy-steam-rescan-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('steamRescan')}</button>
             </div>
             <div id="agy-steam-wp-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;"></div>
           </div>
@@ -365,48 +1340,48 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Pet tương tác trên thanh chat</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Bộ Pet gốc từ Obsidian Prism — click chọc, kéo thả, chồng lên nhau và phản ứng khi bạn gõ / AI chạy.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('petsTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('petsDesc')}</div>
               </div>
-              <button id="agy-default-pets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+              <button id="agy-default-pets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
             </div>
             <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8; max-width: 360px;">
-              Chế độ hiển thị Pet
+              ${t('petsModeLabel')}
               <select id="agy-pets-mode" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                <option value="quad-minis" ${st.petsMode === 'quad-minis' ? 'selected' : ''}>4 Pet + 3 Cua mini (Đầy đủ)</option>
-                <option value="quad" ${st.petsMode === 'quad' ? 'selected' : ''}>4 Pet (Clawd, Cat, Dragon, Whale)</option>
-                <option value="minis" ${st.petsMode === 'minis' ? 'selected' : ''}>3 Cua mini</option>
-                <option value="crab" ${st.petsMode === 'crab' ? 'selected' : ''}>1 Cua cổ điển</option>
-                <option value="off" ${st.petsMode === 'off' ? 'selected' : ''}>Tắt Pet</option>
+                <option value="quad-minis" ${st.petsMode === 'quad-minis' ? 'selected' : ''}>${t('petsQuadMinis')}</option>
+                <option value="quad" ${st.petsMode === 'quad' ? 'selected' : ''}>${t('petsQuad')}</option>
+                <option value="minis" ${st.petsMode === 'minis' ? 'selected' : ''}>${t('petsMinis')}</option>
+                <option value="crab" ${st.petsMode === 'crab' ? 'selected' : ''}>${t('petsCrab')}</option>
+                <option value="off" ${st.petsMode === 'off' ? 'selected' : ''}>${t('petsOff')}</option>
               </select>
             </label>
             <div id="agy-pets-prism-note" style="display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(129, 140, 248, 0.35); background: rgba(99, 102, 241, 0.12); font-size: 11.5px; color: #c7d2fe;">
-              <span>Obsidian Prism đang bật và tự quản lý Mascot (thay đổi ở trên sẽ đồng bộ trực tiếp sang Prism).</span>
-              <button type="button" id="agy-jump-prism-tab" style="padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.22); color: #e0e7ff; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mở tab Prism</button>
+              <span>${t('petsPrismNote')}</span>
+              <button type="button" id="agy-jump-prism-tab" style="padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(129, 140, 248, 0.45); background: rgba(99, 102, 241, 0.22); color: #e0e7ff; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('petsJumpPrism')}</button>
             </div>
           </div>
 
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Viền LED Thanh chat</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Dải LED chạy mượt quanh toàn bộ khung nhập chat (thuần GPU compositor).</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('ledTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('ledDesc')}</div>
               </div>
-              <button id="agy-default-led-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+              <button id="agy-default-led-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
               <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8;">
-                Chế độ viền LED
+                ${t('ledModeLabel')}
                 <select id="agy-composer-led-mode" style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                  <option value="perimeter" ${st.composerLedMode === 'perimeter' ? 'selected' : ''}>Chạy LED toàn thanh chat</option>
-                  <option value="off" ${st.composerLedMode === 'off' ? 'selected' : ''}>Tắt viền LED</option>
+                  <option value="perimeter" ${st.composerLedMode === 'perimeter' ? 'selected' : ''}>${t('ledPerimeter')}</option>
+                  <option value="off" ${st.composerLedMode === 'off' ? 'selected' : ''}>${t('ledOff')}</option>
                 </select>
               </label>
               <label id="agy-composer-led-color-wrap" style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d4d4d8; opacity: ${st.composerLedMode === 'perimeter' ? '1' : '0.45'};">
-                Màu sắc LED
+                ${t('ledColorLabel')}
                 <select id="agy-composer-led-color" ${st.composerLedMode === 'perimeter' ? '' : 'disabled'} style="background: rgba(0,0,0,0.45); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 6px 8px; font-size: 12px; cursor: pointer;">
-                  <option value="prism" ${st.composerLedColor === 'prism' ? 'selected' : ''}>Prism RGB (Đa sắc)</option>
-                  <option value="theme" ${st.composerLedColor === 'theme' ? 'selected' : ''}>Theo màu Theme</option>
+                  <option value="prism" ${st.composerLedColor === 'prism' ? 'selected' : ''}>${t('ledPrism')}</option>
+                  <option value="theme" ${st.composerLedColor === 'theme' ? 'selected' : ''}>${t('ledTheme')}</option>
                 </select>
               </label>
             </div>
@@ -415,10 +1390,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">Composer Style</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Customize the chat input frame without affecting keyboard shortcuts or attachments.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">${t('composerTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('composerDesc')}</div>
               </div>
-              <button id="agy-default-composer-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+              <button id="agy-default-composer-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
             </div>
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
               ${Object.entries(INPUT_STYLES).map(([key, item]) => {
@@ -435,8 +1410,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
                     <div class="agy-input-preview-outer" style="position: relative; margin-top: 8px; padding: 1.5px; border-radius: 10px; background: ${key === 'double_gold' ? 'linear-gradient(135deg, #f59e0b, #fbbf24)' : activeBubbleTh.frameBg};">
                       <div class="agy-input-preview-sticker" style="position: absolute; ${previewStickerStyle} background-image: url('${activeBubbleTh.sticker || ''}'); background-size: contain; background-repeat: no-repeat; display: ${key !== 'minimal' && activeBubbleTh.sticker ? 'block' : 'none'}; pointer-events: none;"></div>
                       <div class="agy-input-preview-inner" style="background: ${previewInnerBg}; border-radius: 9px; padding: 8px 12px; font-size: 12px; color: #a1a1aa; display: flex; justify-content: space-between; align-items: center;">
-                        <span>Ask anything, @ to mention...</span>
-                        <span class="agy-input-preview-turbo" style="color: ${activeBubbleTh.primary}; font-size: 11px;">Send →</span>
+                        <span>${t('composerPlaceholder')}</span>
+                        <span class="agy-input-preview-turbo" style="color: ${activeBubbleTh.primary}; font-size: 11px;">${t('composerSend')}</span>
                       </div>
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -455,10 +1430,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">User Chat Bubble</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Mix and match bubble frame & ornament independently from the active wallpaper.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #ffffff; margin-bottom: 2px;">${t('bubbleTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('bubbleDesc')}</div>
               </div>
-              <button id="agy-default-bubble-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+              <button id="agy-default-bubble-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
             </div>
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
               ${THEME_KEYS.map(name => {
@@ -490,37 +1465,37 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Chat Avatars (User &amp; AI Agent)</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Profile badges rendered beside chat messages (auto-compressed WebP).</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('avatarTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('avatarDesc')}</div>
               </div>
               <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <div id="agy-user-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.primary}; background: rgba(255,255,255,0.06) ${effUserAv ? `url('${effUserAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effUserAv ? '' : 'U'}</div>
                   <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                    User
+                    ${t('avatarUser')}
                     <input id="agy-user-av-upload" type="file" accept="image/*" style="display: none;" />
                   </label>
-                  <button id="agy-user-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+                  <button id="agy-user-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">${t('avatarOff')}</button>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <div id="agy-agent-av-preview" style="width: 30px; height: 30px; border-radius: ${st.avatarRadius}%; border: 1.5px solid ${mainTheme.secondary || mainTheme.primary}; background: rgba(255,255,255,0.06) ${effAgentAv ? `url('${effAgentAv}') center/cover no-repeat` : ''}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa;">${effAgentAv ? '' : 'AI'}</div>
                   <label style="padding: 4px 10px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
-                    Agent
+                    ${t('avatarAgent')}
                     <input id="agy-agent-av-upload" type="file" accept="image/*" style="display: none;" />
                   </label>
-                  <button id="agy-agent-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">Off</button>
+                  <button id="agy-agent-av-clear" type="button" style="padding: 4px 8px; border-radius: 7px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.14); color: #a1a1aa; font-size: 11.5px; cursor: pointer;">${t('avatarOff')}</button>
                 </div>
-                <button id="agy-default-avatar-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Mặc định</button>
+                <button id="agy-default-avatar-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">${t('btnDefault')}</button>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
               <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
-                Size
+                ${t('avatarSize')}
                 <input id="agy-av-size" type="range" min="22" max="52" value="${st.avatarSize}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
                 <span id="agy-av-size-val" style="min-width: 34px;">${st.avatarSize}px</span>
               </label>
               <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #a1a1aa;">
-                Corner Radius
+                ${t('avatarRadius')}
                 <input id="agy-av-rad" type="range" min="0" max="50" value="${st.avatarRadius}" style="width: 100px; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
                 <span id="agy-av-rad-val" style="min-width: 34px;">${st.avatarRadius}%</span>
               </label>
@@ -532,73 +1507,73 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Khởi động &amp; Hiệu ứng nền</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Tùy chỉnh màn hình Intro, hiệu ứng vẽ nền, câu chào và âm thanh báo xong task.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('fxTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('fxDesc')}</div>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <button id="agy-replay-boot-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Replay Intro</button>
-                <button id="agy-replay-reveal-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Replay Vẽ Nền</button>
-                <button id="agy-default-fx-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">Mặc định</button>
+                <button id="agy-replay-boot-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">${t('fxReplayIntro')}</button>
+                <button id="agy-replay-reveal-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid ${mainTheme.borderColor}; color: #e4e4e7; font-size: 11.5px; cursor: pointer;">${t('fxReplayReveal')}</button>
+                <button id="agy-default-fx-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">${t('btnDefault')}</button>
               </div>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px;">
               <label style="${toggleItemStyle}">
                 <input id="agy-boot-toggle" type="checkbox" ${st.bootIntro ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Bật Intro khởi động
+                ${t('fxBootIntro')}
               </label>
               <label id="agy-boot-voice-label" style="${toggleItemStyle} opacity: ${st.bootIntro ? '1' : '0.45'};">
                 <input id="agy-boot-voice-toggle" type="checkbox" ${st.bootVoice ? 'checked' : ''} ${st.bootIntro ? '' : 'disabled'} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Giọng nói Intro (Tawa Voice)
+                ${t('fxBootVoice')}
               </label>
               <label style="${toggleItemStyle}">
                 <input id="agy-sketch-toggle" type="checkbox" ${st.sketchReveal ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Vẽ nét → Loang màu
+                ${t('fxSketch')}
               </label>
               <label style="${toggleItemStyle}">
                 <input id="agy-greeting-toggle" type="checkbox" ${st.tawaGreeting ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Câu chào Custom
+                ${t('fxGreeting')}
               </label>
               <label style="${toggleItemStyle}">
                 <input id="agy-task-voice-toggle" type="checkbox" ${st.taskVoiceEnabled ? 'checked' : ''} style="accent-color: ${mainTheme.primary}; cursor: pointer;" />
-                Voice xong Task
+                ${t('fxTaskVoice')}
               </label>
             </div>
           </div>
 
           <div style="${cardStyle}">
             <div>
-              <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Tùy chỉnh Voice &amp; Câu chào</div>
-              <div style="font-size: 12px; color: #a1a1aa;">Quản lý danh sách file âm thanh báo xong task và câu chào trang New Conversation.</div>
+              <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('vgTitle')}</div>
+              <div style="font-size: 12px; color: #a1a1aa;">${t('vgDesc')}</div>
             </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
               <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Voice báo xong Task (Random)</span>
+                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">${t('tvTitle')}</span>
                   <div style="display: flex; align-items: center; gap: 6px;">
-                    <button id="agy-task-voice-test" type="button" title="Nghe thử ngẫu nhiên" style="padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">🎲 Test</button>
+                    <button id="agy-task-voice-test" type="button" title="${t('tvTestTitle')}" style="padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 11.5px; cursor: pointer;">${t('tvTestBtn')}</button>
                     <label style="padding: 4px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid ${mainTheme.borderColor}; color: #f4f4f5; font-size: 11.5px; cursor: pointer; white-space: nowrap;">
-                      Thêm Voice
+                      ${t('tvAddBtn')}
                       <input id="agy-task-voice-upload" type="file" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" style="display: none;" />
                     </label>
                   </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <span style="font-size: 11.5px; color: #a1a1aa;">Âm lượng</span>
+                  <span style="font-size: 11.5px; color: #a1a1aa;">${t('tvVol')}</span>
                   <input id="agy-task-voice-vol" type="range" min="0" max="100" value="${st.taskVoiceVol}" style="flex: 1; cursor: pointer; accent-color: ${mainTheme.primary}; height: 5px;" />
                   <span id="agy-task-voice-vol-val" style="min-width: 34px; text-align: right; font-size: 11.5px; color: #d4d4d8;">${st.taskVoiceVol}%</span>
                 </div>
                 <div id="agy-task-voice-list" style="display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto;"></div>
-                <div style="font-size: 11px; color: #71717a;">Chỉ tạo Audio khi tác vụ vừa xong rồi tự hủy (0 MB RAM khi rảnh).</div>
+                <div style="font-size: 11px; color: #71717a;">${t('tvNote')}</div>
               </div>
               <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">Câu chào Custom (mỗi dòng 1 câu)</span>
+                  <span style="font-size: 12.5px; font-weight: 600; color: #f4f4f5;">${t('grTitle')}</span>
                   <span id="agy-greeting-msg" style="font-size: 11px; color: #93c5fd;"></span>
                 </div>
-                <textarea id="agy-greeting-lines" rows="5" placeholder="Nhập câu chào riêng của bạn (mỗi dòng 1 câu)..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.38); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 7px 9px; font-size: 12px; resize: vertical; line-height: 1.45;">${escapeHtml((st.customGreetings || []).join('\n'))}</textarea>
+                <textarea id="agy-greeting-lines" rows="5" placeholder="${t('grPlaceholder')}" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.38); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 7px; padding: 7px 9px; font-size: 12px; resize: vertical; line-height: 1.45;">${escapeHtml((st.customGreetings || []).join('\n'))}</textarea>
                 <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                  <button id="agy-greeting-reset" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #d4d4d8; font-size: 11.5px; cursor: pointer;">Xóa hết</button>
-                  <button id="agy-greeting-save" type="button" style="padding: 4px 12px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 11.5px; border: none; cursor: pointer;">Lưu câu chào</button>
+                  <button id="agy-greeting-reset" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #d4d4d8; font-size: 11.5px; cursor: pointer;">${t('grClear')}</button>
+                  <button id="agy-greeting-save" type="button" style="padding: 4px 12px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 11.5px; border: none; cursor: pointer;">${t('grSave')}</button>
                 </div>
               </div>
             </div>
@@ -609,25 +1584,25 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Sao lưu &amp; Khôi phục JSON</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Xuất cấu hình hiện tại ra clipboard hoặc dán JSON để khôi phục nhanh.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('sysBackupTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('sysBackupDesc')}</div>
               </div>
-              <button id="agy-export-btn" type="button" style="padding: 5px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">Export JSON</button>
+              <button id="agy-export-btn" type="button" style="padding: 5px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">${t('sysExport')}</button>
             </div>
             <textarea id="agy-import-text" rows="5" placeholder='Paste exported theme config JSON here (e.g. {"themeName":"WLOP Cosmic","dimming":45,...})' style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); color: #f4f4f5; border: 1px solid ${mainTheme.borderColor}; border-radius: 8px; padding: 9px 11px; font-family: monospace; font-size: 12px; resize: vertical;"></textarea>
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px;">
               <span id="agy-import-msg" style="font-size: 12px; color: #fca5a5;"></span>
-              <button id="agy-import-apply" type="button" style="padding: 6px 14px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 12px; border: none; cursor: pointer;">Apply JSON</button>
+              <button id="agy-import-apply" type="button" style="padding: 6px 14px; border-radius: 7px; background: ${mainTheme.primary}; color: #090d16; font-weight: 600; font-size: 12px; border: none; cursor: pointer;">${t('sysApply')}</button>
             </div>
           </div>
 
           <div style="${cardStyle}">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
-                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">Khôi phục mặc định</div>
-                <div style="font-size: 12px; color: #a1a1aa;">Đưa toàn bộ cài đặt giao diện Custom Theme về trạng thái ban đầu.</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: #f4f4f5; margin-bottom: 2px;">${t('sysResetTitle')}</div>
+                <div style="font-size: 12px; color: #a1a1aa;">${t('sysResetDesc')}</div>
               </div>
-              <button id="agy-reset-btn" type="button" style="padding: 6px 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Reset All</button>
+              <button id="agy-reset-btn" type="button" style="padding: 6px 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">${t('sysResetBtn')}</button>
             </div>
           </div>
         </div>
@@ -637,15 +1612,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span style="font-size: 14.5px; font-weight: 600; color: #f4f4f5;">Obsidian Prism Suite (All-in-One)</span>
-                  <span id="agy-prism-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(255,255,255,0.08); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.14);">Đang kiểm tra...</span>
+                  <span style="font-size: 14.5px; font-weight: 600; color: #f4f4f5;">${t('prismTitle')}</span>
+                  <span id="agy-prism-status-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 9999px; background: rgba(255,255,255,0.08); color: #d4d4d8; border: 1px solid rgba(255,255,255,0.14);">${t('prismChecking')}</span>
                 </div>
-                <div style="font-size: 12px; color: #a1a1aa; margin-top: 3px;">Toàn bộ tính năng Obsidian Prism v1.0.9 được quản lý trực tiếp từ đây. Bạn có thể bật/tắt từng mục hoặc báo tôi xóa hẳn mục nào không dùng.</div>
+                <div style="font-size: 12px; color: #a1a1aa; margin-top: 3px;">${t('prismDesc')}</div>
               </div>
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <button id="agy-prism-toggle-btn" type="button" style="padding: 5px 11px; border-radius: 7px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Bật / Tắt Prism</button>
-                <button id="agy-prism-restart-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">Khởi động lại</button>
-                <button id="agy-prism-reset-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; font-size: 12px; cursor: pointer; white-space: nowrap;">Reset mặc định</button>
+                <button id="agy-prism-toggle-btn" type="button" style="padding: 5px 11px; border-radius: 7px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">${t('prismDisable')}</button>
+                <button id="agy-prism-restart-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 12px; cursor: pointer; white-space: nowrap;">${t('prismRestart')}</button>
+                <button id="agy-prism-reset-btn" type="button" style="padding: 5px 10px; border-radius: 7px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; font-size: 12px; cursor: pointer; white-space: nowrap;">${t('prismReset')}</button>
               </div>
             </div>
             <div id="agy-prism-msg" style="font-size: 11.5px; color: #93c5fd; min-height: 16px;"></div>
@@ -867,7 +1842,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               <span style="position: relative; z-index: 3; font-size: 12.5px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;">${escapeHtml(item.title)}</span>
             </div>
             <div style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 11.5px; color: #a1a1aa;">Video Workshop #${escapeHtml(item.id)}</span>
+              <span style="font-size: 11.5px; color: #a1a1aa;">${t('steamWorkshopLabel', { id: escapeHtml(item.id) })}</span>
               <div class="agy-card-check-slot">${isSel ? CHECK_SVG : ''}</div>
             </div>
           </div>
@@ -893,27 +1868,27 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       if (!steamSection || !steamSub) return;
       const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
       if (!base) {
-        steamSub.textContent = 'Không tìm thấy Media Server cục bộ.';
+        steamSub.textContent = t('steamNoServer');
         return;
       }
-      steamSub.textContent = 'Đang quét thư mục Steam Workshop 431960...';
+      steamSub.textContent = t('steamScanning');
       try {
         const resp = await fetch(`${base}/steam_wallpapers`);
         const info = await resp.json();
         if (!info || !info.ok || !info.found) {
           steamItemsCache = [];
-          steamSub.textContent = 'Chưa tìm thấy thư mục Steam Wallpaper Engine (431960) trên máy.';
+          steamSub.textContent = t('steamNotFound');
           renderSteamCards();
           return;
         }
         steamItemsCache = Array.isArray(info.videos) ? info.videos : [];
         const sc = Number(info.sceneCount || 0);
         steamSub.textContent = steamItemsCache.length > 0
-          ? `Tìm thấy ${steamItemsCache.length} video Steam sẵn sàng phát${sc > 0 ? ` (${sc} mục .pkg scene không hỗ trợ trực tiếp)` : ''}.`
-          : `Không có video .mp4/.webm nào trong Workshop${sc > 0 ? ` (${sc} mục là .pkg scene)` : ''}.`;
+          ? t('steamFound', { n: steamItemsCache.length }) + (sc > 0 ? t('steamFoundPkg', { sc }) : '') + '.'
+          : t('steamNone') + (sc > 0 ? t('steamFoundPkg', { sc }) : '') + '.';
         renderSteamCards();
       } catch (err) {
-        steamSub.textContent = 'Lỗi khi đọc danh sách Steam Wallpaper Engine.';
+        steamSub.textContent = t('steamErr');
       }
     }
     if (steamRescanBtn) {
@@ -1250,8 +2225,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         const json = JSON.stringify(getState(), null, 2);
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(json).then(() => {
-            exportBtn.textContent = 'Copied ✓';
-            setTimeout(() => { exportBtn.textContent = 'Export JSON'; }, 1500);
+            exportBtn.textContent = t('sysCopied');
+            setTimeout(() => { exportBtn.textContent = t('sysExport'); }, 1500);
           }).catch(() => {
             if (importText) {
               importText.value = json;
@@ -1272,14 +2247,16 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             throw new Error('Config must be a JSON object');
           }
           const allowed = {};
-          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'prismWpParallax', 'presetEnabled', 'hideBottomAura', 'composerLedMode', 'composerLedColor', 'petsMode', 'wpFit', 'sketchReveal', 'tawaGreeting'];
+          const keys = ['themeName', 'bubbleName', 'inputStyle', 'dimming', 'wpEnabled', 'wpMode', 'customWp', 'customVideo', 'savedImages', 'savedVideos', 'taskVoices', 'taskVoiceEnabled', 'taskVoiceVol', 'customGreetings', 'userAvatar', 'agentAvatar', 'glassBlur', 'sidebarOpacity', 'composerOpacity', 'avatarSize', 'avatarRadius', 'bootIntro', 'bootVoice', 'hidePrismButtons', 'prismWpFit', 'prismWpParallax', 'presetEnabled', 'hideBottomAura', 'composerLedMode', 'composerLedColor', 'petsMode', 'wpFit', 'uiLang', 'sketchReveal', 'tawaGreeting'];
           keys.forEach((k) => {
             if (parsed[k] !== undefined) allowed[k] = parsed[k];
           });
           applyTheme(allowed);
+          const langSelEl = document.getElementById('agy-lang-select');
+          if (langSelEl) langSelEl.value = getUiLang();
           renderThemePanels(container);
         } catch (err) {
-          if (importMsg) importMsg.textContent = 'Invalid JSON: ' + err.message;
+          if (importMsg) importMsg.textContent = t('sysInvalidJson') + err.message;
         }
       });
     }
@@ -1512,15 +2489,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       if (!taskVoiceListEl) return;
       const voices = getMediaLibrary('audio');
       if (voices.length === 0) {
-        taskVoiceListEl.innerHTML = `<div style="font-size: 11.5px; color: #71717a; padding: 6px 2px;">Chưa có file voice nào. Bấm "Thêm Voice" để nạp 1 hoặc nhiều file .mp3/.wav/.ogg/.m4a.</div>`;
+        taskVoiceListEl.innerHTML = `<div style="font-size: 11.5px; color: #71717a; padding: 6px 2px;">${t('tvEmpty')}</div>`;
         return;
       }
       taskVoiceListEl.innerHTML = voices.map((v, idx) => `
         <div style="display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03);">
           <span style="font-size: 10.5px; color: #93c5fd; min-width: 16px;">#${idx + 1}</span>
           <span style="flex: 1; font-size: 11.5px; color: #e4e4e7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(v.name)}">${escapeHtml(v.name)}</span>
-          <button type="button" class="agy-tv-play-btn" data-url="${escapeHtml(v.url)}" title="Nghe thử" style="padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 10.5px; cursor: pointer;">▶</button>
-          <button type="button" class="agy-tv-del-btn" data-url="${escapeHtml(v.url)}" title="Xóa voice" style="padding: 2px 6px; border-radius: 5px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.28); color: #fca5a5; font-size: 10.5px; cursor: pointer;">✕</button>
+          <button type="button" class="agy-tv-play-btn" data-url="${escapeHtml(v.url)}" title="${t('tvPlayTitle')}" style="padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e4e4e7; font-size: 10.5px; cursor: pointer;">▶</button>
+          <button type="button" class="agy-tv-del-btn" data-url="${escapeHtml(v.url)}" title="${t('tvDelTitle')}" style="padding: 2px 6px; border-radius: 5px; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.28); color: #fca5a5; font-size: 10.5px; cursor: pointer;">✕</button>
         </div>
       `).join('');
 
@@ -1559,7 +2536,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       taskVoiceUpload.addEventListener('change', async (e) => {
         const files = Array.from((e.target && e.target.files) || []);
         if (files.length === 0) return;
-        if (uploadStatus) uploadStatus.textContent = `Đang nạp ${files.length} voice...`;
+        if (uploadStatus) uploadStatus.textContent = t('tvUploading', { n: files.length });
         let nextVoices = getMediaLibrary('audio');
         for (const file of files) {
           const uploaded = await uploadMediaToServer(file, 'task_voice.mp3');
@@ -1580,7 +2557,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         taskVoiceUpload.value = '';
         applyTheme({ taskVoices: nextVoices, taskVoiceEnabled: true });
         if (taskVoiceToggle) taskVoiceToggle.checked = true;
-        if (uploadStatus) uploadStatus.textContent = `Đã thêm ${files.length} voice (${nextVoices.length} tổng)!`;
+        if (uploadStatus) uploadStatus.textContent = t('tvAdded', { n: files.length, total: nextVoices.length });
         renderTaskVoiceList();
       });
     }
@@ -1600,7 +2577,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         window.__AGY_GREETING_NEED_FRESH__ = true;
         syncEmptyGreeting();
         if (greetingMsgEl) {
-          greetingMsgEl.textContent = lines.length > 0 ? `Đã lưu (${lines.length} câu)` : 'Đã xóa câu chào custom';
+          greetingMsgEl.textContent = lines.length > 0 ? t('grSaved', { n: lines.length }) : t('grClearedCustom');
           setTimeout(() => { if (greetingMsgEl) greetingMsgEl.textContent = ''; }, 2000);
         }
       });
@@ -1612,7 +2589,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         window.__AGY_GREETING_NEED_FRESH__ = true;
         syncEmptyGreeting();
         if (greetingMsgEl) {
-          greetingMsgEl.textContent = 'Đã xóa danh sách câu chào';
+          greetingMsgEl.textContent = t('grClearedList');
           setTimeout(() => { if (greetingMsgEl) greetingMsgEl.textContent = ''; }, 2000);
         }
       });
@@ -1648,7 +2625,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       }
       applyTheme(patch);
       if (uploadStatus) {
-        uploadStatus.textContent = isVideo ? 'Đã xóa video khỏi thư viện!' : (isAudio ? 'Đã xóa voice khỏi danh sách!' : 'Đã xóa ảnh khỏi thư viện!');
+        uploadStatus.textContent = isVideo ? t('delVideo') : (isAudio ? t('delAudio') : t('delImage'));
       }
       if (isAudio) {
         renderTaskVoiceList();
@@ -1708,7 +2685,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           : isSameMediaUrl(curSt.customWp, item.url));
         const displayName = item.name || deriveMediaName(item.url, isVideoTab ? 'Saved Video' : 'Saved Image');
         const deleteBtnHtml = `
-          <button type="button" class="agy-saved-delete-btn" data-url="${escapeHtml(item.url)}" title="Xóa khỏi thư viện" style="position: absolute; top: 8px; right: 8px; z-index: 4; width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(10, 12, 18, 0.72); color: #fca5a5; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background-color 0.15s ease, border-color 0.15s ease;">
+          <button type="button" class="agy-saved-delete-btn" data-url="${escapeHtml(item.url)}" title="${t('delBtnTitle')}" style="position: absolute; top: 8px; right: 8px; z-index: 4; width: 24px; height: 24px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(10, 12, 18, 0.72); color: #fca5a5; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background-color 0.15s ease, border-color 0.15s ease;">
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
           </button>
         `;
@@ -1716,11 +2693,11 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           ? `
             <video class="agy-saved-vid-thumb" src="${escapeHtml(resolvedUrl)}#t=0.5" muted loop playsinline preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;"></video>
             <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(14,12,12,0.86)); pointer-events: none;"></div>
-            <span style="position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 9999px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;">VIDEO</span>
+            <span style="position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 9999px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;">${t('badgeVid')}</span>
           `
           : `
             <div style="position: absolute; inset: 0; background-image: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(14,12,12,0.86)), url('${sanitizeCssUrl(resolvedUrl)}'); background-size: cover; background-position: center; pointer-events: none;"></div>
-            <span style="position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 9999px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a;">ẢNH</span>
+            <span style="position: absolute; top: 8px; left: 10px; z-index: 3; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 9999px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a;">${t('badgeImg')}</span>
           `;
 
         return `
@@ -1731,7 +2708,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               <span style="position: relative; z-index: 3; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;">${escapeHtml(displayName)}</span>
             </div>
             <div style="padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 12px; color: #a1a1aa;">${isVideoTab ? 'Video đã lưu' : 'Ảnh tĩnh đã lưu'}</span>
+              <span style="font-size: 12px; color: #a1a1aa;">${isVideoTab ? t('savedVidLabel') : t('savedImgLabel')}</span>
               <div class="agy-card-check-slot">${isSelected ? CHECK_SVG : ''}</div>
             </div>
           </div>
@@ -1741,12 +2718,12 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       host.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
           <div>
-            <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">Theme Presets — ${isVideoTab ? 'Video động' : 'Ảnh tĩnh'} (${totalCount})</div>
-            <div style="font-size: 12.5px; color: #a1a1aa;">${isVideoTab ? 'Live wallpaper mặc định & toàn bộ video nền bạn đã từng chọn.' : 'Preset tĩnh mặc định & toàn bộ ảnh nền bạn đã từng chọn.'}</div>
+            <div style="font-size: 15px; font-weight: 600; color: #ffffff; margin-bottom: 4px;">${isVideoTab ? t('presetsVideoTitle', { n: totalCount }) : t('presetsImageTitle', { n: totalCount })}</div>
+            <div style="font-size: 12.5px; color: #a1a1aa;">${isVideoTab ? t('presetsVideoDesc') : t('presetsImageDesc')}</div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="agy-toggle-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: ${presetsOn ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.16)'}; border: 1px solid ${presetsOn ? 'rgba(239, 68, 68, 0.35)' : 'rgba(74, 222, 128, 0.4)'}; color: ${presetsOn ? '#fca5a5' : '#86efac'}; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${presetsOn ? 'Tắt' : 'Đã tắt · Bật lại'}</button>
-            <button id="agy-default-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">Mặc định</button>
+            <button id="agy-toggle-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: ${presetsOn ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.16)'}; border: 1px solid ${presetsOn ? 'rgba(239, 68, 68, 0.35)' : 'rgba(74, 222, 128, 0.4)'}; color: ${presetsOn ? '#fca5a5' : '#86efac'}; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${presetsOn ? t('presetsOff') : t('presetsOn')}</button>
+            <button id="agy-default-presets-btn" type="button" style="padding: 4px 10px; border-radius: 7px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e4e4e7; font-size: 11.5px; cursor: pointer; white-space: nowrap;">${t('btnDefault')}</button>
           </div>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; opacity: ${presetsOn ? '1' : '0.45'}; transition: opacity 0.15s ease;">
@@ -1925,74 +2902,74 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       const petsNote = container.querySelector('#agy-pets-prism-note');
 
       if (!groupsEl || !base) {
-        if (statusBadge) statusBadge.textContent = 'Không kết nối được daemon';
+        if (statusBadge) statusBadge.textContent = t('prismNoDaemon');
         return;
       }
 
       const PRISM_GROUPS = [
         {
-          title: '1. Giao diện & Màu sắc',
-          desc: 'Chỉnh bảng màu, bo góc, độ nổi khối khung chat và thanh bên.',
+          title: t('pg1Title'),
+          desc: t('pg1Desc'),
           items: [
-            { key: 'palette', label: 'Bảng màu nền (Palette)', type: 'select', options: [['host', 'host (Giữ nguyên hình nền Custom Theme)'], ['obsidian', 'obsidian (Tối chuẩn Prism)'], ['warm', 'warm (Than ấm)'], ['claude', 'claude (Cổ điển)']] },
-            { key: 'themeOverride', label: 'Chế độ Sáng / Tối', type: 'select', options: [['auto', 'auto (Theo hệ thống)'], ['dark', 'dark (Tối)'], ['light', 'light (Sáng)']] },
-            { key: 'darkAura', label: 'Quầng sáng tối (Dark Aura)', type: 'select', options: [['subtle', 'subtle (Nhẹ)'], ['balanced', 'balanced (Vừa)'], ['vivid', 'vivid (Rực rỡ)']] },
-            { key: 'cornerStyle', label: 'Độ bo góc', type: 'select', options: [['sharp', 'sharp (Vuông)'], ['balanced', 'balanced (Cân đối)'], ['soft', 'soft (Mềm)']] },
-            { key: 'accentTone', label: 'Tông màu nhấn', type: 'select', options: [['follow', 'follow (Theo model)'], ['cobalt', 'cobalt (Xanh dương)'], ['iris', 'iris (Tím)'], ['amber', 'amber (Vàng hổ phách)'], ['mono', 'mono (Đơn sắc)']] },
-            { key: 'composerRestyle', label: 'Làm đẹp Khung chat', type: 'bool' },
-            { key: 'sidebarRestyle', label: 'Làm đẹp Sidebar', type: 'bool' }
+            { key: 'palette', label: t('pk_palette'), type: 'select', options: [['host', t('po_host')], ['obsidian', t('po_obsidian')], ['warm', t('po_warm')], ['claude', t('po_claude')]] },
+            { key: 'themeOverride', label: t('pk_themeOverride'), type: 'select', options: [['auto', t('po_autoSys')], ['dark', t('po_dark')], ['light', t('po_light')]] },
+            { key: 'darkAura', label: t('pk_darkAura'), type: 'select', options: [['subtle', t('po_subtle')], ['balanced', t('po_balanced')], ['vivid', t('po_vivid')]] },
+            { key: 'cornerStyle', label: t('pk_cornerStyle'), type: 'select', options: [['sharp', t('po_sharp')], ['balanced', t('po_balanced')], ['soft', t('po_soft')]] },
+            { key: 'accentTone', label: t('pk_accentTone'), type: 'select', options: [['follow', t('po_follow')], ['cobalt', t('po_cobalt')], ['iris', t('po_iris')], ['amber', t('po_amber')], ['mono', t('po_mono')]] },
+            { key: 'composerRestyle', label: t('pk_composerRestyle'), type: 'bool' },
+            { key: 'sidebarRestyle', label: t('pk_sidebarRestyle'), type: 'bool' }
           ]
         },
         {
-          title: '2. Hiệu ứng & Chuyển động',
-          desc: 'Vật lý lò xo, con trỏ mượt và gợn sóng trang chủ / hội thoại.',
+          title: t('pg2Title'),
+          desc: t('pg2Desc'),
           items: [
-            { key: 'motionLevel', label: 'Mức chuyển động', type: 'select', options: [['off', 'off (Tắt)'], ['subtle', 'subtle (Nhẹ)'], ['standard', 'standard (Chuẩn)'], ['ultra', 'ultra (Mượt tối đa)']] },
-            { key: 'performanceMode', label: 'Chế độ hiệu năng', type: 'select', options: [['balanced', 'balanced (Cân bằng)'], ['performance', 'performance (Tiết kiệm GPU)'], ['quality', 'quality (Chất lượng cao)']] },
-            { key: 'convRipple', label: 'Gợn sóng hội thoại', type: 'select', options: [['off', 'off (Tắt)'], ['subtle', 'subtle (Nhẹ)'], ['medium', 'medium (Vừa)'], ['full', 'full (Đầy đủ)']] },
-            { key: 'smoothCaret', label: 'Con trỏ gõ mượt', type: 'bool' },
-            { key: 'homeRipple', label: 'Gợn sóng trang chủ', type: 'bool' },
-            { key: 'homeGlow', label: 'Phát sáng trang chủ', type: 'bool' }
+            { key: 'motionLevel', label: t('pk_motionLevel'), type: 'select', options: [['off', t('po_off')], ['subtle', t('po_subtle')], ['standard', t('po_standard')], ['ultra', t('po_ultra')]] },
+            { key: 'performanceMode', label: t('pk_performanceMode'), type: 'select', options: [['balanced', t('po_balanced')], ['performance', t('po_perf')], ['quality', t('po_quality')]] },
+            { key: 'convRipple', label: t('pk_convRipple'), type: 'select', options: [['off', t('po_off')], ['subtle', t('po_subtle')], ['medium', t('po_medium')], ['full', t('po_full')]] },
+            { key: 'smoothCaret', label: t('pk_smoothCaret'), type: 'bool' },
+            { key: 'homeRipple', label: t('pk_homeRipple'), type: 'bool' },
+            { key: 'homeGlow', label: t('pk_homeGlow'), type: 'bool' }
           ]
         },
         {
-          title: '3. Pets & Mascot',
-          desc: 'Quản lý các bé pet pixel tương tác phía trên khung chat.',
+          title: t('pg3Title'),
+          desc: t('pg3Desc'),
           items: [
-            { key: 'mascot', label: 'Chế độ Mascot', type: 'select', options: [['quad-minis', 'quad-minis (4 Pet + 3 Cua mini)'], ['quad', 'quad (4 Pet)'], ['minis', 'minis (3 Cua mini)'], ['crab', 'crab (1 Cua cổ điển)'], ['off', 'off (Tắt)']] }
+            { key: 'mascot', label: t('pk_mascot'), type: 'select', options: [['quad-minis', t('petsQuadMinis')], ['quad', t('petsQuad')], ['minis', t('petsMinis')], ['crab', t('petsCrab')], ['off', t('po_off')]] }
           ]
         },
         {
-          title: '4. Telemetry & Mức suy luận',
-          desc: 'Ống đo Context 512K, thanh chọn mức suy luận và các chỉ số Telemetry.',
+          title: t('pg4Title'),
+          desc: t('pg4Desc'),
           hasTelemetryMetrics: true,
           items: [
-            { key: 'homeLayout', label: 'Bảng thống kê trang chủ (Overview/Quotas)', type: 'select', options: [['studio', 'studio (Bật bảng thống kê)'], ['classic', 'classic (Ẩn bảng, giữ trang chủ gọn)'], ['off', 'off (Tắt hẳn, dùng trang chủ gốc)']] },
-            { key: 'telemetryModule', label: 'Ống đo Telemetry & Quota', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },
-            { key: 'telemetryQuotaMode', label: 'Kiểu hiển thị Quota', type: 'select', options: [['compact', 'compact (Gọn)'], ['both', 'both (Hiện cả 5h & Tuần)']] },
-            { key: 'effortSliderModule', label: 'Thanh mức suy luận (Effort)', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },
-            { key: 'telemetrySpeedCard', label: 'Thẻ tốc độ Telemetry', type: 'bool' }
+            { key: 'homeLayout', label: t('pk_homeLayout'), type: 'select', options: [['studio', t('po_hlStudio')], ['classic', t('po_hlClassic')], ['off', t('po_hlOff')]] },
+            { key: 'telemetryModule', label: t('pk_telemetryModule'), type: 'select', options: [['auto', t('po_auto')], ['on', t('po_on')], ['off', t('po_off')]] },
+            { key: 'telemetryQuotaMode', label: t('pk_telemetryQuotaMode'), type: 'select', options: [['compact', t('po_compact')], ['both', t('po_both')]] },
+            { key: 'effortSliderModule', label: t('pk_effortSliderModule'), type: 'select', options: [['auto', t('po_auto')], ['on', t('po_on')], ['off', t('po_off')]] },
+            { key: 'telemetrySpeedCard', label: t('pk_telemetrySpeedCard'), type: 'bool' }
           ]
         },
         {
-          title: '5. Bảo vệ ngữ cảnh & Nháp',
-          desc: 'Tự động nén ngữ cảnh khi đầy và lưu nháp khung chat.',
+          title: t('pg5Title'),
+          desc: t('pg5Desc'),
           items: [
-            { key: 'contextGuard', label: 'Bảo vệ Context (/compact)', type: 'onoff' },
-            { key: 'composerDrafts', label: 'Lưu nháp khung chat', type: 'onoff' }
+            { key: 'contextGuard', label: t('pk_contextGuard'), type: 'onoff' },
+            { key: 'composerDrafts', label: t('pk_composerDrafts'), type: 'onoff' }
           ]
         },
         {
-          title: '6. Workbench & Tiện ích',
-          desc: 'Trình duyệt/xem file bên phải, diff nội dòng, menu chuột phải và tối ưu máy.',
+          title: t('pg6Title'),
+          desc: t('pg6Desc'),
           items: [
-            { key: 'omniModule', label: 'Omni File Viewer & Browser', type: 'onoff' },
-            { key: 'inlineDiff', label: 'Xem Diff trực tiếp trong chat', type: 'onoff' },
-            { key: 'contextMenu', label: 'Menu chuột phải (/btw, copy)', type: 'bool' },
-            { key: 'storageGuard', label: 'Cảnh báo bộ nhớ & DB', type: 'onoff' },
-            { key: 'hostPerf', label: 'Tăng tốc Host Workbench', type: 'onoff' },
-            { key: 'strictInputFocus', label: 'Chống mất focus ô nhập', type: 'onoff' },
-            { key: 'batterySaver', label: 'Tiết kiệm pin', type: 'onoff' }
+            { key: 'omniModule', label: t('pk_omniModule'), type: 'onoff' },
+            { key: 'inlineDiff', label: t('pk_inlineDiff'), type: 'onoff' },
+            { key: 'contextMenu', label: t('pk_contextMenu'), type: 'bool' },
+            { key: 'storageGuard', label: t('pk_storageGuard'), type: 'onoff' },
+            { key: 'hostPerf', label: t('pk_hostPerf'), type: 'onoff' },
+            { key: 'strictInputFocus', label: t('pk_strictInputFocus'), type: 'onoff' },
+            { key: 'batterySaver', label: t('pk_batterySaver'), type: 'onoff' }
           ]
         }
       ];
@@ -2006,7 +2983,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       }
 
       async function patchPrism(patch) {
-        setMsg('Đang lưu & áp dụng...');
+        setMsg(t('prismSaving'));
         try {
           const resp = await fetch(`${base}/prism_config`, {
             method: 'POST',
@@ -2015,15 +2992,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           });
           const data = await resp.json();
           if (!resp.ok || !data.ok) {
-            setMsg(data.error || 'Lỗi cập nhật cấu hình Prism', true);
+            setMsg(data.error || t('prismErrCfg'), true);
             return;
           }
           if (currentStatus) currentStatus.config = data.config;
           try { window.__agPrismTelemetry?.sync?.(data.config); } catch (e) {}
           try { window.__agCsPulseBridgeInst?.sync?.(); } catch (e) {}
-          setMsg('Đã lưu! Obsidian Prism đang tự cập nhật giao diện.');
+          setMsg(t('prismSaved'));
         } catch (err) {
-          setMsg('Lỗi kết nối daemon', true);
+          setMsg(t('prismErrConn'), true);
         }
       }
 
@@ -2036,27 +3013,27 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         }
         if (statusBadge) {
           if (!stInfo.available) {
-            statusBadge.textContent = 'Chưa đóng gói';
+            statusBadge.textContent = t('prismNotBundled');
             statusBadge.style.color = '#fca5a5';
           } else if (!stInfo.enabled) {
-            statusBadge.textContent = 'Đang tắt';
+            statusBadge.textContent = t('prismStopped');
             statusBadge.style.color = '#fbbf24';
           } else if (stInfo.running) {
-            statusBadge.textContent = `Đang chạy (PID ${stInfo.pid})`;
+            statusBadge.textContent = t('prismRunning', { pid: stInfo.pid });
             statusBadge.style.color = '#86efac';
           } else {
-            statusBadge.textContent = stInfo.nodeFound ? 'Đã dừng' : 'Thiếu Node.js';
+            statusBadge.textContent = stInfo.nodeFound ? t('prismStopped') : t('prismNoNode');
             statusBadge.style.color = '#fca5a5';
           }
         }
         if (toggleBtn) {
           if (stInfo.enabled) {
-            toggleBtn.textContent = 'Tắt Obsidian Prism';
+            toggleBtn.textContent = t('prismDisable');
             toggleBtn.style.background = 'rgba(239, 68, 68, 0.16)';
             toggleBtn.style.borderColor = 'rgba(239, 68, 68, 0.4)';
             toggleBtn.style.color = '#fca5a5';
           } else {
-            toggleBtn.textContent = 'Bật Obsidian Prism';
+            toggleBtn.textContent = t('prismEnable');
             toggleBtn.style.background = 'rgba(34, 197, 94, 0.16)';
             toggleBtn.style.borderColor = 'rgba(34, 197, 94, 0.4)';
             toggleBtn.style.color = '#86efac';
@@ -2065,14 +3042,14 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
 
         const cfg = (stInfo && stInfo.config) || {};
         const METRIC_DEFS = [
-          ['auto', 'Quota thông minh'],
-          ['five', 'Quota 5h'],
-          ['week', 'Quota tuần'],
-          ['speed', 'Tốc độ tok/s'],
-          ['ttft', 'Token đầu TTFT'],
-          ['cache', 'Cache %'],
-          ['tokens', 'Số token'],
-          ['context', 'Context %']
+          ['auto', t('pm_auto')],
+          ['five', t('pm_five')],
+          ['week', t('pm_week')],
+          ['speed', t('pm_speed')],
+          ['ttft', t('pm_ttft')],
+          ['cache', t('pm_cache')],
+          ['tokens', t('pm_tokens')],
+          ['context', t('pm_context')]
         ];
         const METRIC_ORDER = METRIC_DEFS.map(([k]) => k);
         const getDefaultMetrics = (qMode) => (qMode === 'both' ? ['five', 'week', 'speed', 'cache', 'context'] : ['auto', 'speed', 'cache', 'context']);
@@ -2123,10 +3100,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               <div style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <div>
-                    <div style="font-size: 12px; color: #e4e4e7;">Chỉ số hiển thị trên thanh chat <span style="font-size: 10px; color: #71717a; font-family: monospace;">telemetryMetrics</span></div>
-                    <div style="font-size: 11px; color: #a1a1aa;">Bấm để bật/tắt từng chỉ số (5h, tok/s, Cache, Context %...). Giữ tối thiểu 1 mục.</div>
+                    <div style="font-size: 12px; color: #e4e4e7;">${t('prismMetricsTitle')} <span style="font-size: 10px; color: #71717a; font-family: monospace;">telemetryMetrics</span></div>
+                    <div style="font-size: 11px; color: #a1a1aa;">${t('prismMetricsDesc')}</div>
                   </div>
-                  <button type="button" id="agy-prism-metrics-reset" style="padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); color: #e4e4e7; font-size: 11px; cursor: pointer;">Mặc định</button>
+                  <button type="button" id="agy-prism-metrics-reset" style="padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); color: #e4e4e7; font-size: 11px; cursor: pointer;">${t('btnDefault')}</button>
                 </div>
                 <div id="agy-prism-metrics-pills" style="display: flex; flex-wrap: wrap; gap: 7px;">
                   ${METRIC_DEFS.map(([mKey, mLabel]) => {
@@ -2157,7 +3134,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             const set = new Set(activeMetrics);
             if (set.has(mKey)) {
               if (set.size <= 1) {
-                setMsg('Cần giữ lại ít nhất 1 chỉ số Telemetry.', true);
+                setMsg(t('prismMetricsMinOne'), true);
                 return;
               }
               set.delete(mKey);
@@ -2204,12 +3181,12 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             renderPrismState(data);
           }
         } catch (err) {
-          if (statusBadge) statusBadge.textContent = 'Không đọc được trạng thái';
+          if (statusBadge) statusBadge.textContent = t('prismNoStatus');
         }
       }
 
       async function sendPrismControl(action, label) {
-        setMsg(`Đang ${label}...`);
+        setMsg(t('prismActionBusy', { label }));
         try {
           const resp = await fetch(`${base}/prism_control`, {
             method: 'POST',
@@ -2218,27 +3195,27 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           });
           const data = await resp.json();
           if (!resp.ok || !data.ok) {
-            setMsg(data.error || `Lỗi khi ${label}`, true);
+            setMsg(data.error || t('prismActionErr', { label }), true);
             return;
           }
           renderPrismState(data);
-          setMsg(`Hoàn tất: ${label}.`);
+          setMsg(t('prismActionDone', { label }));
         } catch (err) {
-          setMsg('Lỗi kết nối daemon', true);
+          setMsg(t('prismErrConn'), true);
         }
       }
 
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => {
           const action = (currentStatus && currentStatus.enabled) ? 'disable' : 'enable';
-          sendPrismControl(action, action === 'enable' ? 'bật Obsidian Prism' : 'tắt Obsidian Prism');
+          sendPrismControl(action, action === 'enable' ? t('prismEnable') : t('prismDisable'));
         });
       }
       if (restartBtn) {
-        restartBtn.addEventListener('click', () => sendPrismControl('restart', 'khởi động lại Prism'));
+        restartBtn.addEventListener('click', () => sendPrismControl('restart', t('prismRestart')));
       }
       if (resetBtn) {
-        resetBtn.addEventListener('click', () => sendPrismControl('reset', 'khôi phục mặc định Prism'));
+        resetBtn.addEventListener('click', () => sendPrismControl('reset', t('prismReset')));
       }
 
       loadPrismStatus();

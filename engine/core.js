@@ -77,6 +77,7 @@
   const STORAGE_COMPOSER_LED_COLOR = 'agy_composer_led_color_v3';
   const STORAGE_PETS_MODE = 'agy_pets_mode_v3';
   const STORAGE_WP_FIT = 'agy_wp_fit_v3';
+  const STORAGE_UI_LANG = 'agy_ui_lang_v3';
   const STORAGE_SKETCH_REVEAL = 'agy_sketch_reveal_v3';
   const STORAGE_TAWA_GREETING = 'agy_tawa_greeting_v3';
   const GREETING_RX = /^(?:Hey\s+[^,]{1,40},\s+what\s+should\s+we\s+build\s+today\??|Good\s+to\s+see\s+you,\s+[^.]{1,40}\.\s+What'?s\s+next\??|What\s+(?:should|are)\s+we\s+build(?:ing)?\s+today\??|Welcome\s+back[,.!\s]+[^.!?]{0,40}(?:[.!?]\s*(?:Where\s+should\s+we\s+pick\s+up|What'?s\s+next|What\s+should\s+we\s+build)[^.!?]{0,40}[.!?]?)?|Where\s+should\s+we\s+pick\s+up\??|Ready\s+(?:to\s+build|when\s+you\s+are)[,.!\s]*.*)$/i;
@@ -405,6 +406,8 @@
     const petsMode = ['quad-minis', 'quad', 'minis', 'crab', 'off'].includes(rawPetsMode) ? rawPetsMode : 'quad-minis';
     const rawWpFit = localStorage.getItem(STORAGE_WP_FIT) ?? init.wpFit;
     const wpFit = ['cover', 'contain'].includes(rawWpFit) ? rawWpFit : 'cover';
+    const rawUiLang = localStorage.getItem(STORAGE_UI_LANG) ?? init.uiLang;
+    const uiLang = ['en', 'vi', 'zh-CN', 'ja'].includes(rawUiLang) ? rawUiLang : 'en';
     const sketchReveal = localStorage.getItem(STORAGE_SKETCH_REVEAL) !== null
       ? localStorage.getItem(STORAGE_SKETCH_REVEAL) !== 'false'
       : (init.sketchReveal !== undefined ? init.sketchReveal : true);
@@ -417,7 +420,7 @@
       taskVoices, taskVoiceEnabled, taskVoiceVol, customGreetings,
       userAvatar, agentAvatar, glassBlur, sidebarOpacity, composerOpacity, avatarSize, avatarRadius,
       bootIntro, bootVoice, hidePrismButtons, prismWpFit, prismWpParallax, presetEnabled, hideBottomAura,
-      composerLedMode, composerLedColor, petsMode, wpFit, sketchReveal, tawaGreeting
+      composerLedMode, composerLedColor, petsMode, wpFit, uiLang, sketchReveal, tawaGreeting
     };
     window.__AGY_STATE_CACHE__ = cached;
     return cached;
@@ -1151,6 +1154,9 @@
       }
       if (overrides.wpFit !== undefined) {
         localStorage.setItem(STORAGE_WP_FIT, String(st.wpFit));
+      }
+      if (overrides.uiLang !== undefined) {
+        localStorage.setItem(STORAGE_UI_LANG, String(st.uiLang));
       }
       if (overrides.sketchReveal !== undefined) {
         localStorage.setItem(STORAGE_SKETCH_REVEAL, String(st.sketchReveal));
@@ -2734,7 +2740,7 @@
     STORAGE_AVATAR_SIZE, STORAGE_AVATAR_RADIUS, STORAGE_BOOT_INTRO, STORAGE_BOOT_VOICE,
     STORAGE_HIDE_PRISM_BTNS, STORAGE_PRISM_WP_FIT, STORAGE_PRISM_WP_PARALLAX, STORAGE_PRESET_ENABLED,
     STORAGE_HIDE_BOTTOM_AURA, STORAGE_COMPOSER_LED_MODE, STORAGE_COMPOSER_LED_COLOR,
-    STORAGE_PETS_MODE, STORAGE_WP_FIT,
+    STORAGE_PETS_MODE, STORAGE_WP_FIT, STORAGE_UI_LANG,
     STORAGE_SKETCH_REVEAL, STORAGE_TAWA_GREETING,
     CHECK_SVG, INPUT_STYLES,
     escapeHtml, canonicalMediaKey, isSameMediaUrl, deriveMediaName,
