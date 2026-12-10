@@ -1975,11 +1975,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           ]
         },
         {
-          title: '5. AI & Dịch thuật',
-          desc: 'Dịch luồng suy nghĩ (Thinking), tối ưu prompt và bảo vệ nháp/ngữ cảnh.',
+          title: '5. Bảo vệ ngữ cảnh & Nháp',
+          desc: 'Tự động nén ngữ cảnh khi đầy và lưu nháp khung chat.',
           items: [
-            { key: 'thoughtTranslate', label: 'Dịch luồng suy nghĩ', type: 'select', options: [['off', 'off (Tắt)'], ['machine', 'machine (Dịch máy miễn phí)'], ['ai', 'ai (Dịch bằng AI)']] },
-            { key: 'promptEnhancer', label: 'Tối ưu Prompt', type: 'onoff' },
             { key: 'contextGuard', label: 'Bảo vệ Context (/compact)', type: 'onoff' },
             { key: 'composerDrafts', label: 'Lưu nháp khung chat', type: 'onoff' }
           ]
@@ -1990,10 +1988,6 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           items: [
             { key: 'omniModule', label: 'Omni File Viewer & Browser', type: 'onoff' },
             { key: 'inlineDiff', label: 'Xem Diff trực tiếp trong chat', type: 'onoff' },
-            { key: 'prismDock', label: 'Bảng Prism Dock bên phải', type: 'onoff' },
-            { key: 'sidebarStudio', label: 'Chế độ Chat Studio (Sidebar)', type: 'onoff' },
-            { key: 'projectPartitions', label: 'Phân vùng Project', type: 'onoff' },
-            { key: 'sidePanelVerticalTabs', label: 'Tab dọc bảng bên phải', type: 'onoff' },
             { key: 'contextMenu', label: 'Menu chuột phải (/btw, copy)', type: 'bool' },
             { key: 'storageGuard', label: 'Cảnh báo bộ nhớ & DB', type: 'onoff' },
             { key: 'hostPerf', label: 'Tăng tốc Host Workbench', type: 'onoff' },

@@ -596,9 +596,8 @@ function createPrismDockChannelBuilders({ rootDir, readConfig, detectSystemUiLoc
     return typeof readConfig === 'function' ? readConfig() : {};
   }
 
-  function shouldEnablePrismDock(config = null) {
-    const cfg = resolveCfg(config);
-    return cfg?.prismDock !== 'off' && cfg?.prismDock !== false;
+  function shouldEnablePrismDock(_config = null) {
+    return false;
   }
 
   function readCompiledPrismDockAssets(opts = null, _locale = 'en') {

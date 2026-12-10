@@ -156,9 +156,8 @@ function createWallpaperChannelBuilders({ rootDir, readConfig, bundleCache }) {
   }
 
   // Ch7 L0 常驻轻壳（桥接 + 最小挂载 + 9 语种设置卡，严控 <= 64 KB 预算，零内联 L1/L2）
-  function shouldEnableWallpaper(config = null) {
-    const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
-    return cfg?.features?.wallpaper !== false;
+  function shouldEnableWallpaper(_config = null) {
+    return false;
   }
 
   function buildWallpaperExpression(config = null, opts = null) {

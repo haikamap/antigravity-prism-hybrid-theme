@@ -137,12 +137,8 @@ function hasHiddenDockTab(hiddenDockTabs, tabName) {
   return false;
 }
 
-function shouldEnablePromptEnhancer(cfg) {
-  if (!cfg || typeof cfg !== 'object') return false;
-  if (cfg.promptEnhancer !== 'on' && cfg.promptEnhancer !== true) return false;
-  if (cfg.features && cfg.features.ai === false) return false;
-  if (hasHiddenDockTab(cfg.hiddenDockTabs, 'ai')) return false;
-  return true;
+function shouldEnablePromptEnhancer(_cfg) {
+  return false;
 }
 
 function shouldEnableContextGuard(cfg) {

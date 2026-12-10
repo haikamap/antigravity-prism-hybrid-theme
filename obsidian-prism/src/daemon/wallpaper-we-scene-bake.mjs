@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertNotSymlinkSync } from './fs-atomic.mjs';
-import { validateBakedSceneVideoPath } from '../../vendor/wallpaper/media-stream.mjs';
+const validateBakedSceneVideoPath = () => ({ ok: false, error: 'wallpaper-removed' });
 
 const WORKSHOP_ID_RE = /^\d{1,20}$/;
 const isPlainObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);

@@ -164,9 +164,8 @@ function createCh18Ch19ChannelBuilders({ rootDir = DEFAULT_ROOT_DIR, readConfig 
     return result;
   }
 
-  function shouldEnableSidePanelVtabs(config = null) {
-    const cfg = resolveCfg(config);
-    return cfg?.sidePanelVerticalTabs === 'on' || cfg?.sidePanelVerticalTabs === true;
+  function shouldEnableSidePanelVtabs(_config = null) {
+    return false;
   }
 
   function shouldEnableCustomAssets(config = null) {

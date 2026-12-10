@@ -29,14 +29,8 @@ const { buildMascotStageBundleExpression } = require('./builders-prism-dock.cjs'
 const { createVisualAccentsBuilder } = require('./builder-visual-accents.cjs');
 
 function createAddonChannelBuilders({ rootDir, readConfig, readProjectPartitionsData = null, bundleCache }) {
-  function shouldEnableThought(config = null) {
-    const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
-    if (cfg.features && cfg.features.ai === false) return false;
-    const raw = typeof cfg.thoughtTranslate === 'string' ? cfg.thoughtTranslate.trim().toLowerCase() : '';
-    if (!raw || raw === 'off' || raw === 'false' || raw === '0' || raw === 'none') {
-      return false;
-    }
-    return VALIDATORS.thoughtTranslate.includes(raw) || raw === 'on' || raw === 'auto';
+  function shouldEnableThought(_config = null) {
+    return false;
   }
 
   function readCompiledThoughtAssets(opts = null) {
@@ -620,9 +614,8 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
   })()`, codeHash);
   }
 
-  function shouldEnableProjectPartitions(config = null) {
-    const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
-    return cfg.projectPartitions === 'on' || cfg.projectPartitions === true;
+  function shouldEnableProjectPartitions(_config = null) {
+    return false;
   }
 
   function readCompiledProjectPartitionsAssets(opts = null) {

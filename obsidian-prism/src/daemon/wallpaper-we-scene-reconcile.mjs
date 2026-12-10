@@ -1,5 +1,5 @@
 // Obsidian Prism — Wave L live-scene 自愈协调器（并发合并 + 切槽/主题/开关重校）
-import { WORKSHOP_ID_RE } from '../../vendor/wallpaper/media-security.mjs';
+const WORKSHOP_ID_RE = /^\d{1,20}$/;
 
 /** 构建可合并并发目标的 live-scene 自愈协调器。 */
 export function createWeSceneReconciler(deps) {

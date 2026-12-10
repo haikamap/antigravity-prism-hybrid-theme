@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { assertNotSymlinkSync, writeFileAtomicSync } from './fs-atomic.mjs';
 import { normalizePropertyValues } from './wallpaper-we-properties.mjs';
-import { resolveWallpaperConfigPath } from '../../vendor/wallpaper/media-security.mjs';
+const resolveWallpaperConfigPath = (dir) => path.join(dir || '', 'obsidian-prism-wallpaper.json');
 
 export const WE_PROPS_STORE_FILENAME = 'obsidian-prism-we-props.json';
 export const WE_PROPS_SCHEMA_VERSION = 1;

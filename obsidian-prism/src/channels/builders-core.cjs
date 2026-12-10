@@ -286,7 +286,10 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
   }
 
   // 第三通道独立注入（Sidebar Studio）：绝不挤占静态主包 670KiB 配额，支持服务端 meta 热同步、codeHash 快速跳过与热启停卸载
-  function buildSidebarStudioExpression(serverMeta = null, customClientSource = null, opts = null) {
+  function buildSidebarStudioExpression(_serverMeta = null, _customClientSource = null, _opts = null) {
+    return '';
+  }
+  function _disabledBuildSidebarStudioExpression(serverMeta = null, customClientSource = null, opts = null) {
     const resolvedOpts = opts || (customClientSource && typeof customClientSource === 'object' ? customClientSource : null);
     const explicitCfg = resolvedOpts && resolvedOpts.config && typeof resolvedOpts.config === 'object'
       ? resolvedOpts.config

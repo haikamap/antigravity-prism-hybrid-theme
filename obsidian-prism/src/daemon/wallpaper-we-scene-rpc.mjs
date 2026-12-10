@@ -1,13 +1,11 @@
 // Obsidian Prism — Wallpaper Engine 场景属性、环境体检、实时 WGC 桥与录播 RPC 协同助手（Tier 2 ESM）
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  WORKSHOP_ID_RE,
-  isPlainObject,
-  isStrictlyWithinDir,
-} from '../../vendor/wallpaper/media-security.mjs';
-import { validateBakedSceneVideoPath } from '../../vendor/wallpaper/media-stream.mjs';
-import { resolveAuthorizedSteamItem } from '../../vendor/wallpaper/steam-connector.mjs';
+const WORKSHOP_ID_RE = /^\d{1,20}$/;
+const isPlainObject = (v) => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+const isStrictlyWithinDir = () => false;
+const validateBakedSceneVideoPath = () => ({ ok: false, error: 'wallpaper-removed' });
+const resolveAuthorizedSteamItem = async () => ({ ok: false, error: 'wallpaper-removed' });
 import {
   buildWeApplyPropertiesPayload,
   normalizePropertyValues,

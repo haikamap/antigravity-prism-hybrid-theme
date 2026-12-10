@@ -3,8 +3,8 @@ import path from 'node:path';
 import { getDefaultDlcBaseDir } from './dlc-manager-service.mjs';
 import { clearStaleDlcLifecycleMemory, cleanupWallpaperSceneDlcOnUninstall } from './module-lifecycle-service.mjs';
 import { cleanupAllSceneWindows } from './wallpaper-scene-ledger.mjs';
-import { resolveWallpaperConfigPath } from '../../vendor/wallpaper/media-security.mjs';
 import { assertNotSymlinkSync } from './fs-atomic.mjs';
+const resolveWallpaperConfigPath = (dir) => path.join(dir || '', 'obsidian-prism-wallpaper.json');
 
 export function resolveDlcContextOptions(ctx, baseDir) {
   const dlcOpts = ctx?.dlcOpts && typeof ctx.dlcOpts === 'object' ? ctx.dlcOpts : {};
