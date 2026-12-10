@@ -127,7 +127,13 @@ pub fn start_prism_sidecar(paths: &AppPaths) -> Result<Option<u32>> {
 
     let entry_str = paths.prism_daemon_entry.to_string_lossy().to_string();
     let root_str = paths.prism_dir.to_string_lossy().to_string();
-    let args = [entry_str.as_str(), "--root", root_str.as_str()];
+    let args = [
+        "--max-old-space-size=96",
+        "--optimize-for-size",
+        entry_str.as_str(),
+        "--root",
+        root_str.as_str(),
+    ];
     let _spawned = spawn_detached(&node_exe, &args, &paths.prism_dir)?;
 
     for _ in 0..20 {

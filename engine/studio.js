@@ -225,19 +225,33 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       }
       backdrop.__agyCheckForUpdates = checkForUpdates;
 
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.style.display = 'none';
-      });
-      backdrop.querySelector('#agy-theme-modal-close-btn').addEventListener('click', () => {
+      function releaseMediaAndClear(target) {
+        if (!target) return;
+        target.querySelectorAll('video').forEach((v) => {
+          try { v.pause(); } catch (e) {}
+          try { v.removeAttribute('src'); v.load(); } catch (e) {}
+        });
+        target.innerHTML = '';
+      }
+      function closeModal() {
+        const bodyEl = backdrop.querySelector('#agy-theme-modal-body');
+        releaseMediaAndClear(bodyEl);
         backdrop.style.display = 'none';
+      }
+      backdrop.__agyCloseModal = closeModal;
+      backdrop.__agyReleaseMedia = releaseMediaAndClear;
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
       });
+      backdrop.querySelector('#agy-theme-modal-close-btn').addEventListener('click', closeModal);
       if (window.__AGY_MODAL_AC__) {
         try { window.__AGY_MODAL_AC__.abort(); } catch (e) {}
       }
       window.__AGY_MODAL_AC__ = new AbortController();
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && backdrop.style.display !== 'none') {
-          backdrop.style.display = 'none';
+          closeModal();
         }
       }, { signal: window.__AGY_MODAL_AC__.signal });
     }
@@ -251,6 +265,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
   }
 
   function renderThemePanels(container) {
+    const bd = document.getElementById('agy-custom-theme-modal-backdrop');
+    if (bd && typeof bd.__agyReleaseMedia === 'function') {
+      bd.__agyReleaseMedia(container);
+    }
     const st = getState();
     const mainTheme = THEMES[st.themeName] || THEMES[DEFAULT_THEME_KEY];
     const effUserAv = st.userAvatar === 'none' ? '' : (st.userAvatar || mainTheme.userAvatar || '');
@@ -1949,6 +1967,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           desc: 'Ống đo Context 512K, thanh chọn mức suy luận và các chỉ số Telemetry.',
           hasTelemetryMetrics: true,
           items: [
+            { key: 'homeLayout', label: 'Bảng thống kê trang chủ (Overview/Quotas)', type: 'select', options: [['studio', 'studio (Bật bảng thống kê)'], ['classic', 'classic (Ẩn bảng, giữ trang chủ gọn)'], ['off', 'off (Tắt hẳn, dùng trang chủ gốc)']] },
             { key: 'telemetryModule', label: 'Ống đo Telemetry & Quota', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },
             { key: 'telemetryQuotaMode', label: 'Kiểu hiển thị Quota', type: 'select', options: [['compact', 'compact (Gọn)'], ['both', 'both (Hiện cả 5h & Tuần)']] },
             { key: 'effortSliderModule', label: 'Thanh mức suy luận (Effort)', type: 'select', options: [['auto', 'auto (Tự động)'], ['on', 'on (Bật)'], ['off', 'off (Tắt)']] },

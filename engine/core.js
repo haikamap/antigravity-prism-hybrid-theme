@@ -2791,8 +2791,12 @@
       e.preventDefault();
       e.stopPropagation();
       const existingBackdrop = document.getElementById('agy-custom-theme-modal-backdrop');
-      if (existingBackdrop) {
-        existingBackdrop.remove();
+      if (existingBackdrop && existingBackdrop.style.display !== 'none') {
+        if (typeof existingBackdrop.__agyCloseModal === 'function') {
+          existingBackdrop.__agyCloseModal();
+        } else {
+          existingBackdrop.style.display = 'none';
+        }
       } else {
         openCustomThemeModal();
       }
@@ -2802,18 +2806,28 @@
       taskVoiceState.userCancelledAt = Date.now();
     }
   }, { capture: true, signal: window.__AGY_SCROLL_AC__.signal });
-  window.addEventListener('load', () => scheduleTitleBarSync(), { signal: window.__AGY_SCROLL_AC__.signal });
-  window.addEventListener('focus', () => syncTitleBarOverlay(), { signal: window.__AGY_SCROLL_AC__.signal });
-  document.addEventListener('visibilitychange', () => {
+  let blurPauseTimer = 0;
+  function setLedRotorPaused(paused) {
+    document.querySelectorAll('.agy-composer-led-rotor').forEach((el) => {
+      el.style.animationPlayState = paused ? 'paused' : 'running';
+    });
+  }
+  function pauseLiveEffects() {
     const vid = document.getElementById('agy-live-bg-video');
-    if (document.hidden) {
-      if (vid && !vid.paused) {
-        vid.dataset.agyPausedByHidden = '1';
-        vid.pause();
-      }
-      return;
+    if (vid && !vid.paused) {
+      vid.dataset.agyPausedByHidden = '1';
+      vid.pause();
     }
-    syncTitleBarOverlay();
+    setLedRotorPaused(true);
+  }
+  function resumeLiveEffects() {
+    if (blurPauseTimer) {
+      clearTimeout(blurPauseTimer);
+      blurPauseTimer = 0;
+    }
+    if (document.hidden) return;
+    setLedRotorPaused(false);
+    const vid = document.getElementById('agy-live-bg-video');
     if (vid && vid.dataset.agyPausedByHidden === '1') {
       delete vid.dataset.agyPausedByHidden;
       const cur = getState();
@@ -2821,6 +2835,26 @@
         vid.play().catch(() => {});
       }
     }
+  }
+
+  window.addEventListener('load', () => scheduleTitleBarSync(), { signal: window.__AGY_SCROLL_AC__.signal });
+  window.addEventListener('focus', () => {
+    syncTitleBarOverlay();
+    resumeLiveEffects();
+  }, { signal: window.__AGY_SCROLL_AC__.signal });
+  window.addEventListener('blur', () => {
+    if (blurPauseTimer) clearTimeout(blurPauseTimer);
+    blurPauseTimer = setTimeout(() => {
+      if (!document.hasFocus() || document.hidden) pauseLiveEffects();
+    }, 450);
+  }, { signal: window.__AGY_SCROLL_AC__.signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      pauseLiveEffects();
+      return;
+    }
+    syncTitleBarOverlay();
+    resumeLiveEffects();
   }, { signal: window.__AGY_SCROLL_AC__.signal });
   document.querySelectorAll('[data-agy-scroll-bound]').forEach(el => delete el.dataset.agyScrollBound);
   document.querySelectorAll('[data-agy-tbo-mounted]').forEach(el => delete el.dataset.agyTboMounted);
