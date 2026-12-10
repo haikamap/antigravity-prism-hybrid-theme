@@ -688,7 +688,7 @@
     if (!layer || !mediaWrap || !canvas) return;
 
     const isVideoMode = st.wpMode === 'video';
-    if (!st.wpEnabled) {
+    if (!st.wpEnabled || isPrismWallpaperActive()) {
       canvas.width = 0;
       canvas.height = 0;
       canvas.style.display = 'none';
@@ -765,6 +765,14 @@
     }
   }
 
+  function isPrismWallpaperActive() {
+    const h = document.documentElement;
+    if (!h) return false;
+    const wp = h.getAttribute('data-ag-prism-wallpaper');
+    const live = h.getAttribute('data-ag-wp-live');
+    return wp === 'on' || live === '1' || live === 'dark';
+  }
+
   function releaseVideoDecoder(videoEl) {
     if (!videoEl) return;
     videoEl.pause();
@@ -787,7 +795,7 @@
       layer.remove();
       layer = null;
     }
-    if (!st.wpEnabled) {
+    if (!st.wpEnabled || isPrismWallpaperActive()) {
       clearRevealRaf();
       releaseVideoDecoder(document.getElementById('agy-live-bg-video'));
       if (layer) layer.classList.add('agy-bg-hidden');
@@ -1212,6 +1220,22 @@
         background: transparent !important;
         background-color: transparent !important;
         background-image: none !important;
+      }
+      html[data-ag-prism-wallpaper="on"] #agy-live-bg-layer,
+      html[data-ag-wp-live="1"] #agy-live-bg-layer,
+      html[data-ag-wp-live="dark"] #agy-live-bg-layer {
+        display: none !important;
+      }
+      html[data-ag-prism-wallpaper="on"] .agy-shell,
+      html[data-ag-wp-live="1"] .agy-shell,
+      html[data-ag-wp-live="dark"] .agy-shell {
+        background-image: none !important;
+        background-color: transparent !important;
+      }
+      html[data-ag-prism-wallpaper="on"] .agy-shell[data-agy-hole-active="1"]::after,
+      html[data-ag-wp-live="1"] .agy-shell[data-agy-hole-active="1"]::after,
+      html[data-ag-wp-live="dark"] .agy-shell[data-agy-hole-active="1"]::after {
+        display: none !important;
       }
       body[data-has-browser-hole="true"] .agy-shell[data-agy-hole-active="1"] :is([data-main-content-body], [data-side-panel-body]):not([data-has-browser-hole="true"]) {
         box-shadow: none !important;
@@ -2540,7 +2564,7 @@
     findActiveShell, clearRevealRaf, clearBootTimers, stopBootAudio,
     teardownBootOverlay, scheduleRevealWhenReady, applyTheme,
     syncEmptyGreeting, playOneShotTaskAudio, playRandomTaskVoice,
-    mountBootSequence, triggerSketchBloomReveal
+    mountBootSequence, triggerSketchBloomReveal, isPrismWallpaperActive
   };
 
   invalidateStateCache();
@@ -2641,6 +2665,19 @@
   window.__AGY_METRICS_SHELL__ = null;
   if (window.__AGY_MODAL_OBSERVER__) {
     window.__AGY_MODAL_OBSERVER__.disconnect();
+  }
+  if (window.__AGY_PRISM_WP_MO__) {
+    try { window.__AGY_PRISM_WP_MO__.disconnect(); } catch (e) {}
+    window.__AGY_PRISM_WP_MO__ = null;
+  }
+  if (document.documentElement) {
+    window.__AGY_PRISM_WP_MO__ = new MutationObserver(() => {
+      applyTheme({}, { skipSave: true });
+    });
+    window.__AGY_PRISM_WP_MO__.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-ag-prism-wallpaper', 'data-ag-wp-live']
+    });
   }
   window.__AGY_MODAL_OBSERVER__ = new MutationObserver(scheduleTick);
   const observeRoot = document.body || document.documentElement;

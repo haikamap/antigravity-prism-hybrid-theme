@@ -13,8 +13,9 @@ Phiên bản tùy biến giao diện kết hợp (**Hybrid Edition**) cho **Goog
 
 ## Điểm nâng cấp nổi bật trong bản Hybrid
 
-- **Tương thích hoàn chỉnh với Obsidian Prism:**
-  - Thiết lập sẵn cấu hình `"palette": "host"` trong [`presets/obsidian-prism.hybrid.json`](presets/obsidian-prism.hybrid.json) để lớp nền của Prism không che mất hình nền ảnh/video động, đồng thời ẩn các tab trùng lặp (`wallpaper`, `ai`) trên Prism Dock.
+- **Tương thích hoàn chỉnh với Obsidian Prism & Auto-Yield không xung đột GPU:**
+  - Thiết lập sẵn cấu hình `"palette": "host"` trong [`presets/obsidian-prism.hybrid.json`](presets/obsidian-prism.hybrid.json) để lớp nền của Prism không che mất hình nền ảnh/video động, đồng thời chỉ ẩn tab `ai` trùng lặp trên Prism Dock và giữ nguyên tab `wallpaper`.
+  - **Auto-Yield thông minh:** Khi bạn bật hình nền hoặc **Steam Wallpaper Engine** trong Obsidian Prism (`data-ag-prism-wallpaper="on"`), Custom Theme Mod tự động ẩn lớp nền riêng và giải phóng decoder `<video>` (0 xung đột GPU/lớp nền), trong khi vẫn giữ nguyên thanh trượt **Độ đục Sidebar / Khung chat**, 4 con pet và Boot Intro.
   - Làm trong suốt các vùng chứa `[data-ag-cs-conv-seat="1"]`, `[data-ag-cs-home-sheet="1"]` và `.agy-sheet` (tránh browser hole).
   - Bổ sung `overflow: visible !important` cho khung chat (`.surface-composer`, `.surface-composer-card`) để 4 con pet phía trên khung nhập không bị cắt đầu.
 - **Thanh trượt độ đục độc lập (`0–100%`) & `#root` specificity:**
@@ -78,8 +79,17 @@ Chạy trực tiếp **`agy-theme.bat`** hoặc dùng PowerShell:
 
 ## Phím tắt & Kiểm tra hoạt động
 
-- **`Alt + Shift + T`** (hoặc nút **Custom theme** ở thanh bên trái): Mở Custom Theme Studio (chọn ảnh/video nền, độ tối, độ đục Sidebar/Khung chat, Boot HUD, âm thanh).
-- **`Alt + Shift + P`** (hoặc biểu tượng **Prism Dock** góc trên phải): Mở bảng Obsidian Prism (4 con pet, Context Vial 512K, bàn phím 3D, hiệu ứng chuyển động).
+- **`Alt + Shift + T`** (hoặc nút **Custom theme** ở thanh bên trái): Mở Custom Theme Studio (chọn ảnh/video nền, độ tối, độ đục Sidebar/Khung chat, Boot HUD, âm thanh, hoặc bấm nhanh **Steam Wallpaper Engine**).
+- **`Alt + Shift + P`** (hoặc biểu tượng **Prism Dock** góc trên phải): Mở bảng Obsidian Prism (4 con pet, Context Vial 512K, bàn phím 3D, **Wallpaper / Steam Wallpaper Engine**, hiệu ứng chuyển động).
+
+### Dùng hình nền từ Steam Wallpaper Engine (Video & Live Scene)
+
+Nếu máy bạn có cài **Steam Wallpaper Engine** (thư mục workshop `steamapps\workshop\content\431960`):
+1. Mở **`Alt + Shift + P` → tab `Wallpaper`** (hoặc bấm nút **`Steam Wallpaper Engine`** trong bảng `Alt + Shift + T`).
+2. Chọn mục **Steam / Scene**:
+   - Hình nền loại **Video (`.mp4`)** dùng trực tiếp được ngay.
+   - Hình nền loại **Live Scene (`.pkg` / `scene.json`)** chạy qua **Official DLC `wallpaper-scene-engine`** ngay trong tab `Wallpaper` của Obsidian Prism.
+3. Khi bạn bật bất kỳ hình nền nào từ Obsidian Prism, **Custom Theme Mod tự nhường quyền hiển thị** (`Auto-Yield`) và tạm giải phóng video decoder để tiết kiệm GPU, đồng thời vẫn giữ nguyên độ trong suốt Sidebar/Khung chat. Khi tắt wallpaper bên Prism, hình nền Rust mặc định tự hoạt động lại bình thường.
 
 Kiểm tra nhanh trạng thái daemon và live CDP trên Windows:
 

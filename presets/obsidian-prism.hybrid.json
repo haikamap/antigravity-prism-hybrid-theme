@@ -13,13 +13,13 @@
   "convRipple": "off",
   "ripple": "off",
   "mascot": "quad-minis",
-  "hiddenDockTabs": "wallpaper,ai",
+  "hiddenDockTabs": "ai",
   "contextGuard": "on",
   "storageGuard": "on",
   "hostPerf": "on",
   "inlineDiff": "on",
   "features": {
-    "wallpaper": false,
+    "wallpaper": true,
     "mascot": true,
     "ai": false
   }

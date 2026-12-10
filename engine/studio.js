@@ -44,6 +44,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
     playRandomTaskVoice,
     mountBootSequence,
     triggerSketchBloomReveal,
+    isPrismWallpaperActive,
   } = ctx;
   function compressAvatarFile(file, callback) {
     const reader = new FileReader();
@@ -164,6 +165,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
                 Chọn Ảnh / Video
                 <input id="agy-wp-upload" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,video/*" style="display: none;" />
               </label>
+              <button id="agy-open-prism-wp-btn" type="button" title="Mở Prism Dock → Wallpaper để dùng trực tiếp Steam Wallpaper Engine (Video & Live Scene)" style="padding: 5px 10px; border-radius: 8px; background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(129, 140, 248, 0.4); color: #c7d2fe; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                Steam Wallpaper Engine
+              </button>
               <button id="agy-export-btn" type="button" style="padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #f4f4f5; font-size: 12px; cursor: pointer; white-space: nowrap;">
                 Export JSON
               </button>
@@ -178,6 +182,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               </button>
             </div>
           </div>
+          ${typeof isPrismWallpaperActive === 'function' && isPrismWallpaperActive() ? `
+          <div style="padding: 8px 12px; border-radius: 8px; background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(129, 140, 248, 0.35); color: #e0e7ff; font-size: 12px; line-height: 1.45;">
+            Đang dùng hình nền từ Obsidian Prism / Steam Wallpaper Engine — nền Custom Theme tự tạm nghỉ để tiết kiệm GPU (vẫn chỉnh được Độ đục Sidebar &amp; Khung chat). Nhấn <b>Alt + Shift + P → Wallpaper</b> để đổi hoặc tắt.
+          </div>` : ''}
           <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.07);">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d4d4d8;">
               Độ đục Sidebar
@@ -482,6 +490,20 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           uploadStatus.textContent = hasVid ? '' : 'Hãy chọn Furina Live hoặc một Video đã lưu bên dưới';
         }
         renderPresetsSection();
+      });
+    }
+
+    const openPrismWpBtn = container.querySelector('#agy-open-prism-wp-btn');
+    if (openPrismWpBtn) {
+      openPrismWpBtn.addEventListener('click', () => {
+        const bd = document.getElementById('agy-custom-theme-modal-backdrop');
+        if (bd) bd.remove();
+        const trigger = document.querySelector('[data-testid="ag-prism-dock-trigger"]');
+        if (trigger && typeof trigger.click === 'function') {
+          trigger.click();
+        } else {
+          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'P', code: 'KeyP', keyCode: 80, altKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+        }
       });
     }
 
