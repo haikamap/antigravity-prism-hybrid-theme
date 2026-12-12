@@ -179,6 +179,34 @@ pub fn decode_chunked(mut data: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+fn is_loopback_http_antigravity(url: &str, title: &str) -> bool {
+    let rest = url
+        .strip_prefix("http://127.0.0.1:")
+        .or_else(|| url.strip_prefix("http://localhost:"))
+        .or_else(|| url.strip_prefix("http://[::1]:"));
+    let Some(rest) = rest else {
+        return false;
+    };
+    let path_and_query = match rest.find('/') {
+        Some(idx) => &rest[idx..],
+        None => "/",
+    };
+    let pathname = path_and_query
+        .split(['?', '#'])
+        .next()
+        .unwrap_or("/")
+        .to_ascii_lowercase();
+    for blocked in ["/viewer", "/sandbox", "/stream", "/api"] {
+        if pathname == blocked || pathname.starts_with(&format!("{blocked}/")) {
+            return false;
+        }
+    }
+    let lower_title = title.to_ascii_lowercase();
+    lower_title
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|word| word == "antigravity")
+}
+
 pub fn filter_antigravity_pages(targets: Vec<CdpTarget>) -> Vec<CdpTarget> {
     targets
         .into_iter()
@@ -189,14 +217,17 @@ pub fn filter_antigravity_pages(targets: Vec<CdpTarget>) -> Vec<CdpTarget> {
             if t.url.starts_with("devtools://")
                 || t.url.starts_with("chrome-extension://")
                 || t.url.starts_with("data:")
+                || t.url.starts_with("about:")
+                || t.url.starts_with("blob:")
             {
                 return false;
             }
-            // Strictly attach only to Antigravity UI (`https://127.0.0.1:` or workbench/launchpad),
-            // never to user localhost dev servers (`http://127.0.0.1:8787/`, etc.).
+            // Attach to Antigravity UI (`https://127.0.0.1:`, loopback `http://` with
+            // "Antigravity" title, or workbench/launchpad), never to user localhost dev servers.
             t.url.starts_with("https://127.0.0.1:")
                 || t.url.contains("workbench")
                 || t.url.contains("launchpad")
+                || is_loopback_http_antigravity(&t.url, &t.title)
         })
         .collect()
 }
@@ -409,11 +440,25 @@ mod tests {
                 url: "vscode-file://vscode-app/workbench.html".into(),
                 web_socket_debugger_url: "ws://127.0.0.1:9000/devtools/page/5".into(),
             },
+            CdpTarget {
+                id: "6".into(),
+                target_type: "page".into(),
+                title: "Chat - Antigravity".into(),
+                url: "http://127.0.0.1:62807/c/852872c7?project=outside-of-project".into(),
+                web_socket_debugger_url: "ws://127.0.0.1:9000/devtools/page/6".into(),
+            },
+            CdpTarget {
+                id: "7".into(),
+                target_type: "page".into(),
+                title: "Sandbox - Antigravity".into(),
+                url: "http://127.0.0.1:62807/sandbox/preview".into(),
+                web_socket_debugger_url: "ws://127.0.0.1:9000/devtools/page/7".into(),
+            },
         ];
 
         let filtered = filter_antigravity_pages(targets);
         let ids: Vec<&str> = filtered.iter().map(|t| t.id.as_str()).collect();
-        assert_eq!(ids, vec!["1", "5"]);
+        assert_eq!(ids, vec!["1", "5", "6"]);
     }
 
     #[test]
