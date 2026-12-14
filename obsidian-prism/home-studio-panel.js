@@ -104,7 +104,7 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
     const isDestroyed = () => disposed || !!isHostDead?.(), usageRecords = new Map(), replacedGreetings = new Map(), stApi = getStoreApi(), expApi = getExpandApi();
     const isColdRec = (id, r) => (stApi ? stApi.isColdId(id, r) : !!r?._cold);
     let usageLoading = false, usageHasData = false, modelsExpanded = false, wasHero = false, localSaveBlocked = false, isExpanded = false;
-    let lastUsageFetchAt = 0, lastQuotaFetchAt = 0, lastQuotaFailAt = 0, lastQuotaTabTriggerAt = 0, lastManualRefreshAt = 0, lastOfflineWaitAt = 0, quotaEpoch = 0, quotaBindingSeq = 0, usageDataEpoch = 0, deferredUsageTimer = 0, heatTipRaf = 0;
+    let lastUsageFetchAt = 0, lastQuotaFetchAt = 0, lastQuotaFailAt = 0, lastQuotaTabTriggerAt = 0, lastManualRefreshAt = 0, lastOfflineWaitAt = 0, quotaEpoch = 0, quotaBindingSeq = 0, usageDataEpoch = 0, deferredUsageTimer = 0, heatTipRaf = 0, parkTimer = 0;
     let liveQuotaSnap = null, quotaPending = null, cachedAggData = null, panelSeat = null, panelEl = null, panelBody = null, heatTipEl = null, shownHeatCell = null, pendingHeatCell = null, pendingHeatGrid = null;
     let bookPick = 0.07, activeTab = 'overview', activeRange = 'all', activeWorkspace = 'all', includeArchived = true, detectedCurrentWorkspace = '', lastPanelRenderKey = '', cachedAggKey = '', curScope = 'local';
     const scopePrefKey = 'ag-prism:homeSessionScope.v1', HC = 'ag-cs-home-', QC = 'ag-cs-quota-';
@@ -343,7 +343,7 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
       const entries = [...sumsMap], canPrune = bridgeOnline, rawTitle = String((getDoc() || win?.document)?.title || '').trim();
       localSaveBlocked = curScope === 'local' && !!(usageBridge && !bridgeOnline) && (!rawTitle || /^antigravity$/i.test(rawTitle)) && ![scOpt, win?.__agPrismScopeKey, bridgeScopeKey].some(normalizeScopeKey) && !entries.some(([, s]) => wsUrisOf(s).some((u) => LOCAL_URI_RE.test(u)));
       detectedCurrentWorkspace = detectCurrentWorkspaceName(entries) || detectedCurrentWorkspace;
-      if (!entries.length) { usageHasData = true; if (seededCache || cacheStore?.h()) { mkD(); usageDataEpoch += 1; saveUsageCache(); } if (canPrune) lastUsageFetchAt = now; renderHomePanel(); return; }
+      if (!entries.length) { usageHasData = true; if (seededCache || cacheStore?.h()) { mkD(); usageDataEpoch += 1; saveUsageCache(); } lastUsageFetchAt = canPrune ? now : Math.max(lastUsageFetchAt, now - 45000); renderHomePanel(); return; }
 
       const staleIds = [], presentIds = new Set(), mergeMeta = (o, m) => ({ ...o, workspace: o.workspace || m.workspace || '', parentId: o.parentId || m.parentId || '' });
       let patchedMeta = seededCache || !!cacheStore?.h(), deletedAny = false;
@@ -372,7 +372,7 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
         }
       }
       if (deletedAny || patchedMeta) { mkD(); usageDataEpoch += 1; }
-      if (!staleIds.length) { usageHasData = true; if (canPrune) lastUsageFetchAt = now; if (patchedMeta || deletedAny) saveUsageCache(); renderHomePanel(); return; }
+      if (!staleIds.length) { usageHasData = true; lastUsageFetchAt = canPrune ? now : Math.max(lastUsageFetchAt, now - 45000); if (patchedMeta || deletedAny) saveUsageCache(); renderHomePanel(); return; }
 
       usageLoading = true;
       if (seededCache) saveUsageCache();
@@ -419,7 +419,7 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
             if (i + CONC < staleIds.length && !isDestroyed()) await sleep(usageHasData ? 120 : 24);
           }
         }
-        if (!isDestroyed()) { usageHasData = true; usageDataEpoch += 1; if (canPrune) lastUsageFetchAt = Date.now(); saveUsageCache(); }
+        if (!isDestroyed()) { usageHasData = true; usageDataEpoch += 1; { const tNow = Date.now(); lastUsageFetchAt = canPrune ? tNow : Math.max(lastUsageFetchAt, tNow - 45000); } saveUsageCache(); }
       } catch { if (!isDestroyed()) usageHasData = true; }
       finally { usageLoading = false; if (!isDestroyed()) renderHomePanel(); }
     };
@@ -482,20 +482,35 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
       if (isFn(G.requestAnimationFrame)) heatTipRaf ||= G.requestAnimationFrame(flushHeatTip);
       else flushHeatTip();
     };
-    const parkPanelSeat = () => { hideHeatTip(); expApi?.cancelPanelAnim?.(panelEl, getWin()); panelSeat?.parentElement?.removeChild(panelSeat); };
-    const unmountPanelSeat = () => { if (deferredUsageTimer) deferredUsageTimer = (cT(deferredUsageTimer), 0); parkPanelSeat(); panelSeat = panelEl = panelBody = heatTipEl = null; lastPanelRenderKey = ''; };
+    const cancelPendingPark = () => { if (parkTimer) parkTimer = (cT(parkTimer), 0); };
+    const doParkPanelSeat = () => { cancelPendingPark(); hideHeatTip(); expApi?.cancelPanelAnim?.(panelEl, getWin()); if (panelSeat?.parentElement) runGuardedMut(() => panelSeat?.parentElement?.removeChild(panelSeat)); };
+    const parkPanelSeat = (immediate = false) => {
+      const d = getDoc();
+      if (immediate || !d?.querySelector?.('.agy-home')) { doParkPanelSeat(); return; }
+      if (parkTimer || !panelSeat?.isConnected) return;
+      parkTimer = sT(() => {
+        parkTimer = 0;
+        if (isDestroyed()) return;
+        const dd = getDoc();
+        if (!dd?.querySelector?.('.agy-home [data-testid="home-greeting"]')) doParkPanelSeat();
+      }, 260);
+    };
+    const unmountPanelSeat = () => { if (deferredUsageTimer) deferredUsageTimer = (cT(deferredUsageTimer), 0); doParkPanelSeat(); panelSeat = panelEl = panelBody = heatTipEl = null; lastPanelRenderKey = ''; };
     const ensurePanelSeat = () => {
       if (getHomeLayout() !== 'studio') { unmountPanelSeat(); return null; }
       const d = getDoc(), st = d?.head && d.getElementById(STUDIO_STYLE_ID), css = STUDIO_EXTRA_CSS + (expApi?.EXPAND_CSS || '');
       if (d?.head && (!st || st.textContent !== css)) runGuardedMut(() => { if (st) st.textContent = css; else { const s = mk('style', '', css, { 'data-ag-owned': '1' }); s.id = STUDIO_STYLE_ID; ap(d.head, s); } });
       const home = d?.querySelector('.agy-home');
-      if (!home) { parkPanelSeat(); return null; }
+      if (!home) { parkPanelSeat(true); return null; }
       const greeting = home.querySelector('[data-testid="home-greeting"]');
       if (!greeting?.parentElement) return null;
-      if (!panelBody) { panelSeat = markNoTr(dv(HC + 'panel-seat', { 'data-ag-owned': '1' })); panelEl = mk('section', HC + 'panel'); panelBody = dv(HC + 'panel-body'); ap(panelSeat, panelEl); }
-      expApi?.syncExpandedAttrs?.(panelSeat, panelEl, isExpanded);
-      if (panelBody.parentElement !== panelEl) ap(panelEl, panelBody);
-      if (!panelSeat.isConnected || panelSeat.parentElement !== greeting.parentElement || panelSeat.previousSibling !== greeting) greeting.parentElement.insertBefore(panelSeat, greeting.nextSibling);
+      cancelPendingPark();
+      runGuardedMut(() => {
+        if (!panelBody) { panelSeat = markNoTr(dv(HC + 'panel-seat', { 'data-ag-owned': '1' })); panelEl = mk('section', HC + 'panel'); panelBody = dv(HC + 'panel-body'); ap(panelSeat, panelEl); }
+        expApi?.syncExpandedAttrs?.(panelSeat, panelEl, isExpanded);
+        if (panelBody.parentElement !== panelEl) ap(panelEl, panelBody);
+        if (!panelSeat.isConnected || panelSeat.parentElement !== greeting.parentElement || panelSeat.previousElementSibling !== greeting) greeting.parentElement.insertBefore(panelSeat, greeting.nextSibling);
+      });
       return panelBody;
     };
 

@@ -1867,7 +1867,7 @@ const runSync = (forceFull = false) => {
           homeStudioCtl.renderHomePanel();
           const hp = qsD('.ag-cs-home-panel');
           if (hp && (ga(hp, A_PB) !== '1' || ga(hp, A_PM) !== '1')) { sas(hp, [[A_PB, '1'], [A_PM, '1']]); markRim(); }
-        } else { homeStudioCtl.parkPanelSeat(); markRim(); }
+        } else { homeStudioCtl.parkPanelSeat(!inHome); if (!inHome) markRim(); }
       }
       if (f || t || (r && (inHome || prevWasInHome || cfg.convRipple !== 'off' || rippleCtl.getMount?.()))) safe(() => rippleCtl.sync?.());
       if (frc || t) safe(() => convAuraCtl.sync?.(true));
