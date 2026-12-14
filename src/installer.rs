@@ -235,20 +235,18 @@ pub fn print_status(paths: &AppPaths) {
 }
 
 pub fn install(paths: &AppPaths, no_startup: bool, watch_themes: bool) -> Result<()> {
-    if !paths.payload_js.is_file() {
-        println!("[install] Building dist/theme_payload.js...");
-        let rep = build_payload(&BuildOptions {
-            themes_path: paths.themes_json.clone(),
-            engine_path: paths.engine_js.clone(),
-            out_path: paths.payload_js.clone(),
-        })?;
-        println!(
-            "[install] Built {} ({:.1} KB in {} ms).",
-            rep.out_path.display(),
-            rep.size_bytes as f64 / 1024.0,
-            rep.elapsed_ms
-        );
-    }
+    println!("[install] Building dist/theme_payload.js...");
+    let rep = build_payload(&BuildOptions {
+        themes_path: paths.themes_json.clone(),
+        engine_path: paths.engine_js.clone(),
+        out_path: paths.payload_js.clone(),
+    })?;
+    println!(
+        "[install] Built {} ({:.1} KB in {} ms).",
+        rep.out_path.display(),
+        rep.size_bytes as f64 / 1024.0,
+        rep.elapsed_ms
+    );
 
     if let Some(old_pid) = stop_daemon(paths)? {
         println!("[install] Stopped previous daemon (PID {old_pid}).");

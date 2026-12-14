@@ -8,6 +8,7 @@
   if (window.__AGY_MOD_VER__ !== BUILD_VER) {
     window.__AGY_MOD_VER__ = BUILD_VER;
     window.__AGY_LOADED_MODS__ = {};
+    window.__AGY_UPD_CACHE__ = null;
   }
 
   function loadLazyModule(name) {

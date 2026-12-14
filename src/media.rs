@@ -1399,6 +1399,7 @@ fn run_git(root: &Path, args: &[&str]) -> std::result::Result<String, String> {
     }
 }
 
+#[cfg(test)]
 fn parse_ls_remote_hash(output: &str) -> Option<String> {
     let first_line = output.lines().next()?.trim();
     let hash = first_line.split_whitespace().next()?;
