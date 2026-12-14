@@ -1015,6 +1015,14 @@ fn handle_connection(mut stream: TcpStream, paths: &AppPaths, md5_cache: &Md5Cac
         return handle_update_apply(&mut stream, paths);
     }
 
+    if method == "POST" && pathname == "/open_install_dir" {
+        return handle_open_install_dir(&mut stream, paths);
+    }
+
+    if method == "POST" && pathname == "/update_rebuild" {
+        return handle_update_rebuild(&mut stream, paths);
+    }
+
     if method == "GET" && pathname == "/prism_status" {
         let mut val = crate::prism::prism_status_json(paths);
         if let Some(obj) = val.as_object_mut() {
@@ -1582,6 +1590,7 @@ fn resolve_local_version(repo_root: &Path, local_short: &str) -> String {
 fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
     let pkg_version = read_package_version(&paths.root);
     let clean_default_url = DEFAULT_REPO_URL.trim_end_matches(".git").to_string();
+    let install_dir = paths.root.to_string_lossy().into_owned();
 
     let Ok(local_full_raw) = run_git(&paths.root, &["rev-parse", "HEAD"]) else {
         let remote_tag = run_git(
@@ -1600,6 +1609,7 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
             &json!({
                 "ok": true,
                 "repoUrl": clean_default_url,
+                "installDir": install_dir,
                 "localCommit": pkg_version,
                 "remoteCommit": remote_ver,
                 "localVersion": pkg_version,
@@ -1633,6 +1643,7 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
                 &json!({
                     "ok": true,
                     "repoUrl": clean_url,
+                    "installDir": install_dir,
                     "localCommit": local_short,
                     "remoteCommit": local_short,
                     "localVersion": local_version,
@@ -1663,6 +1674,7 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         &json!({
             "ok": true,
             "repoUrl": clean_url,
+            "installDir": install_dir,
             "localCommit": local_short,
             "remoteCommit": remote_short,
             "localVersion": local_version,
@@ -1674,6 +1686,95 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
             "checkedAt": now_ms()
         }),
     )
+}
+
+fn spawn_windows_updater(root: &Path, force_rebuild: bool) -> std::result::Result<(), String> {
+    let script = root.join("scripts").join("update-win.ps1");
+    if !script.is_file() {
+        return Err("scripts/update-win.ps1 not found".into());
+    }
+    #[cfg(windows)]
+    {
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+        let mut cmd = Command::new("powershell.exe");
+        cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File"])
+            .arg(&script);
+        if force_rebuild {
+            cmd.arg("-ForceRebuild");
+        }
+        cmd.current_dir(root).creation_flags(CREATE_NEW_CONSOLE);
+        cmd.spawn()
+            .map(|_| ())
+            .map_err(|e| format!("Failed to launch PowerShell updater: {e}"))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = force_rebuild;
+        Err("Auto-updater launcher is only supported on Windows".into())
+    }
+}
+
+fn handle_open_install_dir(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
+    if !paths.root.is_dir() {
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": "Install directory not found" }),
+        );
+    }
+    #[cfg(windows)]
+    {
+        match Command::new("explorer.exe").arg(&paths.root).spawn() {
+            Ok(_) => send_json(
+                stream,
+                "200 OK",
+                &json!({ "ok": true, "path": paths.root.to_string_lossy() }),
+            ),
+            Err(e) => send_json(
+                stream,
+                "200 OK",
+                &json!({ "ok": false, "error": format!("Failed to open Explorer: {e}") }),
+            ),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": "Open folder is only supported on Windows" }),
+        )
+    }
+}
+
+fn handle_update_rebuild(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
+    let script = paths.root.join("scripts").join("update-win.ps1");
+    if !script.is_file() {
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": "scripts/update-win.ps1 not found" }),
+        );
+    }
+    #[cfg(not(windows))]
+    {
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": false, "error": "Auto-updater launcher is only supported on Windows" }),
+        );
+    }
+    #[cfg(windows)]
+    {
+        send_json(
+            stream,
+            "200 OK",
+            &json!({ "ok": true, "launched": true, "path": paths.root.to_string_lossy() }),
+        )?;
+        let _ = stream.flush();
+        let _ = spawn_windows_updater(&paths.root, true);
+        Ok(())
+    }
 }
 
 fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
@@ -1741,28 +1842,37 @@ fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         );
     }
 
+    let script_available = cfg!(windows) && paths.root.join("scripts").join("update-win.ps1").is_file();
+    let will_launch_updater = updated && needs_rebuild && script_available;
+
     let message = if !updated {
         format!("Đã ở phiên bản mới nhất ({new_version})")
+    } else if will_launch_updater {
+        format!("Đã tải ({old_version} → {new_version}) — đang mở PowerShell để cập nhật Rust daemon...")
     } else if needs_rebuild {
         format!("Đã cập nhật ({old_version} → {new_version}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.")
     } else {
         format!("Đã cập nhật ({old_version} → {new_version}) — đang tự tải lại!")
     };
 
-    send_json(
-        stream,
-        "200 OK",
-        &json!({
-            "ok": true,
-            "updated": updated,
-            "fromCommit": old_short,
-            "toCommit": new_short,
-            "fromVersion": old_version,
-            "toVersion": new_version,
-            "needsRebuild": needs_rebuild,
-            "message": message
-        }),
-    )
+    let payload = json!({
+        "ok": true,
+        "updated": updated,
+        "fromCommit": old_short,
+        "toCommit": new_short,
+        "fromVersion": old_version,
+        "toVersion": new_version,
+        "needsRebuild": needs_rebuild,
+        "updaterLaunched": will_launch_updater,
+        "installDir": paths.root.to_string_lossy(),
+        "message": message
+    });
+    send_json(stream, "200 OK", &payload)?;
+    let _ = stream.flush();
+    if will_launch_updater {
+        let _ = spawn_windows_updater(&paths.root, true);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -2059,6 +2169,47 @@ mod tests {
         assert_eq!(read_package_version(&root), "v2.3.4");
         fs::write(root.join("VERSION"), "v2.5.0\n").unwrap();
         assert_eq!(read_package_version(&root), "v2.5.0");
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn update_check_reports_install_dir_and_update_rebuild_validates_script() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("agy_upd_dir_{stamp}"));
+        fs::create_dir_all(&root).unwrap();
+        fs::write(root.join("VERSION"), "v2.2.3\n").unwrap();
+
+        let paths = Arc::new(AppPaths::discover(Some(&root)));
+        let cache = Arc::new(Mutex::new(HashMap::new()));
+        let mut srv = MediaServer::start(Arc::clone(&paths), cache, 0).unwrap();
+        let port = srv.port();
+
+        let (st_chk, _, b_chk) = http_raw(
+            port,
+            format!("GET /update_check HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n").as_bytes(),
+        );
+        assert_eq!(st_chk, 200);
+        let j_chk: Value = serde_json::from_slice(&b_chk).unwrap();
+        assert_eq!(j_chk["ok"], true);
+        assert_eq!(j_chk["installDir"], paths.root.to_string_lossy().as_ref());
+        assert_eq!(j_chk["localVersion"], "v2.2.3");
+
+        let (st_reb, _, b_reb) = http_raw(
+            port,
+            format!("POST /update_rebuild HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").as_bytes(),
+        );
+        assert_eq!(st_reb, 200);
+        let j_reb: Value = serde_json::from_slice(&b_reb).unwrap();
+        assert_eq!(j_reb["ok"], false);
+        assert!(j_reb["error"]
+            .as_str()
+            .unwrap_or("")
+            .contains("update-win.ps1"));
+
+        srv.stop();
         let _ = fs::remove_dir_all(&root);
     }
 }

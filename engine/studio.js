@@ -73,6 +73,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updating: 'Updating...',
       downloading: 'Downloading update...',
       updatedRebuild: 'Updated ({commit}). Run .\\scripts\\update-win.ps1 to rebuild Rust daemon.',
+      updatedLaunching: 'Updated ({commit}) — PowerShell updater opened to rebuild daemon.',
       updatedReload: 'Updated ({commit}) — reloading!',
       updateFail: 'Update failed',
       tabWallpaper: 'Wallpaper',
@@ -220,6 +221,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       sysResetTitle: 'Reset to Defaults',
       sysResetDesc: 'Restore all Custom Theme visual settings to factory defaults.',
       sysResetBtn: 'Reset All',
+      sysInstallTitle: 'Installation Folder & Daemon',
+      sysInstallDesc: 'Open where this theme is installed, copy its path, or launch the PowerShell updater directly.',
+      sysOpenFolder: 'Open Folder',
+      sysCopyPath: 'Copy Path',
+      sysRunUpdater: 'Run Updater',
+      sysOpenedFolder: 'Opened folder in Explorer.',
+      sysUpdaterLaunched: 'Opened PowerShell updater — wait for it to finish, then restart Antigravity if needed.',
+      sysNeedDaemonUpdate: 'Current daemon is outdated — run .\\scripts\\update-win.ps1 or .\\agy-theme.bat install once.',
+      sysPathUnavailable: 'Path unavailable (daemon outdated or offline)',
       pg1Title: '1. Appearance & Colors',
       pg1Desc: 'Adjust background palette, corner radius, composer and sidebar styling.',
       pg2Title: '2. Motion & Effects',
@@ -315,6 +325,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updating: 'Đang cập nhật...',
       downloading: 'Đang tải bản mới...',
       updatedRebuild: 'Đã cập nhật ({commit}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.',
+      updatedLaunching: 'Đã tải ({commit}) — đã mở PowerShell tự cập nhật Rust daemon.',
       updatedReload: 'Đã cập nhật ({commit}) — đang tự tải lại!',
       updateFail: 'Cập nhật thất bại',
       tabWallpaper: 'Hình nền',
@@ -462,6 +473,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       sysResetTitle: 'Khôi phục mặc định',
       sysResetDesc: 'Đưa toàn bộ cài đặt giao diện Custom Theme về trạng thái ban đầu.',
       sysResetBtn: 'Reset All',
+      sysInstallTitle: 'Thư mục cài đặt & Daemon',
+      sysInstallDesc: 'Mở nhanh thư mục đang cài theme, sao chép đường dẫn hoặc chạy thẳng PowerShell cập nhật daemon.',
+      sysOpenFolder: 'Mở thư mục',
+      sysCopyPath: 'Chép đường dẫn',
+      sysRunUpdater: 'Chạy Updater',
+      sysOpenedFolder: 'Đã mở thư mục trong File Explorer.',
+      sysUpdaterLaunched: 'Đã mở cửa sổ PowerShell cập nhật — chờ chạy xong rồi mở lại Antigravity nếu cần.',
+      sysNeedDaemonUpdate: 'Daemon hiện tại đang ở bản cũ — chạy .\\scripts\\update-win.ps1 hoặc .\\agy-theme.bat install 1 lần.',
+      sysPathUnavailable: 'Chưa lấy được đường dẫn (daemon bản cũ hoặc đã tắt)',
       pg1Title: '1. Giao diện & Màu sắc',
       pg1Desc: 'Chỉnh bảng màu, bo góc, độ nổi khối khung chat và thanh bên.',
       pg2Title: '2. Hiệu ứng & Chuyển động',
@@ -557,6 +577,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updating: '更新中...',
       downloading: '正在拉取更新...',
       updatedRebuild: '已更新 ({commit})。请运行 .\\scripts\\update-win.ps1 重新编译 Rust 守护进程。',
+      updatedLaunching: '已下载 ({commit}) — 已打开 PowerShell 自动重建守护进程。',
       updatedReload: '已更新 ({commit}) — 正在自动重载！',
       updateFail: '更新失败',
       tabWallpaper: '壁纸背景',
@@ -704,6 +725,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       sysResetTitle: '恢复出厂设置',
       sysResetDesc: '将全部 Custom Theme 外观设置恢复为初始默认值。',
       sysResetBtn: '全部重置',
+      sysInstallTitle: '安装目录与守护进程',
+      sysInstallDesc: '快速打开当前安装目录、复制路径，或直接启动 PowerShell 更新守护进程。',
+      sysOpenFolder: '打开目录',
+      sysCopyPath: '复制路径',
+      sysRunUpdater: '运行更新脚本',
+      sysOpenedFolder: '已在资源管理器中打开目录。',
+      sysUpdaterLaunched: '已打开 PowerShell 更新窗口 — 等待完成后按需重启 Antigravity。',
+      sysNeedDaemonUpdate: '当前守护进程过旧 — 请先运行一次 .\\scripts\\update-win.ps1 或 .\\agy-theme.bat install。',
+      sysPathUnavailable: '无法获取路径（守护进程过旧或未运行）',
       pg1Title: '1. 外观与配色',
       pg1Desc: '调整背景色板、圆角、输入框和侧边栏样式。',
       pg2Title: '2. 动效与物理反馈',
@@ -799,6 +829,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updating: '更新中...',
       downloading: '最新版を取得中...',
       updatedRebuild: '更新完了 ({commit})。Rust デーモン再ビルドには .\\scripts\\update-win.ps1 を実行してください。',
+      updatedLaunching: '更新を取得 ({commit}) — PowerShell でデーモンを再ビルド中。',
       updatedReload: '更新完了 ({commit}) — 自動再読み込み中！',
       updateFail: '更新に失敗しました',
       tabWallpaper: '壁紙・透過',
@@ -946,6 +977,15 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       sysResetTitle: '初期設定に戻す',
       sysResetDesc: 'Custom Theme のすべての見た目設定を初期状態に戻します。',
       sysResetBtn: 'すべてリセット',
+      sysInstallTitle: 'インストール先フォルダとデーモン',
+      sysInstallDesc: 'インストール先フォルダを開く、パスをコピーする、または PowerShell アップデータを直接起動します。',
+      sysOpenFolder: 'フォルダを開く',
+      sysCopyPath: 'パスをコピー',
+      sysRunUpdater: 'アップデータ実行',
+      sysOpenedFolder: 'エクスプローラーでフォルダを開きました。',
+      sysUpdaterLaunched: 'PowerShell アップデータを起動しました — 完了後、必要に応じて Antigravity を再起動してください。',
+      sysNeedDaemonUpdate: '現在のデーモンが古いです — 先に .\\scripts\\update-win.ps1 または .\\agy-theme.bat install を1回実行してください。',
+      sysPathUnavailable: 'パスを取得できません（デーモンが古いか停止中）',
       pg1Title: '1. 外観とカラー',
       pg1Desc: '背景パレット、角丸、入力欄・サイドバーの装飾を調整します。',
       pg2Title: '2. モーション & エフェクト',
@@ -1811,8 +1851,14 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             updBtn.textContent = t('checkUpdates');
             updBtn.className = 'agy-st-btn';
             updStatus.textContent = data.needsRebuild
-              ? t('updatedRebuild', { commit: data.toVersion || data.toCommit })
+              ? (data.updaterLaunched
+                  ? t('updatedLaunching', { commit: data.toVersion || data.toCommit })
+                  : t('updatedRebuild', { commit: data.toVersion || data.toCommit }))
               : t('updatedReload', { commit: data.toVersion || data.toCommit });
+            updStatus.title = updStatus.textContent;
+            if (data.needsRebuild && data.updaterLaunched) {
+              updStatus.style.color = '#86efac';
+            }
             if (!data.needsRebuild && data.updated) {
               setTimeout(() => {
                 const bd = document.getElementById('agy-custom-theme-modal-backdrop');
@@ -2259,6 +2305,22 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         </div>
 
         <div class="agy-studio-pane" data-pane="system" style="display: ${activeTab === 'system' ? 'block' : 'none'};">
+          <div class="agy-st-section">
+            <div class="agy-st-sec-head">
+              <div>
+                <div class="agy-st-sec-title">${t('sysInstallTitle')}</div>
+                <div class="agy-st-sec-sub">${t('sysInstallDesc')}</div>
+              </div>
+            </div>
+            <div id="agy-install-path" style="padding: 8px 10px; border-radius: 8px; background: var(--st-surface); border: 1px solid var(--st-border); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; color: var(--st-text-sub); user-select: all; word-break: break-all;">${t('sysPathUnavailable')}</div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;">
+              <button id="agy-open-dir-btn" type="button" class="agy-st-btn">${t('sysOpenFolder')}</button>
+              <button id="agy-copy-dir-btn" type="button" class="agy-st-btn">${t('sysCopyPath')}</button>
+              <button id="agy-run-updater-btn" type="button" class="agy-st-btn agy-st-btn-ready" style="display: none;">${t('sysRunUpdater')}</button>
+              <span id="agy-install-dir-msg" style="font-size: 12px; color: var(--st-muted);"></span>
+            </div>
+          </div>
+
           <div class="agy-st-section">
             <div class="agy-st-sec-head">
               <div>
@@ -2889,6 +2951,128 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         if (userAvPreview) userAvPreview.style.borderRadius = v + '%';
         if (agentAvPreview) agentAvPreview.style.borderRadius = v + '%';
         applyTheme({ avatarRadius: v }, { debounceSave: true });
+      });
+    }
+
+    const installPathEl = container.querySelector('#agy-install-path');
+    const openDirBtn = container.querySelector('#agy-open-dir-btn');
+    const copyDirBtn = container.querySelector('#agy-copy-dir-btn');
+    const runUpdaterBtn = container.querySelector('#agy-run-updater-btn');
+    const installDirMsg = container.querySelector('#agy-install-dir-msg');
+    const mediaBaseForSys = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
+    let resolvedInstallDir = '';
+
+    const applyInstallInfo = (info) => {
+      if (!info || !info.ok) return;
+      if (info.installDir) {
+        resolvedInstallDir = String(info.installDir);
+        if (installPathEl) installPathEl.textContent = resolvedInstallDir;
+      }
+      if (runUpdaterBtn) {
+        const isGitMode = info.installMode === 'git' || info.canAutoUpdate === true;
+        runUpdaterBtn.style.display = isGitMode ? 'inline-flex' : 'none';
+      }
+    };
+
+    if (window.__AGY_UPD_CACHE__ && window.__AGY_UPD_CACHE__.data) {
+      applyInstallInfo(window.__AGY_UPD_CACHE__.data);
+    } else if (mediaBaseForSys) {
+      fetch(`${mediaBaseForSys}/update_check`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.ok) {
+            window.__AGY_UPD_CACHE__ = { ts: Date.now(), data: d };
+            if (document.body.contains(container)) applyInstallInfo(d);
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (openDirBtn) {
+      openDirBtn.addEventListener('click', async () => {
+        if (!mediaBaseForSys) {
+          if (installDirMsg) {
+            installDirMsg.style.color = '#fca5a5';
+            installDirMsg.textContent = t('noMediaServer');
+          }
+          return;
+        }
+        try {
+          const resp = await fetch(`${mediaBaseForSys}/open_install_dir`, { method: 'POST' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data && data.ok) {
+            if (data.path && installPathEl) {
+              resolvedInstallDir = String(data.path);
+              installPathEl.textContent = resolvedInstallDir;
+            }
+            if (installDirMsg) {
+              installDirMsg.style.color = '#86efac';
+              installDirMsg.textContent = t('sysOpenedFolder');
+            }
+          } else if (installDirMsg) {
+            installDirMsg.style.color = '#fca5a5';
+            installDirMsg.textContent = (data && data.error) || t('sysNeedDaemonUpdate');
+          }
+        } catch (err) {
+          if (installDirMsg) {
+            installDirMsg.style.color = '#fcd34d';
+            installDirMsg.textContent = t('sysNeedDaemonUpdate');
+          }
+        }
+      });
+    }
+
+    if (copyDirBtn) {
+      copyDirBtn.addEventListener('click', () => {
+        const pathVal = resolvedInstallDir || (installPathEl && installPathEl.textContent) || '';
+        if (!pathVal || pathVal === t('sysPathUnavailable')) {
+          if (installDirMsg) {
+            installDirMsg.style.color = '#fcd34d';
+            installDirMsg.textContent = t('sysNeedDaemonUpdate');
+          }
+          return;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(pathVal).then(() => {
+            copyDirBtn.textContent = t('sysCopied');
+            setTimeout(() => { copyDirBtn.textContent = t('sysCopyPath'); }, 1500);
+          }).catch(() => {});
+        }
+      });
+    }
+
+    if (runUpdaterBtn) {
+      runUpdaterBtn.addEventListener('click', async () => {
+        if (!mediaBaseForSys) {
+          if (installDirMsg) {
+            installDirMsg.style.color = '#fca5a5';
+            installDirMsg.textContent = t('noMediaServer');
+          }
+          return;
+        }
+        runUpdaterBtn.disabled = true;
+        try {
+          const resp = await fetch(`${mediaBaseForSys}/update_rebuild`, { method: 'POST' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data && data.ok) {
+            if (installDirMsg) {
+              installDirMsg.style.color = '#86efac';
+              installDirMsg.textContent = t('sysUpdaterLaunched');
+            }
+          } else if (installDirMsg) {
+            installDirMsg.style.color = '#fca5a5';
+            installDirMsg.textContent = (data && data.error) || t('sysNeedDaemonUpdate');
+          }
+        } catch (err) {
+          if (installDirMsg) {
+            installDirMsg.style.color = '#fcd34d';
+            installDirMsg.textContent = t('sysNeedDaemonUpdate');
+          }
+        } finally {
+          setTimeout(() => { runUpdaterBtn.disabled = false; }, 1500);
+        }
       });
     }
 
