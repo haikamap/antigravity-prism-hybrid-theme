@@ -51,13 +51,62 @@ $NewShort = (& $GitCmd.Source -C $RepoRoot rev-parse --short HEAD).Trim()
 $NewVer = (& $GitCmd.Source -C $RepoRoot describe --tags --exact-match --match "v*" HEAD 2>$null | Out-String).Trim()
 if (-not $NewVer) { $NewVer = $NewShort }
 
+$RebuildReason = ''
 $NeedsRustBuild = $ForceRebuild.IsPresent -or (-not (Test-Path $CliExe)) -or (-not (Test-Path $DaemonExe))
+if ($ForceRebuild.IsPresent) {
+    $RebuildReason = 'forced rebuild'
+} elseif ((-not (Test-Path $CliExe)) -or (-not (Test-Path $DaemonExe))) {
+    $RebuildReason = 'release binaries missing'
+}
 if (-not $NeedsRustBuild -and $OldFull -ne $NewFull) {
     $ChangedFiles = (& $GitCmd.Source -C $RepoRoot diff --name-only $OldFull $NewFull)
     foreach ($Line in $ChangedFiles) {
         $F = ([string]$Line).Trim()
         if ($F.StartsWith('src/') -or $F -eq 'Cargo.toml' -or $F -eq 'Cargo.lock') {
             $NeedsRustBuild = $true
+            $RebuildReason = "Rust source updated ($OldVer -> $NewVer)"
+            break
+        }
+    }
+}
+if (-not $NeedsRustBuild) {
+    $CargoTomlPath = Join-Path $RepoRoot 'Cargo.toml'
+    $CargoVer = ''
+    if (Test-Path $CargoTomlPath) {
+        foreach ($Line in (Get-Content -Path $CargoTomlPath)) {
+            if ($Line -match '^\s*version\s*=\s*"([^"]+)"') {
+                $CargoVer = $Matches[1].Trim()
+                break
+            }
+        }
+    }
+    $CliVerOut = (& $CliExe --version 2>$null | Out-String).Trim()
+    $CliVer = ($CliVerOut -replace '^agy-theme\s+', '').Trim()
+    if ($CargoVer -and $CliVer -ne $CargoVer) {
+        $NeedsRustBuild = $true
+        $RebuildReason = "binary version ($CliVer) != Cargo.toml ($CargoVer)"
+    }
+}
+if (-not $NeedsRustBuild) {
+    $CliMtime = (Get-Item -Path $CliExe).LastWriteTimeUtc
+    $DaemonMtime = (Get-Item -Path $DaemonExe).LastWriteTimeUtc
+    $BinMtime = $CliMtime
+    if ($DaemonMtime -lt $BinMtime) { $BinMtime = $DaemonMtime }
+    $SourceFiles = @()
+    foreach ($MetaName in @('Cargo.toml', 'Cargo.lock')) {
+        $MetaPath = Join-Path $RepoRoot $MetaName
+        if (Test-Path $MetaPath) {
+            $SourceFiles += Get-Item -Path $MetaPath
+        }
+    }
+    $SrcDir = Join-Path $RepoRoot 'src'
+    if (Test-Path $SrcDir) {
+        $SourceFiles += @(Get-ChildItem -Path $SrcDir -Filter '*.rs' -Recurse -File)
+    }
+    foreach ($SrcFile in $SourceFiles) {
+        if ($SrcFile.LastWriteTimeUtc -gt $BinMtime) {
+            $NeedsRustBuild = $true
+            $RebuildReason = 'Rust source files are newer than compiled binaries'
             break
         }
     }
@@ -69,7 +118,11 @@ if ($NeedsRustBuild) {
         Write-Error "Rust source changed or binaries missing, but 'cargo' was not found in PATH."
         exit 1
     }
-    Write-Host "[3/4] Rust source updated ($OldVer -> $NewVer). Rebuilding release binaries..."
+    if ($RebuildReason) {
+        Write-Host "[3/4] Rebuilding release binaries ($RebuildReason)..."
+    } else {
+        Write-Host "[3/4] Rust source updated ($OldVer -> $NewVer). Rebuilding release binaries..."
+    }
     if (Test-Path $CliExe) {
         & $CliExe --root $RepoRoot stop | Out-Null
     }
@@ -109,8 +162,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
-if ($OldFull -eq $NewFull) {
+if ($OldFull -eq $NewFull -and -not $NeedsRustBuild) {
     Write-Host "Already up to date ($NewVer)."
+} elseif ($OldFull -eq $NewFull) {
+    Write-Host "Rebuilt Rust daemon and verified ($NewVer)."
 } else {
     Write-Host "Updated successfully: $OldVer -> $NewVer"
 }

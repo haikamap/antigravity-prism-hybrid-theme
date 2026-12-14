@@ -64,6 +64,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updateNow: 'Update Now ({from} → {to})',
       downloadRelease: 'Download {to}',
       releaseOpened: 'Opened GitHub Releases ({to})',
+      daemonOutdated: 'Daemon outdated ({commit}) — run .\\scripts\\update-win.ps1 or .\\agy-theme.bat install',
       updateAvailable: 'Update available!',
       upToDate: 'Up to date ({commit})',
       noMediaServer: 'Media Server unavailable',
@@ -209,6 +210,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismCleanedOk: 'Removed {count} conflicting item(s). Restart Antigravity completely.',
       prismCleanNone: 'No conflicting standalone Prism found.',
       prismCleanErr: 'Failed to remove standalone Prism',
+      prismCleanNeedRebuild: 'Your Rust daemon is outdated. Run .\\scripts\\update-win.ps1 (or download the latest .zip and run .\\agy-theme.bat install) first.',
       sysBackupTitle: 'Backup & Restore JSON',
       sysBackupDesc: 'Export current config to clipboard or paste JSON to restore quickly.',
       sysExport: 'Export JSON',
@@ -304,6 +306,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updateNow: 'Cập nhật ngay ({from} → {to})',
       downloadRelease: 'Tải bản {to}',
       releaseOpened: 'Đã mở trang tải {to}',
+      daemonOutdated: 'Daemon cũ ({commit}) — chạy .\\scripts\\update-win.ps1 hoặc .\\agy-theme.bat install',
       updateAvailable: 'Có bản mới!',
       upToDate: 'Đã mới nhất ({commit})',
       noMediaServer: 'Không tìm thấy Media Server',
@@ -449,6 +452,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismCleanedOk: 'Đã xóa {count} mục xung đột. Hãy tắt hẳn và mở lại Antigravity.',
       prismCleanNone: 'Không phát hiện Prism độc lập nào bị xung đột.',
       prismCleanErr: 'Lỗi khi gỡ Prism độc lập',
+      prismCleanNeedRebuild: 'Lõi Rust daemon đang ở bản cũ. Hãy chạy .\\scripts\\update-win.ps1 (hoặc tải file .zip mới và chạy .\\agy-theme.bat install) trước.',
       sysBackupTitle: 'Sao lưu & Khôi phục JSON',
       sysBackupDesc: 'Xuất cấu hình hiện tại ra clipboard hoặc dán JSON để khôi phục nhanh.',
       sysExport: 'Export JSON',
@@ -544,6 +548,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updateNow: '立即更新 ({from} → {to})',
       downloadRelease: '下载 {to}',
       releaseOpened: '已打开发布页 ({to})',
+      daemonOutdated: '守护进程过旧 ({commit}) — 请运行 .\\scripts\\update-win.ps1 或 .\\agy-theme.bat install',
       updateAvailable: '有新版本！',
       upToDate: '已是最新 ({commit})',
       noMediaServer: '未连接到媒体服务器',
@@ -689,6 +694,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismCleanedOk: '已移除 {count} 个冲突项，请完全重启 Antigravity。',
       prismCleanNone: '未发现冲突的独立版 Prism。',
       prismCleanErr: '移除独立版 Prism 失败',
+      prismCleanNeedRebuild: 'Rust 守护进程版本过旧，请先运行 .\\scripts\\update-win.ps1（或下载最新 .zip 并运行 .\\agy-theme.bat install）。',
       sysBackupTitle: 'JSON 备份与恢复',
       sysBackupDesc: '导出当前配置到剪贴板，或粘贴 JSON 快速恢复。',
       sysExport: '导出 JSON',
@@ -784,6 +790,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       updateNow: '今すぐ更新 ({from} → {to})',
       downloadRelease: '{to} をダウンロード',
       releaseOpened: 'リリースページを開きました ({to})',
+      daemonOutdated: 'デーモンが古いです ({commit}) — .\\scripts\\update-win.ps1 または .\\agy-theme.bat install を実行',
       updateAvailable: '新しいバージョンがあります！',
       upToDate: '最新です ({commit})',
       noMediaServer: 'メディアサーバー未接続',
@@ -929,6 +936,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismCleanedOk: '{count} 件の競合項目を削除しました。Antigravity を完全に再起動してください。',
       prismCleanNone: '競合する独立版 Prism は見つかりませんでした。',
       prismCleanErr: '独立版 Prism の削除に失敗しました',
+      prismCleanNeedRebuild: 'Rust デーモンが古いです。先に .\\scripts\\update-win.ps1（または最新 .zip で .\\agy-theme.bat install）を実行してください。',
       sysBackupTitle: 'JSON バックアップ & 復元',
       sysBackupDesc: '現在の設定をクリップボードへコピー、または JSON を貼り付けて復元します。',
       sysExport: 'JSON エクスポート',
@@ -1742,11 +1750,20 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             updBtn.className = 'agy-st-btn agy-st-btn-ready';
             updStatus.textContent = t('updateAvailable');
           }
+        } else if (data.canAutoUpdate === undefined) {
+          updBtn.dataset.mode = 'check';
+          updBtn.textContent = t('checkUpdates');
+          updBtn.className = 'agy-st-btn';
+          updStatus.textContent = t('daemonOutdated', { commit: data.localVersion || data.localCommit });
+          updStatus.style.color = '#fcd34d';
+          updStatus.title = updStatus.textContent;
         } else {
           updBtn.dataset.mode = 'check';
           updBtn.textContent = t('checkUpdates');
           updBtn.className = 'agy-st-btn';
           updStatus.textContent = t('upToDate', { commit: data.localVersion || data.localCommit });
+          updStatus.style.color = 'var(--st-muted)';
+          updStatus.title = updStatus.textContent;
         }
       };
       const checkForUpdates = async (silent = false) => {
@@ -3914,7 +3931,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             });
             const data = await resp.json();
             if (!resp.ok || !data.ok) {
-              setMsg(data.error || t('prismCleanErr'), true);
+              const errStr = String(data.error || '');
+              setMsg(errStr.toLowerCase().includes('invalid action') ? t('prismCleanNeedRebuild') : (errStr || t('prismCleanErr')), true);
               return;
             }
             if (data.status) renderPrismState(data.status);

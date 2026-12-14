@@ -18,6 +18,10 @@ window.__AGY_LAZY_PETS__ = function (ctx) {
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
+      .surface-composer-card[data-ag-cs-crab-anchor] {
+        position: relative !important;
+        overflow: visible !important;
+      }
       .ag-cs-crab {
         position: absolute;
         right: 6px;
@@ -224,6 +228,7 @@ window.__AGY_LAZY_PETS__ = function (ctx) {
     }
 
     destroyPets();
+    ensureStyle();
     rt.mode = mode;
     rt.card = card;
     card.setAttribute('data-ag-cs-crab-anchor', 'composer');
@@ -232,6 +237,7 @@ window.__AGY_LAZY_PETS__ = function (ctx) {
     stage.className = 'ag-cs-crab ag-cs-dual-stage';
     stage.dataset.agyStandalonePet = '1';
     stage.setAttribute('data-ag-no-i18n', '');
+    stage.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(100% - 9px);height:84px;z-index:22;pointer-events:none;user-select:none;overflow:visible;';
     card.appendChild(stage);
     rt.stage = stage;
 
@@ -260,6 +266,7 @@ window.__AGY_LAZY_PETS__ = function (ctx) {
         destroyPets();
         return;
       }
+      if (!document.getElementById(STYLE_ID)) ensureStyle();
       const curCard = document.querySelector('.surface-composer-card');
       if (!curCard) return;
       if (rt.card !== curCard || !rt.stage || !rt.stage.isConnected) {

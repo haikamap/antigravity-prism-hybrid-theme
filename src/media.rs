@@ -1476,6 +1476,23 @@ fn is_semver_newer(remote: &str, local: &str) -> bool {
     }
 }
 
+fn read_package_version(repo_root: &Path) -> String {
+    if let Ok(raw) = fs::read_to_string(repo_root.join("VERSION")) {
+        let trimmed = raw.trim().trim_start_matches('\u{FEFF}');
+        if !trimmed.is_empty() {
+            let candidate = if trimmed.starts_with('v') {
+                trimmed.to_string()
+            } else {
+                format!("v{trimmed}")
+            };
+            if parse_semver_tag(&candidate).is_some() {
+                return candidate;
+            }
+        }
+    }
+    format!("v{}", env!("CARGO_PKG_VERSION"))
+}
+
 fn parse_ls_remote_main_and_version(output: &str) -> Option<(String, String)> {
     let mut remote_full: Option<String> = None;
     let mut tag_hashes: std::collections::BTreeMap<String, String> =
@@ -1563,7 +1580,7 @@ fn resolve_local_version(repo_root: &Path, local_short: &str) -> String {
 }
 
 fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
-    let pkg_version = format!("v{}", env!("CARGO_PKG_VERSION"));
+    let pkg_version = read_package_version(&paths.root);
     let clean_default_url = DEFAULT_REPO_URL.trim_end_matches(".git").to_string();
 
     let Ok(local_full_raw) = run_git(&paths.root, &["rev-parse", "HEAD"]) else {
@@ -2027,5 +2044,21 @@ mod tests {
         assert!(is_semver_newer("v2.2.1", "v2.2.0"));
         assert!(!is_semver_newer("v2.2.1", "v2.2.1"));
         assert!(!is_semver_newer("v2.1.9", "v2.2.0"));
+    }
+
+    #[test]
+    fn read_package_version_prefers_version_file() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("agy_ver_file_{stamp}"));
+        fs::create_dir_all(&root).unwrap();
+        assert_eq!(read_package_version(&root), format!("v{}", env!("CARGO_PKG_VERSION")));
+        fs::write(root.join("VERSION"), "2.3.4\n").unwrap();
+        assert_eq!(read_package_version(&root), "v2.3.4");
+        fs::write(root.join("VERSION"), "v2.5.0\n").unwrap();
+        assert_eq!(read_package_version(&root), "v2.5.0");
+        let _ = fs::remove_dir_all(&root);
     }
 }
