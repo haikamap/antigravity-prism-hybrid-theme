@@ -29,11 +29,13 @@ if ($Dirty) {
 
 $OldFull = (& $GitCmd.Source -C $RepoRoot rev-parse HEAD).Trim()
 $OldShort = (& $GitCmd.Source -C $RepoRoot rev-parse --short HEAD).Trim()
+$OldVer = (& $GitCmd.Source -C $RepoRoot describe --tags --exact-match --match "v*" HEAD 2>$null | Out-String).Trim()
+if (-not $OldVer) { $OldVer = $OldShort }
 
 Write-Host "[1/4] Fetching origin/main..."
-& $GitCmd.Source -C $RepoRoot fetch origin main
+& $GitCmd.Source -C $RepoRoot fetch origin main --tags
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "git fetch origin main failed."
+    Write-Error "git fetch origin main --tags failed."
     exit $LASTEXITCODE
 }
 
@@ -46,6 +48,8 @@ if ($LASTEXITCODE -ne 0) {
 
 $NewFull = (& $GitCmd.Source -C $RepoRoot rev-parse HEAD).Trim()
 $NewShort = (& $GitCmd.Source -C $RepoRoot rev-parse --short HEAD).Trim()
+$NewVer = (& $GitCmd.Source -C $RepoRoot describe --tags --exact-match --match "v*" HEAD 2>$null | Out-String).Trim()
+if (-not $NewVer) { $NewVer = $NewShort }
 
 $NeedsRustBuild = $ForceRebuild.IsPresent -or (-not (Test-Path $CliExe)) -or (-not (Test-Path $DaemonExe))
 if (-not $NeedsRustBuild -and $OldFull -ne $NewFull) {
@@ -65,7 +69,7 @@ if ($NeedsRustBuild) {
         Write-Error "Rust source changed or binaries missing, but 'cargo' was not found in PATH."
         exit 1
     }
-    Write-Host "[3/4] Rust source updated ($OldShort -> $NewShort). Rebuilding release binaries..."
+    Write-Host "[3/4] Rust source updated ($OldVer -> $NewVer). Rebuilding release binaries..."
     if (Test-Path $CliExe) {
         & $CliExe --root $RepoRoot stop | Out-Null
     }
@@ -90,7 +94,7 @@ if ($NeedsRustBuild) {
         exit $LASTEXITCODE
     }
 } else {
-    Write-Host "[3/4] Rebuilding Lazy HTTP payload ($OldShort -> $NewShort)..."
+    Write-Host "[3/4] Rebuilding Lazy HTTP payload ($OldVer -> $NewVer)..."
     & $CliExe --root $RepoRoot build
     if ($LASTEXITCODE -ne 0) {
         Write-Error "agy-theme build failed."
@@ -106,7 +110,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host ""
 if ($OldFull -eq $NewFull) {
-    Write-Host "Already up to date ($NewShort)."
+    Write-Host "Already up to date ($NewVer)."
 } else {
-    Write-Host "Updated successfully: $OldShort -> $NewShort"
+    Write-Host "Updated successfully: $OldVer -> $NewVer"
 }

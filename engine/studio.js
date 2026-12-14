@@ -1111,7 +1111,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         }
         if (data.updateAvailable) {
           updBtn.dataset.mode = 'apply';
-          updBtn.textContent = t('updateNow', { from: data.localCommit, to: data.remoteCommit });
+          updBtn.textContent = t('updateNow', { from: data.localVersion || data.localCommit, to: data.remoteVersion || data.remoteCommit });
           updBtn.style.background = 'rgba(34, 197, 94, 0.18)';
           updBtn.style.borderColor = 'rgba(74, 222, 128, 0.45)';
           updBtn.style.color = '#86efac';
@@ -1122,7 +1122,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           updBtn.style.background = 'rgba(255,255,255,0.08)';
           updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
           updBtn.style.color = '#e4e4e7';
-          updStatus.textContent = t('upToDate', { commit: data.localCommit });
+          updStatus.textContent = t('upToDate', { commit: data.localVersion || data.localCommit });
         }
       };
       const checkForUpdates = async (silent = false) => {
@@ -1172,8 +1172,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
             updBtn.style.borderColor = 'rgba(255,255,255,0.16)';
             updBtn.style.color = '#e4e4e7';
             updStatus.textContent = data.needsRebuild
-              ? t('updatedRebuild', { commit: data.toCommit })
-              : t('updatedReload', { commit: data.toCommit });
+              ? t('updatedRebuild', { commit: data.toVersion || data.toCommit })
+              : t('updatedReload', { commit: data.toVersion || data.toCommit });
             if (!data.needsRebuild && data.updated) {
               setTimeout(() => {
                 const bd = document.getElementById('agy-custom-theme-modal-backdrop');

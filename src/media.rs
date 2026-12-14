@@ -1409,6 +1409,111 @@ fn parse_ls_remote_hash(output: &str) -> Option<String> {
     }
 }
 
+fn parse_semver_tag(tag: &str) -> Option<(u64, u64, u64)> {
+    let rest = tag.strip_prefix('v')?;
+    let mut parts = rest.split('.');
+    let major = parts.next()?;
+    let minor = parts.next()?;
+    let patch = parts.next()?;
+    if parts.next().is_some()
+        || major.is_empty()
+        || minor.is_empty()
+        || patch.is_empty()
+        || !major.bytes().all(|b| b.is_ascii_digit())
+        || !minor.bytes().all(|b| b.is_ascii_digit())
+        || !patch.bytes().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    Some((major.parse().ok()?, minor.parse().ok()?, patch.parse().ok()?))
+}
+
+fn parse_ls_remote_main_and_version(output: &str) -> Option<(String, String)> {
+    let mut remote_full: Option<String> = None;
+    let mut tag_hashes: std::collections::BTreeMap<String, String> =
+        std::collections::BTreeMap::new();
+
+    for line in output.lines() {
+        let mut cols = line.split_whitespace();
+        let Some(raw_hash) = cols.next() else {
+            continue;
+        };
+        let Some(ref_name) = cols.next() else {
+            continue;
+        };
+        if raw_hash.len() != 40 || !raw_hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+            continue;
+        }
+        let hash = raw_hash.to_ascii_lowercase();
+        if ref_name == "refs/heads/main" {
+            remote_full = Some(hash);
+        } else if let Some(raw_tag) = ref_name.strip_prefix("refs/tags/") {
+            let (tag, is_deref) = match raw_tag.strip_suffix("^{}") {
+                Some(t) => (t, true),
+                None => (raw_tag, false),
+            };
+            if parse_semver_tag(tag).is_some() && (is_deref || !tag_hashes.contains_key(tag)) {
+                tag_hashes.insert(tag.to_string(), hash);
+            }
+        }
+    }
+
+    let remote_full = remote_full?;
+    let short7: String = remote_full.chars().take(7).collect();
+
+    let mut exact_best: Option<((u64, u64, u64), String)> = None;
+    let mut overall_best: Option<((u64, u64, u64), String)> = None;
+    for (tag, hash) in &tag_hashes {
+        let Some(ver) = parse_semver_tag(tag) else {
+            continue;
+        };
+        if hash == &remote_full && exact_best.as_ref().is_none_or(|(b, _)| ver > *b) {
+            exact_best = Some((ver, tag.clone()));
+        }
+        if overall_best.as_ref().is_none_or(|(b, _)| ver > *b) {
+            overall_best = Some((ver, tag.clone()));
+        }
+    }
+
+    let version = if let Some((_, tag)) = exact_best {
+        tag
+    } else if let Some((_, tag)) = overall_best {
+        format!("{tag}+{short7}")
+    } else {
+        short7
+    };
+
+    Some((remote_full, version))
+}
+
+fn resolve_local_version(repo_root: &Path, local_short: &str) -> String {
+    if let Ok(exact) = run_git(repo_root, &["describe", "--tags", "--exact-match", "--match", "v*", "HEAD"]) {
+        let t = exact.trim();
+        if !t.is_empty() {
+            return t.to_string();
+        }
+    }
+    if let Ok(desc) = run_git(repo_root, &["describe", "--tags", "--abbrev=7", "--match", "v*", "HEAD"]) {
+        let d = desc.trim();
+        if let Some(pos) = d.rfind("-g") {
+            let prefix = &d[..pos];
+            if let Some(dash) = prefix.rfind('-') {
+                let count = &prefix[dash + 1..];
+                if !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit()) {
+                    let tag = &prefix[..dash];
+                    if !tag.is_empty() {
+                        return format!("{tag}+{local_short}");
+                    }
+                }
+            }
+        }
+        if !d.is_empty() {
+            return d.to_string();
+        }
+    }
+    local_short.to_string()
+}
+
 fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
     let local_full = match run_git(&paths.root, &["rev-parse", "HEAD"]) {
         Ok(v) => v.to_ascii_lowercase(),
@@ -1418,13 +1523,14 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
     };
     let local_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
         .unwrap_or_else(|_| local_full.chars().take(7).collect());
+    let local_version = resolve_local_version(&paths.root, &local_short);
 
     let raw_url = run_git(&paths.root, &["remote", "get-url", "origin"])
         .unwrap_or_else(|_| DEFAULT_REPO_URL.to_string());
     let clean_url = raw_url.trim_end_matches(".git").to_string();
 
-    let ls_out = match run_git(&paths.root, &["ls-remote", "origin", "refs/heads/main"])
-        .or_else(|_| run_git(&paths.root, &["ls-remote", DEFAULT_REPO_URL, "refs/heads/main"]))
+    let ls_out = match run_git(&paths.root, &["ls-remote", "origin", "refs/heads/main", "refs/tags/v*"])
+        .or_else(|_| run_git(&paths.root, &["ls-remote", DEFAULT_REPO_URL, "refs/heads/main", "refs/tags/v*"]))
     {
         Ok(v) => v,
         Err(err) => {
@@ -1432,7 +1538,7 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         }
     };
 
-    let Some(remote_full) = parse_ls_remote_hash(&ls_out) else {
+    let Some((remote_full, remote_version)) = parse_ls_remote_main_and_version(&ls_out) else {
         return send_json(
             stream,
             "200 OK",
@@ -1450,6 +1556,8 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
             "repoUrl": clean_url,
             "localCommit": local_short,
             "remoteCommit": remote_short,
+            "localVersion": local_version,
+            "remoteVersion": remote_version,
             "updateAvailable": update_available,
             "checkedAt": now_ms()
         }),
@@ -1479,8 +1587,9 @@ fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         .to_ascii_lowercase();
     let old_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
         .unwrap_or_else(|_| old_full.chars().take(7).collect());
+    let old_version = resolve_local_version(&paths.root, &old_short);
 
-    if let Err(err) = run_git(&paths.root, &["fetch", "origin", "main"]) {
+    if let Err(err) = run_git(&paths.root, &["fetch", "origin", "main", "--tags"]) {
         return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
     }
     if let Err(err) = run_git(&paths.root, &["pull", "--ff-only", "origin", "main"]) {
@@ -1492,6 +1601,7 @@ fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         .to_ascii_lowercase();
     let new_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
         .unwrap_or_else(|_| new_full.chars().take(7).collect());
+    let new_version = resolve_local_version(&paths.root, &new_short);
 
     let updated = !old_full.is_empty() && !new_full.is_empty() && old_full != new_full;
     let needs_rebuild = if updated {
@@ -1520,11 +1630,11 @@ fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
     }
 
     let message = if !updated {
-        format!("Đã ở phiên bản mới nhất ({new_short})")
+        format!("Đã ở phiên bản mới nhất ({new_version})")
     } else if needs_rebuild {
-        format!("Đã cập nhật ({old_short} → {new_short}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.")
+        format!("Đã cập nhật ({old_version} → {new_version}). Chạy .\\scripts\\update-win.ps1 để build lại Rust daemon.")
     } else {
-        format!("Đã cập nhật ({old_short} → {new_short}) — đang tự tải lại!")
+        format!("Đã cập nhật ({old_version} → {new_version}) — đang tự tải lại!")
     };
 
     send_json(
@@ -1535,6 +1645,8 @@ fn handle_update_apply(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
             "updated": updated,
             "fromCommit": old_short,
             "toCommit": new_short,
+            "fromVersion": old_version,
+            "toVersion": new_version,
             "needsRebuild": needs_rebuild,
             "message": message
         }),
@@ -1698,6 +1810,46 @@ mod tests {
         );
         assert_eq!(parse_ls_remote_hash("not-a-hash\trefs/heads/main"), None);
         assert_eq!(parse_ls_remote_hash(""), None);
+    }
+
+    #[test]
+    fn parse_ls_remote_main_and_version_resolves_tags_and_fallback() {
+        let head = "1111111222222233333334444444555555566666";
+        let other = "aaaaaaa222222233333334444444555555566666";
+        let tag_obj = "bbbbbbb222222233333334444444555555566666";
+
+        // Annotated tag dereferenced to HEAD wins with numeric SemVer ordering (v2.10.0 > v2.2.0)
+        let sample = format!(
+            "{head}\trefs/heads/main\n\
+             {other}\trefs/tags/v2.2.0\n\
+             {tag_obj}\trefs/tags/v2.10.0\n\
+             {head}\trefs/tags/v2.10.0^{{}}\n"
+        );
+        assert_eq!(
+            parse_ls_remote_main_and_version(&sample),
+            Some((head.to_string(), "v2.10.0".to_string()))
+        );
+
+        // Lightweight tag pointing directly to HEAD
+        let light = format!("{head}\trefs/heads/main\n{head}\trefs/tags/v2.1.0\n");
+        assert_eq!(
+            parse_ls_remote_main_and_version(&light),
+            Some((head.to_string(), "v2.1.0".to_string()))
+        );
+
+        // Untagged commit ahead of latest tag formats as <latestTag>+<short7>
+        let ahead = format!("{head}\trefs/heads/main\n{other}\trefs/tags/v2.10.0\n");
+        assert_eq!(
+            parse_ls_remote_main_and_version(&ahead),
+            Some((head.to_string(), "v2.10.0+1111111".to_string()))
+        );
+
+        // No SemVer tags falls back to short7
+        let no_tags = format!("{head}\trefs/heads/main\n");
+        assert_eq!(
+            parse_ls_remote_main_and_version(&no_tags),
+            Some((head.to_string(), "1111111".to_string()))
+        );
     }
 
     #[test]
