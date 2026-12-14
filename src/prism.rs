@@ -277,7 +277,279 @@ pub fn prism_status_json(paths: &AppPaths) -> Value {
         "pid": pid,
         "nodeFound": node_found,
         "config": config,
+        "standaloneConflict": detect_standalone_prism(paths),
     })
+}
+
+fn resolve_home_dir() -> Option<PathBuf> {
+    #[cfg(windows)]
+    {
+        env::var_os("USERPROFILE")
+            .or_else(|| env::var_os("HOME"))
+            .map(PathBuf::from)
+    }
+    #[cfg(not(windows))]
+    {
+        env::var_os("HOME").map(PathBuf::from)
+    }
+}
+
+fn is_same_or_inside(candidate: &Path, root: &Path) -> bool {
+    let cand = fs::canonicalize(candidate).unwrap_or_else(|_| candidate.to_path_buf());
+    let base = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    #[cfg(windows)]
+    {
+        let c = cand.to_string_lossy().to_ascii_lowercase();
+        let b = base.to_string_lossy().to_ascii_lowercase();
+        c == b || c.starts_with(&format!("{b}\\"))
+    }
+    #[cfg(not(windows))]
+    {
+        cand == base || cand.starts_with(&base)
+    }
+}
+
+fn looks_like_prism_install_dir(dir: &Path) -> bool {
+    dir.is_dir()
+        && (dir.join("inject.js").is_file()
+            || dir.join("manifest.json").is_file()
+            || dir.join("config.json").is_file())
+}
+
+fn inspect_settings_has_prism(settings_path: &Path) -> bool {
+    let Some(map) = read_json_object_no_bom(settings_path) else {
+        return false;
+    };
+    let has_plugin = map
+        .get("plugins")
+        .and_then(Value::as_object)
+        .is_some_and(|p| p.contains_key("obsidian-prism"));
+    let has_sidecar = map
+        .get("sidecars")
+        .and_then(Value::as_object)
+        .is_some_and(|s| s.contains_key("obsidian-prism/daemon"));
+    has_plugin || has_sidecar
+}
+
+pub fn strip_prism_from_settings_json(settings_path: &Path) -> Result<bool> {
+    if !settings_path.is_file() {
+        return Ok(false);
+    }
+    let Some(mut map) = read_json_object_no_bom(settings_path) else {
+        return Ok(false);
+    };
+    let mut changed = false;
+    if let Some(Value::Object(plugins)) = map.get_mut("plugins") {
+        if plugins.shift_remove("obsidian-prism").is_some() {
+            changed = true;
+        }
+    }
+    if let Some(Value::Object(sidecars)) = map.get_mut("sidecars") {
+        if sidecars.shift_remove("obsidian-prism/daemon").is_some() {
+            changed = true;
+        }
+    }
+    if !changed {
+        return Ok(false);
+    }
+    let formatted = serde_json::to_string_pretty(&Value::Object(map))?;
+    let tmp_path = settings_path.with_extension("json.tmp");
+    fs::write(&tmp_path, format!("{formatted}\n"))?;
+    if settings_path.is_file() {
+        let _ = fs::remove_file(settings_path);
+    }
+    fs::rename(&tmp_path, settings_path)?;
+    Ok(true)
+}
+
+pub fn detect_standalone_prism(paths: &AppPaths) -> Value {
+    let home = resolve_home_dir();
+    let mut plugin_dir: Option<String> = None;
+    let mut settings_entries = false;
+    let mut install_dirs: Vec<String> = Vec::new();
+    let mut startup_files: Vec<String> = Vec::new();
+    let mut items: Vec<String> = Vec::new();
+
+    if let Some(h) = &home {
+        let p_dir = h.join(".gemini").join("config").join("plugins").join("obsidian-prism");
+        if p_dir.is_dir() && !is_same_or_inside(&p_dir, &paths.root) {
+            let s = p_dir.display().to_string();
+            items.push(format!("Plugin: {s}"));
+            plugin_dir = Some(s);
+        }
+
+        let settings_path = h.join(".gemini").join("config").join("settings.json");
+        if inspect_settings_has_prism(&settings_path) {
+            settings_entries = true;
+            items.push(format!("Config: {}", settings_path.display()));
+        }
+
+        for candidate in [h.join(".obsidian-prism"), h.join(".antigravity-prism")] {
+            if !is_same_or_inside(&candidate, &paths.root) && looks_like_prism_install_dir(&candidate) {
+                let s = candidate.display().to_string();
+                items.push(format!("Install dir: {s}"));
+                install_dirs.push(s);
+            }
+        }
+    }
+
+    #[cfg(windows)]
+    {
+        if let Some(local_app) = env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+            let cand = local_app.join("obsidian-prism");
+            if !is_same_or_inside(&cand, &paths.root) && looks_like_prism_install_dir(&cand) {
+                let s = cand.display().to_string();
+                items.push(format!("Install dir: {s}"));
+                install_dirs.push(s);
+            }
+        }
+        if let Some(app_data) = env::var_os("APPDATA").map(PathBuf::from) {
+            let startup = app_data
+                .join("Microsoft")
+                .join("Windows")
+                .join("Start Menu")
+                .join("Programs")
+                .join("Startup");
+            if let Ok(entries) = fs::read_dir(&startup) {
+                for entry in entries.flatten() {
+                    let fname = entry.file_name().to_string_lossy().into_owned();
+                    let lower = fname.to_ascii_lowercase();
+                    if lower.contains("prism") && !lower.contains("antigravitycustomtheme") {
+                        let s = entry.path().display().to_string();
+                        items.push(format!("Startup: {s}"));
+                        startup_files.push(s);
+                    }
+                }
+            }
+        }
+    }
+
+    let found = !items.is_empty();
+    json!({
+        "found": found,
+        "pluginDir": plugin_dir,
+        "settingsEntries": settings_entries,
+        "installDirs": install_dirs,
+        "startupFiles": startup_files,
+        "items": items,
+    })
+}
+
+pub fn cleanup_standalone_prism(paths: &AppPaths) -> Result<Value> {
+    let mut removed: Vec<String> = Vec::new();
+    let bundled_lower = fs::canonicalize(&paths.prism_dir)
+        .unwrap_or_else(|_| paths.prism_dir.clone())
+        .to_string_lossy()
+        .to_ascii_lowercase();
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let bundled_q = format!("'{}'", bundled_lower.replace('\'', "''"));
+        let raw_prism_q = format!(
+            "'{}'",
+            paths
+                .prism_dir
+                .to_string_lossy()
+                .to_ascii_lowercase()
+                .replace('\'', "''")
+        );
+        let ps = format!(
+            "$ErrorActionPreference='SilentlyContinue'; \
+             $own1={bundled_q}; $own2={raw_prism_q}; \
+             Get-CimInstance Win32_Process -Filter \"Name = 'node.exe'\" | ForEach-Object {{ \
+               $cl = [string]$_.CommandLine; $low = $cl.ToLowerInvariant(); \
+               if ($low -match 'obsidian-prism' -and (-not $own1 -or -not $low.Contains($own1)) -and (-not $own2 -or -not $low.Contains($own2))) {{ \
+                 Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; \
+                 Write-Output ('PID:' + $_.ProcessId) \
+               }} \
+             }}; \
+             Get-ScheduledTask | Where-Object {{ $_.TaskName -imatch 'prism' -and $_.TaskName -ne 'AntigravityCustomTheme' }} | ForEach-Object {{ \
+               Stop-ScheduledTask -TaskName $_.TaskName -ErrorAction SilentlyContinue; \
+               Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false -ErrorAction SilentlyContinue; \
+               Write-Output ('TASK:' + $_.TaskName) \
+             }}"
+        );
+        if let Ok(out) = Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &ps])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            for line in String::from_utf8_lossy(&out.stdout).lines() {
+                let t = line.trim();
+                if let Some(pid) = t.strip_prefix("PID:") {
+                    removed.push(format!("Stopped standalone Prism process (PID {pid})"));
+                } else if let Some(task) = t.strip_prefix("TASK:") {
+                    removed.push(format!("Removed Scheduled Task: {task}"));
+                }
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = &bundled_lower;
+    }
+
+    if let Some(home) = resolve_home_dir() {
+        let p_dir = home.join(".gemini").join("config").join("plugins").join("obsidian-prism");
+        if p_dir.is_dir() && !is_same_or_inside(&p_dir, &paths.root) && fs::remove_dir_all(&p_dir).is_ok() {
+            removed.push(format!("Removed plugin directory: {}", p_dir.display()));
+        }
+
+        let settings_path = home.join(".gemini").join("config").join("settings.json");
+        if strip_prism_from_settings_json(&settings_path)? {
+            removed.push(format!("Cleaned obsidian-prism entries in {}", settings_path.display()));
+        }
+
+        for cand in [home.join(".obsidian-prism"), home.join(".antigravity-prism")] {
+            if !is_same_or_inside(&cand, &paths.root)
+                && looks_like_prism_install_dir(&cand)
+                && fs::remove_dir_all(&cand).is_ok()
+            {
+                removed.push(format!("Removed standalone directory: {}", cand.display()));
+            }
+        }
+    }
+
+    #[cfg(windows)]
+    {
+        if let Some(local_app) = env::var_os("LOCALAPPDATA").map(PathBuf::from) {
+            let cand = local_app.join("obsidian-prism");
+            if !is_same_or_inside(&cand, &paths.root)
+                && looks_like_prism_install_dir(&cand)
+                && fs::remove_dir_all(&cand).is_ok()
+            {
+                removed.push(format!("Removed standalone directory: {}", cand.display()));
+            }
+        }
+        if let Some(app_data) = env::var_os("APPDATA").map(PathBuf::from) {
+            let startup = app_data
+                .join("Microsoft")
+                .join("Windows")
+                .join("Start Menu")
+                .join("Programs")
+                .join("Startup");
+            if let Ok(entries) = fs::read_dir(&startup) {
+                for entry in entries.flatten() {
+                    let fname = entry.file_name().to_string_lossy().into_owned();
+                    let lower = fname.to_ascii_lowercase();
+                    if lower.contains("prism") && !lower.contains("antigravitycustomtheme") {
+                        if fs::remove_file(entry.path()).is_ok() {
+                            removed.push(format!("Removed Startup shortcut: {}", entry.path().display()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let remaining = detect_standalone_prism(paths);
+    Ok(json!({
+        "ok": true,
+        "cleaned": !removed.is_empty(),
+        "removed": removed,
+        "remaining": remaining,
+    }))
 }
 
 #[cfg(test)]
@@ -331,6 +603,31 @@ mod tests {
         assert_eq!(updated.get("mascot").and_then(Value::as_str), Some("quad-minis"));
         assert_eq!(updated.get("composerRestyle").and_then(Value::as_bool), Some(false));
         assert_eq!(updated.get("composer").and_then(Value::as_str), Some("off"));
+
+        let _ = fs::remove_dir_all(&paths.root);
+    }
+
+    #[test]
+    fn strip_prism_from_settings_json_preserves_other_entries() {
+        let paths = make_temp_paths("settings_strip");
+        let settings_path = paths.root.join("settings.json");
+        fs::write(
+            &settings_path,
+            "\u{FEFF}{\n  \"plugins\": {\n    \"canva\": { \"enabled\": true },\n    \"obsidian-prism\": { \"enabled\": true }\n  },\n  \"sidecars\": {\n    \"obsidian-prism/daemon\": { \"projectId\": \"abc\" },\n    \"robotics/mujoco_studio\": { \"projectId\": \"def\" }\n  },\n  \"userSettings\": { \"themeMode\": \"THEME_MODE_DARK\" }\n}\n",
+        )
+        .unwrap();
+
+        assert!(inspect_settings_has_prism(&settings_path));
+        assert!(strip_prism_from_settings_json(&settings_path).unwrap());
+        assert!(!inspect_settings_has_prism(&settings_path));
+        assert!(!strip_prism_from_settings_json(&settings_path).unwrap());
+
+        let after: Value = serde_json::from_str(&fs::read_to_string(&settings_path).unwrap()).unwrap();
+        assert_eq!(after["plugins"]["canva"]["enabled"], true);
+        assert!(after["plugins"].get("obsidian-prism").is_none());
+        assert_eq!(after["sidecars"]["robotics/mujoco_studio"]["projectId"], "def");
+        assert!(after["sidecars"].get("obsidian-prism/daemon").is_none());
+        assert_eq!(after["userSettings"]["themeMode"], "THEME_MODE_DARK");
 
         let _ = fs::remove_dir_all(&paths.root);
     }

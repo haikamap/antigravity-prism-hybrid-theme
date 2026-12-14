@@ -62,6 +62,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       studioTitle: 'Custom Theme Studio',
       checkUpdates: 'Check Updates',
       updateNow: 'Update Now ({from} → {to})',
+      downloadRelease: 'Download {to}',
+      releaseOpened: 'Opened GitHub Releases ({to})',
       updateAvailable: 'Update available!',
       upToDate: 'Up to date ({commit})',
       noMediaServer: 'Media Server unavailable',
@@ -200,6 +202,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismMetricsTitle: 'Chat Bar Indicators',
       prismMetricsDesc: 'Click to toggle individual chips (5h, tok/s, Cache, Context %...). Keep at least 1.',
       prismMetricsMinOne: 'Keep at least 1 Telemetry indicator.',
+      prismConflictNote: 'Obsidian Prism is already bundled here. If you installed standalone Obsidian Prism before, remove it to prevent flickering and chat UI glitches.',
+      prismConflictFound: 'Conflicting standalone Obsidian Prism detected ({count} item(s)) — remove it and restart Antigravity.',
+      prismCleanBtn: 'Remove Standalone Prism',
+      prismCleaning: 'Removing standalone Prism...',
+      prismCleanedOk: 'Removed {count} conflicting item(s). Restart Antigravity completely.',
+      prismCleanNone: 'No conflicting standalone Prism found.',
+      prismCleanErr: 'Failed to remove standalone Prism',
       sysBackupTitle: 'Backup & Restore JSON',
       sysBackupDesc: 'Export current config to clipboard or paste JSON to restore quickly.',
       sysExport: 'Export JSON',
@@ -293,6 +302,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       studioTitle: 'Custom Theme Studio',
       checkUpdates: 'Kiểm tra cập nhật',
       updateNow: 'Cập nhật ngay ({from} → {to})',
+      downloadRelease: 'Tải bản {to}',
+      releaseOpened: 'Đã mở trang tải {to}',
       updateAvailable: 'Có bản mới!',
       upToDate: 'Đã mới nhất ({commit})',
       noMediaServer: 'Không tìm thấy Media Server',
@@ -431,6 +442,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismMetricsTitle: 'Chỉ số hiển thị trên thanh chat',
       prismMetricsDesc: 'Bấm để bật/tắt từng chỉ số (5h, tok/s, Cache, Context %...). Giữ tối thiểu 1 mục.',
       prismMetricsMinOne: 'Cần giữ lại ít nhất 1 chỉ số Telemetry.',
+      prismConflictNote: 'Obsidian Prism đã được tích hợp sẵn. Nếu máy từng cài Obsidian Prism bản rời, hãy xóa đi để tránh chớp tắt và lỗi khung chat.',
+      prismConflictFound: 'Phát hiện Obsidian Prism bản rời gây xung đột ({count} mục) — hãy xóa và khởi động lại Antigravity.',
+      prismCleanBtn: 'Xóa Prism độc lập',
+      prismCleaning: 'Đang gỡ Prism độc lập...',
+      prismCleanedOk: 'Đã xóa {count} mục xung đột. Hãy tắt hẳn và mở lại Antigravity.',
+      prismCleanNone: 'Không phát hiện Prism độc lập nào bị xung đột.',
+      prismCleanErr: 'Lỗi khi gỡ Prism độc lập',
       sysBackupTitle: 'Sao lưu & Khôi phục JSON',
       sysBackupDesc: 'Xuất cấu hình hiện tại ra clipboard hoặc dán JSON để khôi phục nhanh.',
       sysExport: 'Export JSON',
@@ -524,6 +542,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       studioTitle: 'Custom Theme Studio',
       checkUpdates: '检查更新',
       updateNow: '立即更新 ({from} → {to})',
+      downloadRelease: '下载 {to}',
+      releaseOpened: '已打开发布页 ({to})',
       updateAvailable: '有新版本！',
       upToDate: '已是最新 ({commit})',
       noMediaServer: '未连接到媒体服务器',
@@ -662,6 +682,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismMetricsTitle: '底部状态栏指标',
       prismMetricsDesc: '点击切换显示项（5h、tok/s、Cache、Context % 等），至少保留 1 项。',
       prismMetricsMinOne: '至少需要保留 1 个遥测指标。',
+      prismConflictNote: '此处已内置 Obsidian Prism。如之前单独安装过独立版 Obsidian Prism，请移除以避免闪烁和聊天框异常。',
+      prismConflictFound: '检测到冲突的独立版 Obsidian Prism（{count} 项）— 请移除并重启 Antigravity。',
+      prismCleanBtn: '移除独立版 Prism',
+      prismCleaning: '正在移除独立版 Prism...',
+      prismCleanedOk: '已移除 {count} 个冲突项，请完全重启 Antigravity。',
+      prismCleanNone: '未发现冲突的独立版 Prism。',
+      prismCleanErr: '移除独立版 Prism 失败',
       sysBackupTitle: 'JSON 备份与恢复',
       sysBackupDesc: '导出当前配置到剪贴板，或粘贴 JSON 快速恢复。',
       sysExport: '导出 JSON',
@@ -755,6 +782,8 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       studioTitle: 'Custom Theme Studio',
       checkUpdates: 'アップデート確認',
       updateNow: '今すぐ更新 ({from} → {to})',
+      downloadRelease: '{to} をダウンロード',
+      releaseOpened: 'リリースページを開きました ({to})',
       updateAvailable: '新しいバージョンがあります！',
       upToDate: '最新です ({commit})',
       noMediaServer: 'メディアサーバー未接続',
@@ -893,6 +922,13 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       prismMetricsTitle: 'ステータスバー表示項目',
       prismMetricsDesc: 'クリックで表示項目（5h、tok/s、Cache、Context % など）を切替。最低1つ維持。',
       prismMetricsMinOne: '少なくとも 1 つの指標を残してください。',
+      prismConflictNote: 'Obsidian Prism はすでに同梱されています。以前スタンドアロン版をインストールした場合は、ちらつきやチャット欄の不具合を防ぐため削除してください。',
+      prismConflictFound: '競合するスタンドアロン版 Obsidian Prism を検出しました（{count} 件）— 削除して Antigravity を再起動してください。',
+      prismCleanBtn: '独立版 Prism を削除',
+      prismCleaning: '独立版 Prism を削除中...',
+      prismCleanedOk: '{count} 件の競合項目を削除しました。Antigravity を完全に再起動してください。',
+      prismCleanNone: '競合する独立版 Prism は見つかりませんでした。',
+      prismCleanErr: '独立版 Prism の削除に失敗しました',
       sysBackupTitle: 'JSON バックアップ & 復元',
       sysBackupDesc: '現在の設定をクリップボードへコピー、または JSON を貼り付けて復元します。',
       sysExport: 'JSON エクスポート',
@@ -1692,10 +1728,20 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
           return;
         }
         if (data.updateAvailable) {
-          updBtn.dataset.mode = 'apply';
-          updBtn.textContent = t('updateNow', { from: data.localVersion || data.localCommit, to: data.remoteVersion || data.remoteCommit });
-          updBtn.className = 'agy-st-btn agy-st-btn-ready';
-          updStatus.textContent = t('updateAvailable');
+          if (data.canAutoUpdate === false) {
+            updBtn.dataset.mode = 'release';
+            const cleanRepo = String(data.repoUrl || 'https://github.com/haikamap/antigravity-prism-hybrid-theme').replace(/\/+$/, '');
+            updBtn.dataset.url = `${cleanRepo}/releases/latest`;
+            updBtn.dataset.to = data.remoteVersion || data.remoteCommit || '';
+            updBtn.textContent = t('downloadRelease', { to: updBtn.dataset.to });
+            updBtn.className = 'agy-st-btn agy-st-btn-ready';
+            updStatus.textContent = `${data.localVersion || ''} · ${t('updateAvailable')}`;
+          } else {
+            updBtn.dataset.mode = 'apply';
+            updBtn.textContent = t('updateNow', { from: data.localVersion || data.localCommit, to: data.remoteVersion || data.remoteCommit });
+            updBtn.className = 'agy-st-btn agy-st-btn-ready';
+            updStatus.textContent = t('updateAvailable');
+          }
         } else {
           updBtn.dataset.mode = 'check';
           updBtn.textContent = t('checkUpdates');
@@ -1769,6 +1815,9 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
         updBtn.addEventListener('click', () => {
           if (updBtn.dataset.mode === 'apply') {
             applyUpdate();
+          } else if (updBtn.dataset.mode === 'release' && updBtn.dataset.url) {
+            try { window.open(updBtn.dataset.url, '_blank', 'noopener'); } catch (e) {}
+            if (updStatus) updStatus.textContent = t('releaseOpened', { to: updBtn.dataset.to || '' });
           } else {
             checkForUpdates(false);
           }
@@ -2240,6 +2289,10 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
               </div>
             </div>
             <div id="agy-prism-msg" style="font-size: 11.5px; color: #93c5fd; min-height: 16px;"></div>
+            <div id="agy-prism-conflict-box" style="margin-top: 8px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--st-border); background: var(--st-surface-2); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <div id="agy-prism-conflict-text" style="font-size: 11.5px; line-height: 1.45; color: var(--st-muted); flex: 1; min-width: 220px;">${t('prismConflictNote')}</div>
+              <button id="agy-prism-clean-btn" type="button" class="agy-st-btn">${t('prismCleanBtn')}</button>
+            </div>
           </div>
           <div id="agy-prism-groups"></div>
         </div>
@@ -3497,11 +3550,46 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       const base = window.__AGY_MEDIA_BASE_URL__ ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '') : '';
       const statusBadge = container.querySelector('#agy-prism-status-badge');
       const msgEl = container.querySelector('#agy-prism-msg');
+      const conflictBox = container.querySelector('#agy-prism-conflict-box');
+      const conflictText = container.querySelector('#agy-prism-conflict-text');
+      const cleanBtn = container.querySelector('#agy-prism-clean-btn');
       const groupsEl = container.querySelector('#agy-prism-groups');
       const toggleBtn = container.querySelector('#agy-prism-toggle-btn');
       const restartBtn = container.querySelector('#agy-prism-restart-btn');
       const resetBtn = container.querySelector('#agy-prism-reset-btn');
       const petsNote = container.querySelector('#agy-pets-prism-note');
+
+      function renderConflictState(conflict) {
+        if (!conflictBox || !conflictText) return;
+        const found = Boolean(conflict && conflict.found);
+        const items = Array.isArray(conflict && conflict.items) ? conflict.items : [];
+        const prismTabBtn = document.querySelector('.agy-studio-tab-btn[data-tab="prism"]');
+        if (prismTabBtn) {
+          let dot = prismTabBtn.querySelector('.agy-prism-conflict-dot');
+          if (found && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'agy-prism-conflict-dot';
+            dot.style.cssText = 'width:7px;height:7px;border-radius:999px;background:#f59e0b;margin-left:auto;flex-shrink:0;';
+            prismTabBtn.appendChild(dot);
+          } else if (!found && dot) {
+            dot.remove();
+          }
+        }
+        if (found) {
+          conflictBox.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+          conflictBox.style.background = 'rgba(245, 158, 11, 0.08)';
+          conflictText.style.color = '#fcd34d';
+          const detail = items.length ? ` (${items.slice(0, 2).join(', ')}${items.length > 2 ? '…' : ''})` : '';
+          conflictText.textContent = t('prismConflictFound', { count: items.length || 1 }) + detail;
+          if (cleanBtn) cleanBtn.className = 'agy-st-btn agy-st-btn-danger';
+        } else {
+          conflictBox.style.borderColor = 'var(--st-border)';
+          conflictBox.style.background = 'var(--st-surface-2)';
+          conflictText.style.color = 'var(--st-muted)';
+          conflictText.textContent = t('prismConflictNote');
+          if (cleanBtn) cleanBtn.className = 'agy-st-btn';
+        }
+      }
 
       if (!groupsEl || !base) {
         if (statusBadge) statusBadge.textContent = t('prismNoDaemon');
@@ -3608,6 +3696,7 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
 
       function renderPrismState(stInfo) {
         currentStatus = stInfo;
+        renderConflictState(stInfo && stInfo.standaloneConflict);
         window.__AGY_PRISM_AVAILABLE__ = Boolean(stInfo.available);
         window.__AGY_PRISM_ENABLED__ = Boolean(stInfo.enabled);
         if (petsNote) {
@@ -3812,6 +3901,31 @@ window.__AGY_LAZY_STUDIO__ = function(ctx) {
       }
       if (resetBtn) {
         resetBtn.addEventListener('click', () => sendPrismControl('reset', t('prismReset')));
+      }
+      if (cleanBtn) {
+        cleanBtn.addEventListener('click', async () => {
+          cleanBtn.disabled = true;
+          setMsg(t('prismCleaning'));
+          try {
+            const resp = await fetch(`${base}/prism_control`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'clean_standalone' })
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) {
+              setMsg(data.error || t('prismCleanErr'), true);
+              return;
+            }
+            if (data.status) renderPrismState(data.status);
+            const removed = Array.isArray(data.cleanup && data.cleanup.removed) ? data.cleanup.removed : [];
+            setMsg(removed.length ? t('prismCleanedOk', { count: removed.length }) : t('prismCleanNone'));
+          } catch (err) {
+            setMsg(t('prismErrConn'), true);
+          } finally {
+            cleanBtn.disabled = false;
+          }
+        });
       }
 
       loadPrismStatus();

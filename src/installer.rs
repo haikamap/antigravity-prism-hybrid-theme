@@ -252,6 +252,21 @@ pub fn install(paths: &AppPaths, no_startup: bool, watch_themes: bool) -> Result
         println!("[install] Stopped previous daemon (PID {old_pid}).");
     }
 
+    let conflict = crate::prism::detect_standalone_prism(paths);
+    if conflict.get("found").and_then(serde_json::Value::as_bool) == Some(true) {
+        println!("[install] Conflicting standalone Obsidian Prism detected; removing automatically...");
+        if let Ok(report) = crate::prism::cleanup_standalone_prism(paths) {
+            if let Some(items) = report.get("removed").and_then(serde_json::Value::as_array) {
+                for item in items {
+                    if let Some(s) = item.as_str() {
+                        println!("[install]   - {s}");
+                    }
+                }
+            }
+        }
+        println!("[install] Standalone Obsidian Prism cleaned. Please restart Antigravity completely if it was already open.");
+    }
+
     #[cfg(windows)]
     {
         install_windows(paths, no_startup, watch_themes)?;

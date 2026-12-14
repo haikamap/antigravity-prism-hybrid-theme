@@ -46,7 +46,10 @@ An **All-in-One Unified Edition (Rust + Obsidian Prism v1.0.9, GPL-3.0)** for **
 
 #### Windows
 
-- **Option 1 (Recommended — no Rust required):** Download **`antigravity-custom-theme-v2.0.0-win-x64.zip`** from [GitHub Releases](https://github.com/haikamap/antigravity-prism-hybrid-theme/releases), extract it, open PowerShell in the extracted folder, and run:
+> [!WARNING]
+> **Already installed standalone Obsidian Prism?** This Unified Edition already bundles Obsidian Prism inside `obsidian-prism/`. Running both at the same time causes screen flickering and chat box glitches. `.\agy-theme.bat install` now cleans up conflicting standalone Obsidian Prism automatically — or run `.\agy-theme.bat clean-prism` (or **Studio → `Obsidian Prism` → Remove Standalone Prism**), then **restart Antigravity completely**.
+
+- **Option 1 (Recommended — no Rust required):** Download **`antigravity-custom-theme-vX.Y.Z-win-x64.zip`** (latest release) from [GitHub Releases](https://github.com/haikamap/antigravity-prism-hybrid-theme/releases), extract it, open PowerShell in the extracted folder, and run:
   ```powershell
   .\agy-theme.bat install
   ```
@@ -172,7 +175,10 @@ Phiên bản **All-in-One tích hợp đầy đủ (Unified Rust + Obsidian Pris
 
 #### Windows
 
-- **Cách 1 (Khuyên dùng — không cần cài Rust):** Tải file **`antigravity-custom-theme-v2.0.0-win-x64.zip`** tại [GitHub Releases](https://github.com/haikamap/antigravity-prism-hybrid-theme/releases), giải nén, mở PowerShell tại thư mục vừa giải nén và chạy:
+> [!WARNING]
+> **Máy đã từng cài Obsidian Prism bản rời?** Bản Unified này đã tích hợp sẵn Obsidian Prism bên trong. Nếu chạy song song 2 bản sẽ gây chớp tắt màn hình và lỗi khung chat. Lệnh `.\agy-theme.bat install` sẽ tự động gỡ bản Prism rời bị xung đột — hoặc bạn có thể chạy `.\agy-theme.bat clean-prism` (hay bấm **Xóa Prism độc lập** trong **Studio → tab `Obsidian Prism`**), rồi **tắt hẳn và mở lại Antigravity**.
+
+- **Cách 1 (Khuyên dùng — không cần cài Rust):** Tải file **`antigravity-custom-theme-vX.Y.Z-win-x64.zip`** (bản mới nhất) tại [GitHub Releases](https://github.com/haikamap/antigravity-prism-hybrid-theme/releases), giải nén, mở PowerShell tại thư mục vừa giải nén và chạy:
   ```powershell
   .\agy-theme.bat install
   ```

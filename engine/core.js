@@ -9,6 +9,12 @@
     window.__AGY_MOD_VER__ = BUILD_VER;
     window.__AGY_LOADED_MODS__ = {};
     window.__AGY_UPD_CACHE__ = null;
+  } else if (window.__AGY_ENGINE_ACTIVE__ && document.getElementById('antigravity-custom-theme-active')) {
+    window.__AGY_STATE_CACHE__ = null;
+    if (typeof window.__ANTIGRAVITY_APPLY_CUSTOM_THEME__ === 'function') {
+      window.__ANTIGRAVITY_APPLY_CUSTOM_THEME__({}, { skipSave: true });
+    }
+    return 'Antigravity Custom Theme Engine Active!';
   }
 
   function loadLazyModule(name) {
@@ -710,7 +716,18 @@
     }
   }
 
+  function setRevealPending(on) {
+    const d = document.documentElement && document.documentElement.dataset;
+    if (!d) return;
+    if (on) d.agyRevealPending = '1';
+    else delete d.agyRevealPending;
+  }
+
   function clearRevealRaf() {
+    if (window.__AGY_REVEAL_TIMER__) {
+      clearTimeout(window.__AGY_REVEAL_TIMER__);
+      window.__AGY_REVEAL_TIMER__ = 0;
+    }
     if (window.__AGY_REVEAL_RAF__) {
       cancelAnimationFrame(window.__AGY_REVEAL_RAF__);
       window.__AGY_REVEAL_RAF__ = null;
@@ -736,6 +753,8 @@
       canvas.width = 0;
       canvas.height = 0;
       canvas.style.display = 'none';
+      mediaWrap.style.opacity = '1';
+      setRevealPending(false);
       layer.classList.add('agy-bg-hidden');
       return;
     }
@@ -746,6 +765,8 @@
       canvas.style.display = 'none';
       mediaWrap.style.webkitMaskImage = 'none';
       mediaWrap.style.maskImage = 'none';
+      mediaWrap.style.opacity = '1';
+      setRevealPending(false);
       layer.style.background = 'transparent';
       if (isVideoMode && videoEl && videoEl.getAttribute('data-src')) {
         layer.classList.remove('agy-bg-hidden');
@@ -766,46 +787,50 @@
 
   function scheduleRevealWhenReady(allowInstant = false) {
     window.__AGY_BOOT_FINISHED__ = true;
+    if (!allowInstant && (window.__AGY_REVEAL_DONE_ONCE__ || window.__AGY_REVEAL_SCHEDULED__)) {
+      return;
+    }
     const shell = findActiveShell();
     if (shell) {
       const liveLayer = document.getElementById('agy-live-bg-layer');
       if (!liveLayer || liveLayer.tagName !== 'AGY-LIVE-BG' || liveLayer.parentElement !== shell) {
-        applyTheme();
+        applyTheme({}, { skipSave: true });
       }
     }
     const st = getState();
     const shouldInstant = allowInstant || !st.sketchReveal;
     if (shouldInstant) {
+      window.__AGY_REVEAL_SCHEDULED__ = false;
       window.__AGY_REVEAL_DONE_ONCE__ = true;
+      setRevealPending(false);
       triggerSketchBloomReveal(true);
       return;
     }
+    window.__AGY_REVEAL_SCHEDULED__ = true;
+    const modP = loadLazyModule('reveal').catch(() => null);
+    let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      if (window.__AGY_REVEAL_TIMER__) {
+        clearTimeout(window.__AGY_REVEAL_TIMER__);
+        window.__AGY_REVEAL_TIMER__ = 0;
+      }
+      window.__AGY_REVEAL_DONE_ONCE__ = true;
+      window.__AGY_REVEAL_SCHEDULED__ = false;
+      modP.then(() => triggerSketchBloomReveal(false));
+    };
     const vidEl = document.getElementById('agy-live-bg-video');
     const imgEl = document.getElementById('agy-live-bg-img');
     const isVideoMode = st.wpMode === 'video' && Boolean(vidEl && vidEl.getAttribute('data-src'));
     if (isVideoMode && vidEl && vidEl.readyState < 2) {
-      let fired = false;
-      const fire = () => {
-        if (fired) return;
-        fired = true;
-        window.__AGY_REVEAL_DONE_ONCE__ = true;
-        triggerSketchBloomReveal(false);
-      };
       vidEl.addEventListener('loadeddata', fire, { once: true });
-      setTimeout(fire, 650);
-    } else if (!isVideoMode && imgEl && imgEl.getAttribute('data-src') && !imgEl.complete) {
-      let fired = false;
-      const fire = () => {
-        if (fired) return;
-        fired = true;
-        window.__AGY_REVEAL_DONE_ONCE__ = true;
-        triggerSketchBloomReveal(false);
-      };
+      window.__AGY_REVEAL_TIMER__ = setTimeout(fire, 900);
+    } else if (!isVideoMode && imgEl && imgEl.getAttribute('data-src') && !(imgEl.complete && imgEl.naturalWidth > 0)) {
       imgEl.addEventListener('load', fire, { once: true });
-      setTimeout(fire, 500);
+      window.__AGY_REVEAL_TIMER__ = setTimeout(fire, 700);
     } else {
-      window.__AGY_REVEAL_DONE_ONCE__ = true;
-      triggerSketchBloomReveal(false);
+      fire();
     }
   }
 
@@ -842,6 +867,9 @@
     if (!st.wpEnabled || !st.presetEnabled || isPrismWallpaperActive()) {
       clearRevealRaf();
       releaseVideoDecoder(document.getElementById('agy-live-bg-video'));
+      const mw = document.getElementById('agy-live-media-wrap');
+      if (mw) mw.style.opacity = '1';
+      setRevealPending(false);
       if (layer) layer.classList.add('agy-bg-hidden');
       return;
     }
@@ -865,6 +893,16 @@
     const videoEl = document.getElementById('agy-live-bg-video');
     const imgEl = document.getElementById('agy-live-bg-img');
     const scrimEl = document.getElementById('agy-live-scrim');
+
+    const willReveal = Boolean(st.sketchReveal && !window.__AGY_REVEAL_DONE_ONCE__);
+    if (willReveal) {
+      layer.classList.remove('agy-bg-hidden');
+      layer.style.background = '#06080e';
+      if (mediaWrap) mediaWrap.style.opacity = '0';
+      shell.classList.add('agy-revealing');
+    } else if (!window.__AGY_REVEAL_RAF__ && mediaWrap) {
+      mediaWrap.style.opacity = '1';
+    }
 
     const secondaryGlowStop = mainTheme.secondaryGlow
       ? `, radial-gradient(circle at 22% 72%, ${mainTheme.secondaryGlow} 0%, transparent 55%)`
@@ -1216,8 +1254,13 @@
       ? `, radial-gradient(circle at 22% 72%, ${mainTheme.secondaryGlow} 0%, transparent 55%)`
       : '';
 
+    const revealPending = Boolean(customWpActive && !isPrismWallpaperActive() && st.sketchReveal && !window.__AGY_REVEAL_DONE_ONCE__);
+    setRevealPending(revealPending);
+
     let bgLayers = '';
-    if (wpUrl) {
+    if (isVideoMode) {
+      bgLayers = 'linear-gradient(#06080e,#06080e)';
+    } else if (wpUrl) {
       bgLayers = mainTheme.clearBackdrop
         ? `linear-gradient(180deg, rgba(${overlayRgb}, ${overlayAlpha}) 0%, rgba(${overlayRgb}, ${overlayAlpha}) 100%), url("${wpUrl}")`
         : `radial-gradient(circle at 75% 40%, ${mainTheme.glow} 0%, transparent 65%)${secondaryGlowStop}, linear-gradient(180deg, rgba(${overlayRgb}, ${overlayAlpha * 0.85}) 0%, rgba(${overlayRgb}, ${overlayAlpha}) 100%), url("${wpUrl}")`;
@@ -1234,12 +1277,14 @@
         background-repeat: no-repeat !important;
         image-rendering: auto !important;
       }
+      html[data-agy-reveal-pending="1"] .agy-shell {
+        background-image: linear-gradient(#06080e,#06080e) !important;
+      }
       ` : ''}
       .agy-shell > :not(#agy-live-bg-layer):not([data-has-browser-hole="true"]) {
         position: relative;
         z-index: 1;
       }
-      /* Keep transparent scrollers on GPU composited-scrolling layers */
       .agy-shell .overflow-y-auto {
         will-change: scroll-position;
       }
@@ -1260,7 +1305,6 @@
         background-color: transparent !important;
         background-image: none !important;
       }
-      /* Browser split-pane hole cutout: keep wallpaper & L-glass visible outside [data-browser-hole] without covering live BrowserView */
       ${(!customWpActive || isVideoMode) ? '' : `
       body[data-has-browser-hole="true"] .agy-shell[data-agy-hole-active="1"]::after {
         content: "";
@@ -1509,7 +1553,6 @@
     ` : '';
 
     const aiCardCss = mainTheme.aiCardBg ? `
-      /* Translucent reading card for AI responses (zero live backdrop-filter for max 120fps scroll) */
       .agy-shell [data-testid="agent-response"] {
         background: ${mainTheme.aiCardBg} !important;
         ${isLight ? `color: ${uiInk} !important;` : ''}
@@ -1546,12 +1589,10 @@
         padding-right: 0 !important;
         padding-bottom: 2px !important;
         box-sizing: border-box !important;
-        /* Keep standard scrollbar-width: auto so Chromium does not disable ::-webkit-scrollbar */
         scrollbar-width: auto !important;
         scrollbar-color: auto !important;
       }
       .agy-shell [data-testid="agent-response"] .md-table-frame {
-        /* .md-table-frame sits INSIDE .md-table-scroll; forcing width:100% + overflow:hidden hid overflow from .md-table-scroll */
         width: fit-content !important;
         min-width: 100% !important;
         max-width: none !important;
@@ -1627,7 +1668,6 @@
     syncVideoAndRevealLayer(st, mainTheme, wpUrl, wpVideoUrl, isVideoMode, overlayRgb, overlayAlpha, bgPosition, effectiveBlur);
 
     const sidePanelCss = st.wpEnabled ? `
-      /* Frosted pre-baked glass + dark/light reading scrim for right-side Artifact / Text / Diff split panels */
       body:not([data-has-browser-hole="true"]) .agy-shell [data-side-panel-body="true"]:not([data-has-browser-hole="true"]):not([data-agy-has-hole="1"]) {
         background: ${mainTheme.aiCardBg || `rgba(${overlayRgb}, 0.72)`} !important;
         ${isLight ? `color: ${uiInk} !important;` : ''}
@@ -1647,7 +1687,6 @@
     ` : '';
 
     const headerCss = mainTheme.headerBg ? `
-      /* Frosted top titlebar & seamless L-shaped unified glass (zero live backdrop-filter) */
       ${useUnifiedGlass ? `
       .agy-shell {
         position: relative !important;
@@ -1661,7 +1700,6 @@
         z-index: 2 !important;
       }
       .agy-shell::before {
-        ${!useUnifiedGlass ? 'display: none !important; background-image: none !important;' : `
         content: "";
         position: absolute;
         inset: 0;
@@ -1683,7 +1721,6 @@
         backdrop-filter: none !important;
         transition: opacity 0.28s ease;
         will-change: transform;
-        `}
       }
       .agy-shell.agy-revealing::before {
         opacity: 0 !important;
@@ -1786,7 +1823,6 @@
     styleEl.textContent = `
       ${wpCss}
 
-      /* Translucent themed sidebar (unified via ::before when unifiedGlass is active) */
       ${sidebarOuterCss}
       .agy-shell .bg-sidebar .bg-sidebar,
       .agy-shell [data-sidebar="true"] .bg-sidebar,
@@ -1795,7 +1831,6 @@
         background: transparent !important;
         backdrop-filter: none !important;
       }
-      /* Preserve virtual list positioning; hide sticky headers only while scrolled */
       .agy-shell .bg-sidebar .agy-scrolled > .w-full.relative > .bg-sidebar[style*="position: sticky"] {
         opacity: 0 !important;
         pointer-events: none !important;
@@ -2071,6 +2106,9 @@
   }
 
   function removeCustomTheme() {
+    window.__AGY_ENGINE_ACTIVE__ = false;
+    window.__AGY_REVEAL_SCHEDULED__ = false;
+    setRevealPending(false);
     clearTitleBarTimers();
     clearRevealRaf();
     teardownBootOverlay();
@@ -2128,26 +2166,13 @@
     if (typeof window.__AGY_PETS_DESTROY__ === 'function') {
       try { window.__AGY_PETS_DESTROY__(); } catch (e) {}
     }
-    const petsStyle = document.getElementById('agy-pets-style');
-    if (petsStyle) petsStyle.remove();
     document.querySelectorAll('.agy-composer-led-ring').forEach((el) => el.remove());
     document.querySelectorAll('.agy-table-scroll-wrap').forEach((el) => el.classList.remove('agy-table-scroll-wrap'));
     document.querySelectorAll('[data-agy-tbl-wrapped]').forEach((el) => delete el.dataset.agyTblWrapped);
     document.querySelectorAll('[data-agy-has-hole]').forEach((el) => delete el.dataset.agyHasHole);
-    const liveBgLayer = document.getElementById('agy-live-bg-layer');
-    if (liveBgLayer) liveBgLayer.remove();
-    const styleEl = document.getElementById('antigravity-custom-theme-active');
-    if (styleEl) styleEl.remove();
-    const metricsEl = document.getElementById('antigravity-custom-theme-metrics');
-    if (metricsEl) metricsEl.remove();
-    const fontStyleEl = document.getElementById('agy-greeting-font-style');
-    if (fontStyleEl) fontStyleEl.remove();
-    const navBtn = document.getElementById('agy-custom-theme-sidebar-btn');
-    if (navBtn) navBtn.remove();
-    const settingsBtn = document.getElementById('agy-custom-theme-settings-btn');
-    if (settingsBtn) settingsBtn.remove();
-    const modal = document.getElementById('agy-custom-theme-modal-backdrop');
-    if (modal) modal.remove();
+    ['agy-pets-style', 'agy-live-bg-layer', 'antigravity-custom-theme-active', 'antigravity-custom-theme-metrics', 'agy-greeting-font-style', 'agy-custom-theme-sidebar-btn', 'agy-custom-theme-settings-btn', 'agy-custom-theme-modal-backdrop'].forEach((id) => {
+      document.getElementById(id)?.remove();
+    });
     document.querySelectorAll('[data-agy-greeting]').forEach((el) => {
       el.removeAttribute('data-agy-greeting');
       delete el.dataset.agyGreetingOrig;
@@ -2429,12 +2454,7 @@
   function syncComposerLedRing(stOverride) {
     const st = stOverride || getState();
     if (st.composerLedMode !== 'perimeter') {
-      if (typeof window.__AGY_PETS_DESTROY__ === 'function') {
-      try { window.__AGY_PETS_DESTROY__(); } catch (e) {}
-    }
-    const petsStyle = document.getElementById('agy-pets-style');
-    if (petsStyle) petsStyle.remove();
-    document.querySelectorAll('.agy-composer-led-ring').forEach((el) => el.remove());
+      document.querySelectorAll('.agy-composer-led-ring').forEach((el) => el.remove());
       return;
     }
     const cards = document.querySelectorAll('.surface-composer-card');
@@ -2910,6 +2930,7 @@
     });
   }
   tick(true);
+  window.__AGY_ENGINE_ACTIVE__ = true;
 
   return 'Antigravity Custom Theme Engine Ready!';
 })();

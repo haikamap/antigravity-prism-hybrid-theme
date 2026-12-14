@@ -1173,11 +1173,29 @@ fn handle_prism_control(
                 );
             }
         }
+        "clean_standalone" => {
+            let report = match crate::prism::cleanup_standalone_prism(paths) {
+                Ok(v) => v,
+                Err(e) => {
+                    return send_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &json!({ "ok": false, "error": e.to_string() }),
+                    );
+                }
+            };
+            let status = crate::prism::prism_status_json(paths);
+            return send_json(
+                stream,
+                "200 OK",
+                &json!({ "ok": true, "cleanup": report, "status": status }),
+            );
+        }
         _ => {
             return send_json(
                 stream,
                 "400 Bad Request",
-                &json!({ "ok": false, "error": "Invalid action; expected enable, disable, restart, or reset" }),
+                &json!({ "ok": false, "error": "Invalid action; expected enable, disable, restart, reset, or clean_standalone" }),
             );
         }
     }
@@ -1429,6 +1447,35 @@ fn parse_semver_tag(tag: &str) -> Option<(u64, u64, u64)> {
     Some((major.parse().ok()?, minor.parse().ok()?, patch.parse().ok()?))
 }
 
+fn parse_highest_semver_tag(output: &str) -> Option<String> {
+    let mut best: Option<((u64, u64, u64), String)> = None;
+    for line in output.lines() {
+        let mut cols = line.split_whitespace();
+        let _hash = cols.next()?;
+        let Some(ref_name) = cols.next() else {
+            continue;
+        };
+        let Some(raw_tag) = ref_name.strip_prefix("refs/tags/") else {
+            continue;
+        };
+        let tag = raw_tag.strip_suffix("^{}").unwrap_or(raw_tag);
+        let Some(ver) = parse_semver_tag(tag) else {
+            continue;
+        };
+        if best.as_ref().is_none_or(|(b, _)| ver > *b) {
+            best = Some((ver, tag.to_string()));
+        }
+    }
+    best.map(|(_, tag)| tag)
+}
+
+fn is_semver_newer(remote: &str, local: &str) -> bool {
+    match (parse_semver_tag(remote), parse_semver_tag(local)) {
+        (Some(r), Some(l)) => r > l,
+        _ => false,
+    }
+}
+
 fn parse_ls_remote_main_and_version(output: &str) -> Option<(String, String)> {
     let mut remote_full: Option<String> = None;
     let mut tag_hashes: std::collections::BTreeMap<String, String> =
@@ -1516,12 +1563,40 @@ fn resolve_local_version(repo_root: &Path, local_short: &str) -> String {
 }
 
 fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
-    let local_full = match run_git(&paths.root, &["rev-parse", "HEAD"]) {
-        Ok(v) => v.to_ascii_lowercase(),
-        Err(err) => {
-            return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
-        }
+    let pkg_version = format!("v{}", env!("CARGO_PKG_VERSION"));
+    let clean_default_url = DEFAULT_REPO_URL.trim_end_matches(".git").to_string();
+
+    let Ok(local_full_raw) = run_git(&paths.root, &["rev-parse", "HEAD"]) else {
+        let remote_tag = run_git(
+            &paths.root,
+            &["ls-remote", "--tags", DEFAULT_REPO_URL, "refs/tags/v*"],
+        )
+        .ok()
+        .and_then(|out| parse_highest_semver_tag(&out));
+        let update_available = remote_tag
+            .as_deref()
+            .is_some_and(|rv| is_semver_newer(rv, &pkg_version));
+        let remote_ver = remote_tag.clone().unwrap_or_else(|| pkg_version.clone());
+        return send_json(
+            stream,
+            "200 OK",
+            &json!({
+                "ok": true,
+                "repoUrl": clean_default_url,
+                "localCommit": pkg_version,
+                "remoteCommit": remote_ver,
+                "localVersion": pkg_version,
+                "remoteVersion": remote_ver,
+                "updateAvailable": update_available,
+                "canAutoUpdate": false,
+                "installMode": "zip",
+                "offline": remote_tag.is_none(),
+                "checkedAt": now_ms()
+            }),
+        );
     };
+
+    let local_full = local_full_raw.to_ascii_lowercase();
     let local_short = run_git(&paths.root, &["rev-parse", "--short", "HEAD"])
         .unwrap_or_else(|_| local_full.chars().take(7).collect());
     let local_version = resolve_local_version(&paths.root, &local_short);
@@ -1534,8 +1609,24 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
         .or_else(|_| run_git(&paths.root, &["ls-remote", DEFAULT_REPO_URL, "refs/heads/main", "refs/tags/v*"]))
     {
         Ok(v) => v,
-        Err(err) => {
-            return send_json(stream, "200 OK", &json!({ "ok": false, "error": err }));
+        Err(_) => {
+            return send_json(
+                stream,
+                "200 OK",
+                &json!({
+                    "ok": true,
+                    "repoUrl": clean_url,
+                    "localCommit": local_short,
+                    "remoteCommit": local_short,
+                    "localVersion": local_version,
+                    "remoteVersion": local_version,
+                    "updateAvailable": false,
+                    "canAutoUpdate": true,
+                    "installMode": "git",
+                    "offline": true,
+                    "checkedAt": now_ms()
+                }),
+            );
         }
     };
 
@@ -1560,6 +1651,9 @@ fn handle_update_check(stream: &mut TcpStream, paths: &AppPaths) -> Result<()> {
             "localVersion": local_version,
             "remoteVersion": remote_version,
             "updateAvailable": update_available,
+            "canAutoUpdate": true,
+            "installMode": "git",
+            "offline": false,
             "checkedAt": now_ms()
         }),
     )
@@ -1922,5 +2016,16 @@ mod tests {
 
         srv.stop();
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn semver_comparison_and_highest_tag_for_zip_installs() {
+        let sample = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\trefs/tags/v2.0.0\n\
+                      bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/v2.2.1^{}\n\
+                      cccccccccccccccccccccccccccccccccccccccc\trefs/tags/v2.1.1\n";
+        assert_eq!(parse_highest_semver_tag(sample).as_deref(), Some("v2.2.1"));
+        assert!(is_semver_newer("v2.2.1", "v2.2.0"));
+        assert!(!is_semver_newer("v2.2.1", "v2.2.1"));
+        assert!(!is_semver_newer("v2.1.9", "v2.2.0"));
     }
 }

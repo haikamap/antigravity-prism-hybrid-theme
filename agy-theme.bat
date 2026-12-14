@@ -47,9 +47,10 @@ echo   [7] Tat daemon ngam (stop)
 echo   [8] Go cai dat sach se (uninstall)
 echo   [9] Bien dich lai Rust Release (cargo build --release)
 echo   [U] Kiem tra ^& cap nhat ban moi tu GitHub (update)
+echo   [C] Xoa Obsidian Prism doc lap gay xung dot (clean-prism)
 echo   [0] Thoat
 echo ============================================================================
-set /p "CHOICE=Chon tac vu [0-9, U]: "
+set /p "CHOICE=Chon tac vu [0-9, U, C]: "
 
 if "%CHOICE%"=="1" goto do_install
 if "%CHOICE%"=="2" goto do_build
@@ -61,6 +62,7 @@ if "%CHOICE%"=="7" goto do_stop
 if "%CHOICE%"=="8" goto do_uninstall
 if "%CHOICE%"=="9" goto do_rebuild_rust
 if /i "%CHOICE%"=="U" goto do_update
+if /i "%CHOICE%"=="C" goto do_clean_prism
 if "%CHOICE%"=="0" goto do_exit
 
 echo [!] Lua chon khong hop le. Vui long nhap so tu 0 den 9.
@@ -138,6 +140,12 @@ goto menu
 
 :do_update
 powershell -NoProfile -ExecutionPolicy Bypass -File "%REPO_ROOT%\scripts\update-win.ps1"
+echo.
+pause
+goto menu
+
+:do_clean_prism
+"%CLI_EXE%" --root "%REPO_ROOT%" clean-prism
 echo.
 pause
 goto menu

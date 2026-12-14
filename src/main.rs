@@ -27,6 +27,7 @@ COMMANDS:
   install     Build payload, patch Antigravity shortcuts, register auto-start, and start daemon
                 [--no-startup] [--watch-themes]
   uninstall   Remove auto-start, stop daemon, and restore Antigravity default UI
+  clean-prism Remove conflicting standalone Obsidian Prism plugin/processes from this PC
   verify      Live CDP inspection (themeActive, zero live blur, zero :has(), sidebar trigger)
   themes      List all configured presets in themes/themes.json
 
@@ -147,6 +148,25 @@ fn run_cli() -> Result<ExitCode, String> {
         }
         "uninstall" => {
             uninstall(&paths).map_err(|e| e.to_string())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        "clean-prism" => {
+            let report = agy_theme::prism::cleanup_standalone_prism(&paths).map_err(|e| e.to_string())?;
+            let removed = report.get("removed").and_then(serde_json::Value::as_array);
+            match removed {
+                Some(items) if !items.is_empty() => {
+                    println!("[clean-prism] Removed conflicting standalone Obsidian Prism:");
+                    for item in items {
+                        if let Some(s) = item.as_str() {
+                            println!("  - {s}");
+                        }
+                    }
+                    println!("[clean-prism] Please restart Antigravity completely to clear any cached UI.");
+                }
+                _ => {
+                    println!("[clean-prism] No conflicting standalone Obsidian Prism found.");
+                }
+            }
             Ok(ExitCode::SUCCESS)
         }
         "verify" => {

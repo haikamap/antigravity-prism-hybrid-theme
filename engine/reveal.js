@@ -469,6 +469,8 @@ window.__AGY_LAZY_REVEAL__ = function(ctx, instant = false) {
       canvas.width = 0;
       canvas.height = 0;
       canvas.style.display = 'none';
+      mediaWrap.style.opacity = '1';
+      if (document.documentElement) delete document.documentElement.dataset.agyRevealPending;
       layer.classList.add('agy-bg-hidden');
       return;
     }
@@ -479,6 +481,8 @@ window.__AGY_LAZY_REVEAL__ = function(ctx, instant = false) {
       canvas.style.display = 'none';
       mediaWrap.style.webkitMaskImage = 'none';
       mediaWrap.style.maskImage = 'none';
+      mediaWrap.style.opacity = '1';
+      if (document.documentElement) delete document.documentElement.dataset.agyRevealPending;
       layer.style.background = 'transparent';
       if (isVideoMode && videoEl && videoEl.getAttribute('data-src')) {
         layer.classList.remove('agy-bg-hidden');
@@ -505,7 +509,12 @@ window.__AGY_LAZY_REVEAL__ = function(ctx, instant = false) {
       canvas.height = ch;
     }
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      mediaWrap.style.opacity = '1';
+      layer.style.background = 'transparent';
+      if (document.documentElement) delete document.documentElement.dataset.agyRevealPending;
+      return;
+    }
 
     // Pick live frame or static image for contour extraction with exact cover-crop matching
     const activeMedia = (isVideoMode && videoEl && videoEl.readyState >= 2)
@@ -658,6 +667,7 @@ window.__AGY_LAZY_REVEAL__ = function(ctx, instant = false) {
     }
 
     drawStrokesProgress(0.01);
+    mediaWrap.style.opacity = '1';
 
     function step(now) {
       const elapsed = now - start;
@@ -678,6 +688,8 @@ window.__AGY_LAZY_REVEAL__ = function(ctx, instant = false) {
           try { window.__AGY_REVEAL_CLEANUP__(); } catch (e) {}
           window.__AGY_REVEAL_CLEANUP__ = null;
         }
+        if (document.documentElement) delete document.documentElement.dataset.agyRevealPending;
+        mediaWrap.style.opacity = '1';
         mediaWrap.style.webkitMaskImage = 'none';
         mediaWrap.style.maskImage = 'none';
         layer.style.background = 'transparent';
